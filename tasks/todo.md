@@ -21,14 +21,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** Create the `backend/` Spring Boot project (Java 21, Maven wrapper, Web, Validation, Data JPA, Flyway, H2, test starter), bound to `127.0.0.1:8080`, with H2 in file mode under `backend/data/` and Flyway owning the schema.
 
 **Acceptance criteria:**
-- [ ] All versions are pinned exactly in `pom.xml`; the Spring Boot version was looked up at scaffold time, not guessed.
-- [ ] `./mvnw spring-boot:run` starts and listens on `127.0.0.1:8080` only; `backend/data/` is gitignored; JPA is set to validate, not generate, the schema.
-- [ ] A context-load test passes against in-memory H2 with no skipped tests.
+- [x] All versions are pinned exactly in `pom.xml`; the Spring Boot version was looked up at scaffold time, not guessed.
+- [x] `./mvnw spring-boot:run` starts and listens on `127.0.0.1:8080` only; `backend/data/` is gitignored; JPA is set to validate, not generate, the schema.
+- [x] A context-load test passes against in-memory H2 with no skipped tests.
 
 **Verification:**
-- [ ] Tests pass: BE (`KanbanApplicationTests`)
-- [ ] Build succeeds: BE compiles clean (the spec has no separate back-end build command)
-- [ ] Manual check: start the app; `ss -ltn` shows `127.0.0.1:8080`, not `0.0.0.0:8080`
+- [x] Tests pass: BE (`KanbanApplicationTests`)
+- [x] Build succeeds: BE compiles clean (the spec has no separate back-end build command)
+- [x] Manual check: start the app; `ss -ltn` shows `127.0.0.1:8080`, not `0.0.0.0:8080`
 
 **Dependencies:** None
 
