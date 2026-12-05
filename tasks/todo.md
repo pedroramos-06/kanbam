@@ -117,7 +117,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [x] Back end is reachable only on `127.0.0.1`
 - [x] Record back-end and front-end project coverage in the `CONSTRAINTS.md` "Measured, ratcheted" table
 - [x] Floor review of the whole diff
-- [ ] Review with Pedro before proceeding
+- [x] Review with Pedro before proceeding
 
 ---
 
