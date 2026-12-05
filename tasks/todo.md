@@ -210,14 +210,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** Add the `cards` table and entity, and the shared test utility that asserts invariants I1 and I2 for every column. Every later integration and stress test calls this helper (WIP-9).
 
 **Acceptance criteria:**
-- [ ] `V2` creates `cards` on top of V1 without editing it (FK to column with `ON DELETE CASCADE`; no unique constraint on `(column_id, position)`); deleting a column row removes its cards.
-- [ ] `Card` exposes no public setter for column or position; `Priority` has `low`, `medium`, `high`, `urgent`.
-- [ ] The invariant helper passes on valid data and throws on each of: count above limit, a position gap, a duplicate position, each shown by its own test.
+- [x] `V2` creates `cards` on top of V1 without editing it (FK to column with `ON DELETE CASCADE`; no unique constraint on `(column_id, position)`); deleting a column row removes its cards.
+- [x] `Card` exposes no public setter for column or position; `Priority` has `low`, `medium`, `high`, `urgent`.
+- [x] The invariant helper passes on valid data and throws on each of: count above limit, a position gap, a duplicate position, each shown by its own test.
 
 **Verification:**
-- [ ] Tests pass: BE (`CardRepositoryTest`, `InvariantAssertionsTest`)
-- [ ] Build succeeds: BE
-- [ ] Manual check: none needed beyond the tests
+- [x] Tests pass: BE (`CardRepositoryTest`, `InvariantAssertionsTest`)
+- [x] Build succeeds: BE
+- [x] Manual check: none needed beyond the tests
 
 **Dependencies:** Task 5
 
