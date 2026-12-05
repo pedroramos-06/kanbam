@@ -94,14 +94,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** Add the tools that produce the coverage reports named in `CONSTRAINTS.md`. Both additions are approved (they are outside the `SPEC.md` Tech Stack, so the approval is what lets them in).
 
 **Acceptance criteria:**
-- [ ] The JaCoCo Maven plugin writes `backend/target/site/jacoco/jacoco.xml` when `./mvnw test` runs, with no `exclude` entries.
-- [ ] `@vitest/coverage-v8` writes `frontend/coverage/lcov.info` when `npm test -- --coverage` runs, with no exclusions.
-- [ ] Nothing beyond JaCoCo and `@vitest/coverage-v8` is added; neither config excludes any code from coverage.
+- [x] The JaCoCo Maven plugin writes `backend/target/site/jacoco/jacoco.xml` when `./mvnw test` runs, with no `exclude` entries.
+- [x] `@vitest/coverage-v8` writes `frontend/coverage/lcov.info` when `npm test -- --coverage` runs, with no exclusions.
+- [x] Nothing beyond JaCoCo and `@vitest/coverage-v8` is added; neither config excludes any code from coverage.
 
 **Verification:**
-- [ ] Tests pass: BE and FE
-- [ ] Build succeeds: FE
-- [ ] Manual check: both report files exist at the paths above
+- [x] Tests pass: BE and FE
+- [x] Build succeeds: FE
+- [x] Manual check: both report files exist at the paths above
 
 **Dependencies:** Tasks 1, 3
 
