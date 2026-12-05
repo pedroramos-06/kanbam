@@ -1,13 +1,17 @@
 package com.example.kanban.placement;
 
+import com.example.kanban.board.BoardDtos.BoardResponse;
+import com.example.kanban.board.BoardService;
 import com.example.kanban.card.Card;
 import com.example.kanban.card.CardDtos.CardResponse;
 import com.example.kanban.card.CardDtos.CreateCardRequest;
+import com.example.kanban.card.CardDtos.MoveCardRequest;
 import com.example.kanban.card.CardRepository;
 import com.example.kanban.column.BoardColumn;
 import com.example.kanban.column.ColumnRepository;
 import com.example.kanban.common.error.BusinessException;
 import com.example.kanban.common.error.ErrorCode;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,9 +27,12 @@ public class PlacementService {
 
     private final CardRepository cards;
 
-    public PlacementService(ColumnRepository columns, CardRepository cards) {
+    private final BoardService boards;
+
+    public PlacementService(ColumnRepository columns, CardRepository cards, BoardService boards) {
         this.columns = columns;
         this.cards = cards;
+        this.boards = boards;
     }
 
     @Transactional
@@ -57,5 +64,93 @@ public class PlacementService {
                 card.getDueDate(),
                 card.getPriority(),
                 card.getPosition());
+    }
+
+    @Transactional
+    public BoardResponse moveCard(Long cardId, MoveCardRequest request) {
+        Card card = cards.findById(cardId)
+                .orElseThrow(() -> new BusinessException(
+                        ErrorCode.NOT_FOUND, "Card " + cardId + " not found"));
+        Long sourceId = card.getColumn().getId();
+        Long targetId = request.targetColumnId();
+        if (sourceId.equals(targetId)) {
+            throw new BusinessException(
+                    ErrorCode.VALIDATION_FAILED, "targetColumnId must be a different column");
+        }
+
+        BoardColumn target = lockForMove(sourceId, targetId);
+        if (!card.getColumn().getBoard().getId().equals(target.getBoard().getId())) {
+            throw new BusinessException(
+                    ErrorCode.VALIDATION_FAILED, "A card cannot move to another board");
+        }
+
+        int targetCount = Math.toIntExact(cards.countByColumnId(targetId));
+        int targetIndex = resolveTargetIndex(request, targetCount, target);
+
+        removeFromColumn(card, sourceId);
+        insertIntoColumn(card, target, targetIndex);
+
+        cards.flush();
+        return boards.get(target.getBoard().getId());
+    }
+
+    /**
+     * Locks the affected column rows in ascending id order and returns the
+     * locked target column.
+     */
+    private BoardColumn lockForMove(Long sourceId, Long targetId) {
+        if (sourceId < targetId) {
+            lock(sourceId, ErrorCode.NOT_FOUND);
+            return lock(targetId, ErrorCode.VALIDATION_FAILED);
+        }
+        BoardColumn target = lock(targetId, ErrorCode.VALIDATION_FAILED);
+        lock(sourceId, ErrorCode.NOT_FOUND);
+        return target;
+    }
+
+    private BoardColumn lock(Long columnId, ErrorCode errorCode) {
+        return columns.findByIdForUpdate(columnId)
+                .orElseThrow(() -> new BusinessException(
+                        errorCode, "Column " + columnId + " not found"));
+    }
+
+    private int resolveTargetIndex(
+            MoveCardRequest request, int targetCount, BoardColumn target) {
+        if (targetCount >= target.getWipLimit()) {
+            throw new BusinessException(
+                    ErrorCode.WIP_LIMIT_EXCEEDED,
+                    "Column '" + target.getName() + "' is full ("
+                            + targetCount + "/" + target.getWipLimit() + ").",
+                    target.getId(),
+                    target.getWipLimit(),
+                    targetCount);
+        }
+
+        Integer index = request.targetIndex();
+        int resolved = index == null ? targetCount : index;
+        if (resolved < 0 || resolved > targetCount) {
+            throw new BusinessException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "targetIndex must be between 0 and " + targetCount);
+        }
+        return resolved;
+    }
+
+    private void removeFromColumn(Card card, Long sourceId) {
+        List<Card> remaining = cards.findByColumnIdOrderByPosition(sourceId);
+        remaining.removeIf(candidate -> candidate.getId().equals(card.getId()));
+        for (int position = 0; position < remaining.size(); position++) {
+            remaining.get(position).reposition(position);
+        }
+    }
+
+    private void insertIntoColumn(Card card, BoardColumn target, int targetIndex) {
+        List<Card> existing = cards.findByColumnIdOrderByPosition(target.getId());
+        for (Card candidate : existing) {
+            if (candidate.getPosition() >= targetIndex) {
+                candidate.reposition(candidate.getPosition() + 1);
+            }
+        }
+        card.moveTo(target, targetIndex);
     }
 }

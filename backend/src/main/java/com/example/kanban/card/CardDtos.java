@@ -25,6 +25,11 @@ public final class CardDtos {
         }
     }
 
+    public record MoveCardRequest(
+            @NotNull Long targetColumnId,
+            Integer targetIndex) {
+    }
+
     public record CardResponse(
             Long id,
             String title,

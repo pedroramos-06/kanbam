@@ -91,4 +91,13 @@ public class Card {
     public int getPosition() {
         return position;
     }
+
+    public void moveTo(BoardColumn column, int position) {
+        this.column = column;
+        this.position = position;
+    }
+
+    public void reposition(int position) {
+        this.position = position;
+    }
 }

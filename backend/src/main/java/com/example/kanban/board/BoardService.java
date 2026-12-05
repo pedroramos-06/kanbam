@@ -3,6 +3,9 @@ package com.example.kanban.board;
 import com.example.kanban.board.BoardDtos.BoardResponse;
 import com.example.kanban.board.BoardDtos.BoardSummary;
 import com.example.kanban.board.BoardDtos.ColumnResponse;
+import com.example.kanban.card.Card;
+import com.example.kanban.card.CardDtos.CardResponse;
+import com.example.kanban.card.CardRepository;
 import com.example.kanban.column.BoardColumn;
 import com.example.kanban.common.error.BusinessException;
 import com.example.kanban.common.error.ErrorCode;
@@ -16,8 +19,11 @@ public class BoardService {
 
     private final BoardRepository boards;
 
-    public BoardService(BoardRepository boards) {
+    private final CardRepository cards;
+
+    public BoardService(BoardRepository boards, CardRepository cards) {
         this.boards = boards;
+        this.cards = cards;
     }
 
     @Transactional
@@ -45,12 +51,25 @@ public class BoardService {
 
     private BoardResponse toResponse(Board board) {
         List<ColumnResponse> columns = board.getColumns().stream()
-                .map(BoardService::toColumnResponse)
+                .map(this::toColumnResponse)
                 .toList();
         return new BoardResponse(board.getId(), board.getName(), board.getSortMode(), columns);
     }
 
-    private static ColumnResponse toColumnResponse(BoardColumn column) {
-        return new ColumnResponse(column.getId(), column.getName(), column.getWipLimit(), List.of());
+    private ColumnResponse toColumnResponse(BoardColumn column) {
+        List<CardResponse> cardsInColumn = cards.findByColumnIdOrderByPosition(column.getId()).stream()
+                .map(BoardService::toCardResponse)
+                .toList();
+        return new ColumnResponse(column.getId(), column.getName(), column.getWipLimit(), cardsInColumn);
+    }
+
+    private static CardResponse toCardResponse(Card card) {
+        return new CardResponse(
+                card.getId(),
+                card.getTitle(),
+                card.getDescription(),
+                card.getDueDate(),
+                card.getPriority(),
+                card.getPosition());
     }
 }

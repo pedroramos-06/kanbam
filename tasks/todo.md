@@ -307,14 +307,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** `POST /cards/{id}/move` for a different target column: lock both columns in ascending id order, re-read the target count, refuse if full, re-index both columns, return the full updated board.
 
 **Acceptance criteria:**
-- [ ] A move into a column with room inserts at `targetIndex` (omitted means bottom; valid range `0..count`), re-indexes source and target (I2) and returns the full board; limit minus 1 succeeds (WIP-4).
-- [ ] A move into a full column returns 409 `WIP_LIMIT_EXCEEDED`; the card and every position are unchanged (WIP-2).
-- [ ] Invalid `targetIndex`, unknown `targetColumnId` and a cross-board move return 400 `VALIDATION_FAILED`; an unknown card returns 404; extra body properties are ignored (WIP-8).
+- [x] A move into a column with room inserts at `targetIndex` (omitted means bottom; valid range `0..count`), re-indexes source and target (I2) and returns the full board; limit minus 1 succeeds (WIP-4).
+- [x] A move into a full column returns 409 `WIP_LIMIT_EXCEEDED`; the card and every position are unchanged (WIP-2).
+- [x] Invalid `targetIndex`, unknown `targetColumnId` and a cross-board move return 400 `VALIDATION_FAILED`; an unknown card returns 404; extra body properties are ignored (WIP-8).
 
 **Verification:**
-- [ ] Tests pass: BE (`CardMoveApiTest`, invariant helper after every scenario)
-- [ ] Build succeeds: BE (includes `ArchitectureTest`)
-- [ ] Manual check: `curl` a move into a full column and read the 409 body
+- [x] Tests pass: BE (`CardMoveApiTest`, invariant helper after every scenario)
+- [x] Build succeeds: BE (includes `ArchitectureTest`)
+- [x] Manual check: `curl` a move into a full column and read the 409 body
 
 **Dependencies:** Tasks 9, 10
 

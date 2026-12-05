@@ -1,7 +1,9 @@
 package com.example.kanban.card;
 
+import com.example.kanban.board.BoardDtos.BoardResponse;
 import com.example.kanban.card.CardDtos.CardResponse;
 import com.example.kanban.card.CardDtos.CreateCardRequest;
+import com.example.kanban.card.CardDtos.MoveCardRequest;
 import com.example.kanban.placement.PlacementService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -28,5 +30,12 @@ public class CardController {
             @PathVariable Long columnId,
             @Valid @RequestBody CreateCardRequest request) {
         return placement.createCard(columnId, request);
+    }
+
+    @PostMapping("/cards/{id}/move")
+    public BoardResponse move(
+            @PathVariable Long id,
+            @Valid @RequestBody MoveCardRequest request) {
+        return placement.moveCard(id, request);
     }
 }

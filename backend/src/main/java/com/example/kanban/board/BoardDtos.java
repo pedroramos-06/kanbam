@@ -1,5 +1,6 @@
 package com.example.kanban.board;
 
+import com.example.kanban.card.CardDtos.CardResponse;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.List;
@@ -27,6 +28,6 @@ public final class BoardDtos {
     public record BoardResponse(Long id, String name, SortMode sortMode, List<ColumnResponse> columns) {
     }
 
-    public record ColumnResponse(Long id, String name, int wipLimit, List<Object> cards) {
+    public record ColumnResponse(Long id, String name, int wipLimit, List<CardResponse> cards) {
     }
 }
