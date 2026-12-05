@@ -233,15 +233,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** `POST /columns/{columnId}/cards`, implemented in the new `placement/` package: one transaction, pessimistic write lock on the column row, re-read the count, check, then append at the bottom.
 
 **Acceptance criteria:**
-- [ ] With room, the card is created at `position = previous count`; at the limit the response is 409 `WIP_LIMIT_EXCEEDED` with `columnId`, `limit` and `count`, and no card exists afterwards (WIP-1); at limit minus 1 it succeeds (WIP-4).
-- [ ] Validation per spec (title 1-120 trimmed, description up to 2000, `dueDate` as `yyyy-MM-dd`, priority required) returns 400 `VALIDATION_FAILED`; unknown column returns 404.
-- [ ] Extra body properties such as `force` or `position` are ignored: the card still lands at the bottom and the limit still holds (WIP-8).
-- [ ] The invariant helper runs after every scenario (WIP-9).
+- [x] With room, the card is created at `position = previous count`; at the limit the response is 409 `WIP_LIMIT_EXCEEDED` with `columnId`, `limit` and `count`, and no card exists afterwards (WIP-1); at limit minus 1 it succeeds (WIP-4).
+- [x] Validation per spec (title 1-120 trimmed, description up to 2000, `dueDate` as `yyyy-MM-dd`, priority required) returns 400 `VALIDATION_FAILED`; unknown column returns 404.
+- [x] Extra body properties such as `force` or `position` are ignored: the card still lands at the bottom and the limit still holds (WIP-8).
+- [x] The invariant helper runs after every scenario (WIP-9).
 
 **Verification:**
-- [ ] Tests pass: BE (`CardCreateApiTest`: one refused-at-limit and one accepted-at-limit-minus-1 case)
-- [ ] Build succeeds: BE
-- [ ] Manual check: `curl` four creates into `In Progress` (limit 3); the fourth returns 409
+- [x] Tests pass: BE (`CardCreateApiTest`: one refused-at-limit and one accepted-at-limit-minus-1 case)
+- [x] Build succeeds: BE
+- [x] Manual check: `curl` four creates into `In Progress` (limit 3); the fourth returns 409
 
 **Dependencies:** Tasks 2, 6, 8
 
