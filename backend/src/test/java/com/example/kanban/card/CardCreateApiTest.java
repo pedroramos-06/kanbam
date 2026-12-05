@@ -263,7 +263,7 @@ class CardCreateApiTest {
         JsonNode node = objectMapper.readTree(body);
         Map<String, Long> columns = new LinkedHashMap<>();
         node.get("columns").forEach(column ->
-                columns.put(column.get("name").asText(), column.get("id").asLong()));
+                columns.put(column.get("name").asString(), column.get("id").asLong()));
         return new BoardFixture(node.get("id").asLong(), columns);
     }
 
