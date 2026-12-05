@@ -47,9 +47,11 @@ Anything that takes more than a few seconds stays out of the edit loop. Slow che
 | Metric | Today | Direction |
 |--------|-------|-----------|
 | Back-end project coverage | 95.0% lines (38/40), JaCoCo, 2026-12-05 | must not fall (tolerance 0.5%) |
-| Front-end project coverage | 100.0% lines (1/1), Vitest v8, 2026-12-05 | must not fall (tolerance 0.5%) |
+| Front-end project coverage | 20.0% lines (1/5), Vitest v8, 2026-12-05 | must not fall (tolerance 0.5%) |
 
 The 0.5% tolerance absorbs drift when an unrelated file moves the number. When a number improves, update it here. When it drops, that is the finding.
+
+Front end: `src/main.tsx` is the uncovered file. It is the bootstrap that mounts the app, no component test imports it, and it is left to the Playwright suite (Task 31). It stays in the measurement rather than being excluded.
 
 ## Deliberately not enforced
 
