@@ -1,2 +1,2 @@
 # Local H2 database files (also ignored under backend/)
-data/
+/backend/data/

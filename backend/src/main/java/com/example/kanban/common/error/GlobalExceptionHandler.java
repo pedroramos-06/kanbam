@@ -33,7 +33,7 @@ public class GlobalExceptionHandler {
 	}
 
 	@ExceptionHandler({ HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class })
-	public ResponseEntity<ErrorResponse> handleUnreadableRequest(Exception exception) {
+	public ResponseEntity<ErrorResponse> handleUnreadableRequest() {
 		return validationFailed("Malformed or invalid request value");
 	}
 

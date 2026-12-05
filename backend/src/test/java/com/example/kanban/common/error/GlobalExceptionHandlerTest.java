@@ -10,6 +10,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -30,13 +32,16 @@ class GlobalExceptionHandlerTest {
     @Autowired
     private MockMvc mockMvc;
 
-    @Test
-    void errorCodesCarryTheSpecHttpStatuses() {
-        Assertions.assertThat(ErrorCode.WIP_LIMIT_EXCEEDED.status()).isEqualTo(HttpStatus.CONFLICT);
-        Assertions.assertThat(ErrorCode.LIMIT_BELOW_CARD_COUNT.status()).isEqualTo(HttpStatus.CONFLICT);
-        Assertions.assertThat(ErrorCode.REORDER_NOT_ALLOWED_WHILE_SORTED.status()).isEqualTo(HttpStatus.CONFLICT);
-        Assertions.assertThat(ErrorCode.VALIDATION_FAILED.status()).isEqualTo(HttpStatus.BAD_REQUEST);
-        Assertions.assertThat(ErrorCode.NOT_FOUND.status()).isEqualTo(HttpStatus.NOT_FOUND);
+    @ParameterizedTest
+    @EnumSource(ErrorCode.class)
+    void errorCodesCarryTheSpecHttpStatuses(ErrorCode code) {
+        HttpStatus expected = switch (code) {
+            case WIP_LIMIT_EXCEEDED, LIMIT_BELOW_CARD_COUNT, REORDER_NOT_ALLOWED_WHILE_SORTED -> HttpStatus.CONFLICT;
+            case VALIDATION_FAILED -> HttpStatus.BAD_REQUEST;
+            case NOT_FOUND -> HttpStatus.NOT_FOUND;
+        };
+
+        Assertions.assertThat(code.status()).isEqualTo(expected);
     }
 
     @Test
