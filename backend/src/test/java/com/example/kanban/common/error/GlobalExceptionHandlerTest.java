@@ -79,6 +79,14 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void unknownPathReturns404NotFoundInTheStandardShape() throws Exception {
+        mockMvc.perform(get("/api/does-not-exist"))
+                .andExpect(status().isNotFound())
+                .andExpect(content().json("""
+                        {"status":404,"code":"NOT_FOUND","message":"Resource not found"}""", true));
+    }
+
+    @Test
     void wipErrorCarriesColumnLimitAndCount() throws Exception {
         mockMvc.perform(get("/test/errors/wip"))
                 .andExpect(status().isConflict())

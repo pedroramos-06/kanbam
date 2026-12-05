@@ -141,6 +141,7 @@ Implementation order is the task number order; every task's dependencies have a 
 | Agent weakens a check or test to reach green | High | Floor review every task; stress iteration and thread counts are not lowered; diff review at every checkpoint |
 | Entity named `Column` clashes with `jakarta.persistence.Column`; `columns` and `position` may collide with SQL keywords | Med | Task 5 verifies the migration on H2 and renames (for example `BoardColumn`, `board_columns`) if needed |
 | Spring Boot "latest stable" guessed instead of looked up | Med | Task 1 requires looking the version up and pinning it exactly |
+| Error paths the global handler does not cover (405, 415, uncaught exceptions, `HandlerMethodValidationException`) return Spring's default error body, not the standard shape | Med | The handler covers business errors, bean-validation failures, unreadable bodies, type mismatches and unmapped paths. A catch-all 500 needs a new error code, which is an "Ask first" contract change; `HandlerMethodValidationException` is a dated follow-up below |
 | `@dnd-kit` cannot be driven in jsdom | Med | Pure drop-target logic is unit-tested (Task 28); real dragging is proven by Playwright (Tasks 31-32) |
 | Stale tab leaves the UI inconsistent after a rejection | Med | Every failed move ends with a refetch (Task 29); two-tab E2E (Task 32) |
 | Playwright browser download blocked by network settings | Low | Note in Task 31; fix network settings or install browsers manually |
