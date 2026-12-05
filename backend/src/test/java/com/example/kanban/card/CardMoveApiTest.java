@@ -101,6 +101,31 @@ class CardMoveApiTest {
     }
 
     @Test
+    void movingACardFromTheMiddleReindexesTheSourceColumn() throws Exception {
+        BoardFixture board = createBoard("Sprint");
+        long toDo = board.columnId("To Do");
+        long inProgress = board.columnId("In Progress");
+        createCard(toDo, "A");
+        long b = createCard(toDo, "B");
+        createCard(toDo, "C");
+
+        move(b, "{\"targetColumnId\":" + inProgress + ",\"targetIndex\":0}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.columns[0].cards.length()").value(2))
+                .andExpect(jsonPath("$.columns[0].cards[0].title").value("A"))
+                .andExpect(jsonPath("$.columns[0].cards[0].position").value(0))
+                .andExpect(jsonPath("$.columns[0].cards[1].title").value("C"))
+                .andExpect(jsonPath("$.columns[0].cards[1].position").value(1))
+                .andExpect(jsonPath("$.columns[1].cards[0].title").value("B"))
+                .andExpect(jsonPath("$.columns[1].cards[0].position").value(0));
+
+        assertThat(titlesInColumn(toDo)).containsExactly("A", "C");
+        assertThat(positionsInColumn(toDo)).containsExactly(0, 1);
+        assertThat(positionOf(b)).isZero();
+        InvariantAssertions.assertInvariants(jdbc, board.id());
+    }
+
+    @Test
     void moveWithoutTargetIndexLandsAtTheBottom() throws Exception {
         BoardFixture board = createBoard("Sprint");
         long toDo = board.columnId("To Do");
@@ -114,6 +139,27 @@ class CardMoveApiTest {
                 .andExpect(jsonPath("$.columns[1].cards[1].position").value(1));
 
         assertThat(titlesInColumn(inProgress)).containsExactly("X", "A");
+        InvariantAssertions.assertInvariants(jdbc, board.id());
+    }
+
+    @Test
+    void moveIntoAnEmptyColumnLandsAtPositionZero() throws Exception {
+        BoardFixture board = createBoard("Sprint");
+        long toDo = board.columnId("To Do");
+        long done = board.columnId("Done");
+        long a = createCard(toDo, "A");
+        createCard(toDo, "B");
+
+        move(a, "{\"targetColumnId\":" + done + "}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.columns[0].cards.length()").value(1))
+                .andExpect(jsonPath("$.columns[2].cards.length()").value(1))
+                .andExpect(jsonPath("$.columns[2].cards[0].title").value("A"))
+                .andExpect(jsonPath("$.columns[2].cards[0].position").value(0));
+
+        assertThat(titlesInColumn(toDo)).containsExactly("B");
+        assertThat(titlesInColumn(done)).containsExactly("A");
+        assertThat(positionsInColumn(done)).containsExactly(0);
         InvariantAssertions.assertInvariants(jdbc, board.id());
     }
 
@@ -154,6 +200,21 @@ class CardMoveApiTest {
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
 
         assertThat(titlesInColumn(toDo)).containsExactly("A", "B");
+        InvariantAssertions.assertInvariants(jdbc, board.id());
+    }
+
+    @Test
+    void moveRequiresATargetColumn() throws Exception {
+        BoardFixture board = createBoard("Sprint");
+        long toDo = board.columnId("To Do");
+        long card = createCard(toDo, "A");
+
+        move(card, "{\"targetColumnId\":null,\"targetIndex\":0}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+
+        assertThat(titlesInColumn(toDo)).containsExactly("A");
         InvariantAssertions.assertInvariants(jdbc, board.id());
     }
 
@@ -297,6 +358,13 @@ class CardMoveApiTest {
         return jdbc.queryForList(
                 "select title from cards where column_id = ? order by position",
                 String.class,
+                columnId);
+    }
+
+    private List<Integer> positionsInColumn(long columnId) {
+        return jdbc.queryForList(
+                "select position from cards where column_id = ? order by position",
+                Integer.class,
                 columnId);
     }
 

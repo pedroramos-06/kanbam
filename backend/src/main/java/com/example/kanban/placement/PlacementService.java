@@ -68,7 +68,10 @@ public class PlacementService {
 
     @Transactional
     public BoardResponse moveCard(Long cardId, MoveCardRequest request) {
-        Card card = cards.findById(cardId)
+        // Lock the card first: it serializes concurrent moves of the same card
+        // and guarantees the source column read below is current. Columns are
+        // locked afterwards in ascending id order. Lock order is card -> columns.
+        Card card = cards.findByIdForUpdate(cardId)
                 .orElseThrow(() -> new BusinessException(
                         ErrorCode.NOT_FOUND, "Card " + cardId + " not found"));
         Long sourceId = card.getColumn().getId();
@@ -87,7 +90,7 @@ public class PlacementService {
         int targetCount = Math.toIntExact(cards.countByColumnId(targetId));
         int targetIndex = resolveTargetIndex(request, targetCount, target);
 
-        removeFromColumn(card, sourceId);
+        removeFromColumn(card);
         insertIntoColumn(card, target, targetIndex);
 
         cards.flush();
@@ -136,8 +139,8 @@ public class PlacementService {
         return resolved;
     }
 
-    private void removeFromColumn(Card card, Long sourceId) {
-        List<Card> remaining = cards.findByColumnIdOrderByPosition(sourceId);
+    private void removeFromColumn(Card card) {
+        List<Card> remaining = cards.findByColumnIdOrderByPosition(card.getColumn().getId());
         remaining.removeIf(candidate -> candidate.getId().equals(card.getId()));
         for (int position = 0; position < remaining.size(); position++) {
             remaining.get(position).reposition(position);
