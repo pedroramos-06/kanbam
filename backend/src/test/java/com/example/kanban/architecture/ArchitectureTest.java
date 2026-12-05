@@ -39,7 +39,9 @@ import org.springframework.web.bind.annotation.RestController;
  * call from one entity to another is still checked, so {@code Card} cannot
  * change a {@code BoardColumn}'s limit from outside {@code placement}. An
  * unresolvable call target counts as a violation instead of being treated as
- * safe.
+ * safe, except for calls on an array type: the {@code clone()} inside an
+ * enum's generated {@code values()} is a compiler-generated JDK call, not an
+ * entity mutation.
  *
  * <p>Each rule was shown to fail with a temporary violating call before it was
  * committed (Task 10). There is deliberately no {@code FreezingArchRule} and no
@@ -80,6 +82,9 @@ class ArchitectureTest {
 
     private static boolean changesProtectedFields(
             JavaMethodCall call, Class<?> entity, Set<String> protectedFields) {
+        if (call.getTarget().getOwner().isArray()) {
+            return false;
+        }
         if (sameClass(call.getOriginOwner(), call.getTarget().getOwner())) {
             return false;
         }
@@ -135,6 +140,9 @@ class ArchitectureTest {
             new DescribedPredicate<>("take a column row lock") {
                 @Override
                 public boolean test(JavaMethodCall call) {
+                    if (call.getTarget().getOwner().isArray()) {
+                        return false;
+                    }
                     JavaMethod target = resolvedMethod(call);
                     if (target == null) {
                         return true;
