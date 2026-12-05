@@ -46,7 +46,7 @@ Anything that takes more than a few seconds stays out of the edit loop. Slow che
 
 | Metric | Today | Direction |
 |--------|-------|-----------|
-| Back-end project coverage | 97.2% lines (70/72), JaCoCo, 2026-12-05 | must not fall (tolerance 0.5%) |
+| Back-end project coverage | 98.1% lines (101/103), JaCoCo, 2026-12-05 | must not fall (tolerance 0.5%) |
 | Front-end project coverage | 20.0% lines (1/5), Vitest v8, 2026-12-05 | must not fall (tolerance 0.5%) |
 
 The 0.5% tolerance absorbs drift when an unrelated file moves the number. When a number improves, update it here. When it drops, that is the finding.

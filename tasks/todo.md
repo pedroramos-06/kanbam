@@ -153,14 +153,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** `POST /boards`, `GET /boards` and `GET /boards/{id}`. Creating a board also creates the three default columns in one transaction.
 
 **Acceptance criteria:**
-- [ ] `POST /boards` validates `name` (required, trimmed, 1-60; otherwise 400 `VALIDATION_FAILED`) and creates `To Do` (10), `In Progress` (3), `Done` (10) in that order, atomically: a forced failure while creating the third column leaves no board behind (CRUD-3, CRUD-1).
-- [ ] `GET /boards` returns summaries (`id`, `name`, `sortMode`); `GET /boards/{id}` returns `sortMode` (default `custom`) and the columns in creation order, each with `cards: []` (SORT-1, partial).
-- [ ] An unknown board id returns 404 `NOT_FOUND` in the standard error shape.
+- [x] `POST /boards` validates `name` (required, trimmed, 1-60; otherwise 400 `VALIDATION_FAILED`) and creates `To Do` (10), `In Progress` (3), `Done` (10) in that order, atomically: a forced failure while creating the third column leaves no board behind (CRUD-3, CRUD-1).
+- [x] `GET /boards` returns summaries (`id`, `name`, `sortMode`); `GET /boards/{id}` returns `sortMode` (default `custom`) and the columns in creation order, each with `cards: []` (SORT-1, partial).
+- [x] An unknown board id returns 404 `NOT_FOUND` in the standard error shape.
 
 **Verification:**
-- [ ] Tests pass: BE (`BoardApiTest`)
-- [ ] Build succeeds: BE
-- [ ] Manual check: `curl` the three endpoints against the running app
+- [x] Tests pass: BE (`BoardApiTest`)
+- [x] Build succeeds: BE
+- [x] Manual check: `curl` the three endpoints against the running app
 
 **Dependencies:** Tasks 2, 5
 
