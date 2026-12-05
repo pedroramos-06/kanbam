@@ -102,7 +102,7 @@ class GlobalExceptionHandlerTest {
     @RequestMapping("/test/errors")
     static class TestErrorController {
 
-        record NameRequest(@NotBlank(message = "name is required") String name) {}
+        record NameRequest(@NotBlank(message = "is required") String name) {}
 
         @PostMapping("/validate")
         void validate(@Valid @RequestBody NameRequest request) {}

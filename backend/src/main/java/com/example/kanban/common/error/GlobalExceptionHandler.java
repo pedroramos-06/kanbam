@@ -25,7 +25,7 @@ public class GlobalExceptionHandler {
 	public ResponseEntity<ErrorResponse> handleMethodArgumentNotValid(MethodArgumentNotValidException exception) {
 		String message = exception.getBindingResult().getFieldErrors().stream()
 				.findFirst()
-				.map(error -> error.getDefaultMessage())
+				.map(error -> error.getField() + " " + error.getDefaultMessage())
 				.orElse("Request validation failed");
 		return validationFailed(message);
 	}
