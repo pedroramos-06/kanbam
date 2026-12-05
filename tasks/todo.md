@@ -282,15 +282,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** Build the reusable thread-and-latch harness, wire up the `stress` tag, and prove that N parallel creates for the last open slot yield exactly one success. This validates the locking approach on H2 early.
 
 **Acceptance criteria:**
-- [ ] `ConcurrencySupport` releases N tasks together through a latch and returns each outcome; the chosen thread and iteration counts are named constants that later tasks do not lower.
-- [ ] A `stress`-tagged test: one free slot, N competing creates, repeated for many iterations; every iteration has exactly one 201, all others 409 `WIP_LIMIT_EXCEEDED`, no other outcome (no 500 or timeout), final count equals the limit, invariant helper passes (WIP-7, create vs create).
-- [ ] `./mvnw test` excludes `stress`; `./mvnw verify` runs it; H2 lock timeout is configured.
-- [ ] One-time proof the test can fail: remove the lock locally, confirm the test fails, restore it (reported, not committed).
+- [x] `ConcurrencySupport` releases N tasks together through a latch and returns each outcome; the chosen thread and iteration counts are named constants that later tasks do not lower.
+- [x] A `stress`-tagged test: one free slot, N competing creates, repeated for many iterations; every iteration has exactly one 201, all others 409 `WIP_LIMIT_EXCEEDED`, no other outcome (no 500 or timeout), final count equals the limit, invariant helper passes (WIP-7, create vs create).
+- [x] `./mvnw test` excludes `stress`; `./mvnw verify` runs it; H2 lock timeout is configured.
+- [x] One-time proof the test can fail: remove the lock locally, confirm the test fails, restore it (reported, not committed).
 
 **Verification:**
-- [ ] Tests pass: BE, then `./mvnw verify` (from `backend/`)
-- [ ] Build succeeds: `./mvnw verify`
-- [ ] Manual check: the lock-removal run described above
+- [x] Tests pass: BE, then `./mvnw verify` (from `backend/`)
+- [x] Build succeeds: `./mvnw verify`
+- [x] Manual check: the lock-removal run described above
 
 **Dependencies:** Task 9
 

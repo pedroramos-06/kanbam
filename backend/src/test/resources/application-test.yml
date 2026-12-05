@@ -1,3 +1,3 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:kanban
+    url: jdbc:h2:mem:kanban;LOCK_TIMEOUT=10000

@@ -6,7 +6,9 @@ spring:
   application:
     name: kanban
   datasource:
-    url: jdbc:h2:file:./data/kanban
+    # LOCK_TIMEOUT keeps a waiting thread behind the column row lock long enough
+    # to read the committed state and answer 409, instead of failing with a 500.
+    url: jdbc:h2:file:./data/kanban;LOCK_TIMEOUT=10000
     username: sa
     password: ""
     driver-class-name: org.h2.Driver

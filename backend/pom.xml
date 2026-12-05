@@ -16,6 +16,8 @@
 
 	<properties>
 		<java.version>21</java.version>
+		<!-- The fast loop skips the long concurrency tests; ./mvnw verify runs them. -->
+		<stress.excluded.groups>stress</stress.excluded.groups>
 	</properties>
 
 	<dependencies>
@@ -74,6 +76,26 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<excludedGroups>${stress.excluded.groups}</excludedGroups>
+				</configuration>
+				<executions>
+					<execution>
+						<id>stress-tests</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>test</goal>
+						</goals>
+						<configuration>
+							<groups>stress</groups>
+							<excludedGroups>none</excludedGroups>
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
 			<plugin>
 				<groupId>org.jacoco</groupId>
