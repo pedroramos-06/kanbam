@@ -188,22 +188,6 @@ class CardMoveApiTest {
     }
 
     @Test
-    void moveRequiresADifferentTargetColumn() throws Exception {
-        BoardFixture board = createBoard("Sprint");
-        long toDo = board.columnId("To Do");
-        long a = createCard(toDo, "A");
-        createCard(toDo, "B");
-
-        move(a, "{\"targetColumnId\":" + toDo + ",\"targetIndex\":1}")
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
-
-        assertThat(titlesInColumn(toDo)).containsExactly("A", "B");
-        InvariantAssertions.assertInvariants(jdbc, board.id());
-    }
-
-    @Test
     void moveRequiresATargetColumn() throws Exception {
         BoardFixture board = createBoard("Sprint");
         long toDo = board.columnId("To Do");

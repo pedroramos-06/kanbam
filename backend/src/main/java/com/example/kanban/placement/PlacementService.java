@@ -77,8 +77,7 @@ public class PlacementService {
         Long sourceId = card.getColumn().getId();
         Long targetId = request.targetColumnId();
         if (sourceId.equals(targetId)) {
-            throw new BusinessException(
-                    ErrorCode.VALIDATION_FAILED, "targetColumnId must be a different column");
+            return reorderCard(card, request);
         }
 
         BoardColumn target = lockForMove(sourceId, targetId);
@@ -95,6 +94,37 @@ public class PlacementService {
 
         cards.flush();
         return boards.get(target.getBoard().getId());
+    }
+
+    /**
+     * Reorders a card inside its own column. No WIP check: the count does not
+     * change, so this is allowed even in a full column. The final index is
+     * {@code targetIndex} in {@code 0..count-1}.
+     */
+    private BoardResponse reorderCard(Card card, MoveCardRequest request) {
+        BoardColumn column = lock(card.getColumn().getId(), ErrorCode.NOT_FOUND);
+        int count = Math.toIntExact(cards.countByColumnId(column.getId()));
+        Integer index = request.targetIndex();
+        if (index == null) {
+            throw new BusinessException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "targetIndex is required when moving within the same column");
+        }
+        if (index < 0 || index >= count) {
+            throw new BusinessException(
+                    ErrorCode.VALIDATION_FAILED,
+                    "targetIndex must be between 0 and " + (count - 1));
+        }
+
+        List<Card> ordered = cards.findByColumnIdOrderByPosition(column.getId());
+        ordered.removeIf(candidate -> candidate.getId().equals(card.getId()));
+        ordered.add(index, card);
+        for (int position = 0; position < ordered.size(); position++) {
+            ordered.get(position).reposition(position);
+        }
+
+        cards.flush();
+        return boards.get(column.getBoard().getId());
     }
 
     /**

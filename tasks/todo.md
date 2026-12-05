@@ -331,14 +331,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** The same `move` endpoint when the target is the card's own column: no WIP check, allowed even in a full column, taken under the column lock so positions stay contiguous.
 
 **Acceptance criteria:**
-- [ ] Reordering in a full column succeeds; final positions are `0..n-1` and the other cards keep their relative order (WIP-5).
-- [ ] A missing `targetIndex`, or one outside `0..count-1`, returns 400 `VALIDATION_FAILED` and changes nothing.
-- [ ] Reordering never changes any column's count or limit.
+- [x] Reordering in a full column succeeds; final positions are `0..n-1` and the other cards keep their relative order (WIP-5).
+- [x] A missing `targetIndex`, or one outside `0..count-1`, returns 400 `VALIDATION_FAILED` and changes nothing.
+- [x] Reordering never changes any column's count or limit.
 
 **Verification:**
-- [ ] Tests pass: BE (`CardReorderApiTest`)
-- [ ] Build succeeds: BE
-- [ ] Manual check: reorder in `In Progress` while it is full
+- [x] Tests pass: BE (`CardReorderApiTest`)
+- [x] Build succeeds: BE
+- [x] Manual check: reorder in `In Progress` while it is full
 
 **Dependencies:** Task 12
 
