@@ -17,6 +17,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -80,7 +81,8 @@ class GlobalExceptionHandlerTest {
         mockMvc.perform(get("/test/errors/not-found"))
                 .andExpect(status().isNotFound())
                 .andExpect(content().json("""
-                        {"status":404,"code":"NOT_FOUND","message":"Board 42 not found"}""", true));
+                        {"status":404,"code":"NOT_FOUND","message":"Board 42 not found"}""",
+                        JsonCompareMode.STRICT));
     }
 
     @Test
@@ -88,7 +90,8 @@ class GlobalExceptionHandlerTest {
         mockMvc.perform(get("/api/does-not-exist"))
                 .andExpect(status().isNotFound())
                 .andExpect(content().json("""
-                        {"status":404,"code":"NOT_FOUND","message":"Resource not found"}""", true));
+                        {"status":404,"code":"NOT_FOUND","message":"Resource not found"}""",
+                        JsonCompareMode.STRICT));
     }
 
     @Test
