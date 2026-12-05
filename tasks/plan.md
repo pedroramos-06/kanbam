@@ -177,3 +177,12 @@ None. Resolved by Pedro:
 1. **ArchUnit** (`archunit-junit5`, test scope) is approved for Task 10.
 2. **Coverage tooling:** JaCoCo and `@vitest/coverage-v8` are approved now. Task 4 stays in the plan, and coverage numbers are recorded in `CONSTRAINTS.md` at Checkpoint A.
 3. **Single-card delete** keeps the confirmation prompt (Task 25, `UI-8`).
+
+## Deferred follow-ups
+
+Recorded 2026-12-05 at the Checkpoint A review. Not part of any task; do each one when its trigger fires.
+
+| Date | Follow-up | Trigger |
+|---|---|---|
+| 2026-12-05 | Add a `HandlerMethodValidationException` handler to `GlobalExceptionHandler`, so constrained method parameters return the standard shape instead of Spring's default body | Before the first constrained `@PathVariable`/`@RequestParam` lands (Task 6 or later) |
+| 2026-12-05 | Revisit the non-deterministic field-error message (`getFieldErrors().findFirst()`) and make it stable or list every violation | When cards or columns have several constrained fields on one request |
