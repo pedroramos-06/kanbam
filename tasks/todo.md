@@ -258,15 +258,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** Add the `ArchitectureTest` that `CONSTRAINTS.md` names, so the "only `placement/` changes these things" rule is enforced from here on. `archunit-junit5` (test scope) is approved.
 
 **Acceptance criteria:**
-- [ ] `ArchitectureTest` lives in `backend/src/test/java/com/example/kanban/architecture/`, runs inside `./mvnw test`, and passes on current code; no frozen rules or violation store.
-- [ ] Rule 1: only classes in `placement` may call the methods that change a card's column or position or a column's `wipLimit`. Rule 2: controllers depend on no repositories or entity classes.
-- [ ] Rule 3: only classes in `placement` may call `ColumnRepository.findByIdForUpdate`; called outside a placement transaction the lock is acquired and released immediately, which is check-then-act. Rule 4: only classes in `placement` may construct `Card`, since the constructor sets `column` and `position` (production code only; test classes are excluded from this rule).
-- [ ] Each of the four rules is shown to fail: temporarily add a violating call, watch the test fail, remove it (reported in the task summary, not committed).
+- [x] `ArchitectureTest` lives in `backend/src/test/java/com/example/kanban/architecture/`, runs inside `./mvnw test`, and passes on current code; no frozen rules or violation store.
+- [x] Rule 1: only classes in `placement` may call the methods that change a card's column or position or a column's `wipLimit`. Rule 2: controllers depend on no repositories or entity classes.
+- [x] Rule 3: only classes in `placement` may call `ColumnRepository.findByIdForUpdate`; called outside a placement transaction the lock is acquired and released immediately, which is check-then-act. Rule 4: only classes in `placement` may construct `Card`, since the constructor sets `column` and `position` (production code only; test classes are excluded from this rule).
+- [x] Each of the four rules is shown to fail: temporarily add a violating call, watch the test fail, remove it (reported in the task summary, not committed).
 
 **Verification:**
-- [ ] Tests pass: BE (`ArchitectureTest`)
-- [ ] Build succeeds: BE
-- [ ] Manual check: the temporary-violation run described above
+- [x] Tests pass: BE (`ArchitectureTest`)
+- [x] Build succeeds: BE
+- [x] Manual check: the temporary-violation run described above
 
 **Dependencies:** Task 9
 
