@@ -71,14 +71,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** Create `frontend/` with Vite, React and strict TypeScript, Tailwind, the `/api` proxy to the back end, and the `typecheck`, `lint`, `test` and `build` scripts. Install only what this task needs; later tasks add `@dnd-kit` and Playwright when they use them.
 
 **Acceptance criteria:**
-- [ ] `tsconfig` has `strict: true`; ESLint fails on `any` (`no-explicit-any` as error); all versions are pinned exactly with a lockfile.
-- [ ] Vite proxies `/api` to `http://127.0.0.1:8080`; Tailwind classes render in the dev server.
-- [ ] `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` all exist and pass, including one smoke test that renders `App`.
+- [x] `tsconfig` has `strict: true`; ESLint fails on `any` (`no-explicit-any` as error); all versions are pinned exactly with a lockfile.
+- [x] Vite proxies `/api` to `http://127.0.0.1:8080`; Tailwind classes render in the dev server.
+- [x] `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` all exist and pass, including one smoke test that renders `App`.
 
 **Verification:**
-- [ ] Tests pass: FE (`App.test.tsx`)
-- [ ] Build succeeds: FE
-- [ ] Manual check: `npm run dev` opens on `localhost:5173`
+- [x] Tests pass: FE (`App.test.tsx`)
+- [x] Build succeeds: FE
+- [x] Manual check: `npm run dev` opens on `localhost:5173`
 
 **Dependencies:** None (can run in parallel with Tasks 1-2)
 
