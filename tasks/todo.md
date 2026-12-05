@@ -46,14 +46,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** Build the one JSON error shape and the single global handler, so every later task returns errors the same way.
 
 **Acceptance criteria:**
-- [ ] `ErrorCode` has the five spec codes with the spec's HTTP statuses (`WIP_LIMIT_EXCEEDED` 409, `LIMIT_BELOW_CARD_COUNT` 409, `REORDER_NOT_ALLOWED_WHILE_SORTED` 409, `VALIDATION_FAILED` 400, `NOT_FOUND` 404).
-- [ ] The response has `status`, `code`, `message` and the optional `columnId`, `limit`, `count` (omitted when absent).
-- [ ] Bean-validation failures, malformed JSON and type mismatches return 400 `VALIDATION_FAILED`; a `BusinessException` with `NOT_FOUND` returns 404.
+- [x] `ErrorCode` has the five spec codes with the spec's HTTP statuses (`WIP_LIMIT_EXCEEDED` 409, `LIMIT_BELOW_CARD_COUNT` 409, `REORDER_NOT_ALLOWED_WHILE_SORTED` 409, `VALIDATION_FAILED` 400, `NOT_FOUND` 404).
+- [x] The response has `status`, `code`, `message` and the optional `columnId`, `limit`, `count` (omitted when absent).
+- [x] Bean-validation failures, malformed JSON and type mismatches return 400 `VALIDATION_FAILED`; a `BusinessException` with `NOT_FOUND` returns 404.
 
 **Verification:**
-- [ ] Tests pass: BE (MockMvc test against a test-only controller in `src/test`)
-- [ ] Build succeeds: BE
-- [ ] Manual check: none needed beyond the test
+- [x] Tests pass: BE (MockMvc test against a test-only controller in `src/test`)
+- [x] Build succeeds: BE
+- [x] Manual check: none needed beyond the test
 
 **Dependencies:** Task 1
 
