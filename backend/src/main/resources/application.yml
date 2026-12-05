@@ -7,7 +7,9 @@ spring:
     name: kanban
   datasource:
     # LOCK_TIMEOUT keeps a waiting thread behind the column row lock long enough
-    # to read the committed state and answer 409, instead of failing with a 500.
+    # to read the committed state and answer 409. It makes a lock-timeout 500
+    # unlikely rather than impossible: a wait beyond 10s still surfaces as an
+    # unmapped persistence exception, which would need a separate handler.
     url: jdbc:h2:file:./data/kanban;LOCK_TIMEOUT=10000
     username: sa
     password: ""
