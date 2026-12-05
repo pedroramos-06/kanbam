@@ -8,7 +8,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * Asserts invariants I1 and I2 for every column of one board, reading the
- * committed rows directly so the check does not depend on the code under test.
+ * rows through JDBC so the check does not depend on the code under test.
+ *
+ * <p><strong>Call it outside a test transaction, or flush first.</strong>
+ * JDBC bypasses the JPA persistence context, so writes that Hibernate has not
+ * flushed yet are invisible to these queries and the check would pass on stale
+ * state. Callers inside a {@code @Transactional} test must
+ * {@code entityManager.flush()} before calling.
  *
  * <ul>
  *   <li>I1: for every column, {@code cardCount <= wipLimit}.</li>
@@ -29,6 +35,10 @@ public final class InvariantAssertions {
                         rs.getString("name"),
                         rs.getInt("wip_limit")),
                 boardId);
+
+        assertThat(columns)
+                .as("board %d has no columns; the board id may be wrong", boardId)
+                .isNotEmpty();
 
         for (Column column : columns) {
             List<Integer> positions = jdbc.queryForList(

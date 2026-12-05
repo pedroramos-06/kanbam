@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.kanban.board.Board;
 import com.example.kanban.board.BoardRepository;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -77,6 +78,30 @@ class InvariantAssertionsTest {
         assertThatThrownBy(() -> InvariantAssertions.assertInvariants(jdbc, boardId))
                 .isInstanceOf(AssertionError.class)
                 .hasMessageContaining("I2");
+    }
+
+    @Test
+    void throwsForAnUnknownBoardId() {
+        assertThatThrownBy(() -> InvariantAssertions.assertInvariants(jdbc, 999_999L))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("board id may be wrong");
+    }
+
+    @Test
+    void comparesPositionsPerColumnNotAcrossTheBoard() {
+        Board board = new Board("Two column board");
+        board.addColumn("First", 3);
+        board.addColumn("Second", 3);
+        boards.saveAndFlush(board);
+        List<Long> columnIds = jdbc.queryForList(
+                "select id from board_columns where board_id = ? order by id",
+                Long.class,
+                board.getId());
+        insertCard(columnIds.get(0), 0);
+        insertCard(columnIds.get(1), 0);
+
+        assertThatCode(() -> InvariantAssertions.assertInvariants(jdbc, board.getId()))
+                .doesNotThrowAnyException();
     }
 
     private Long boardWithColumn(int wipLimit) {
