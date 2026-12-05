@@ -177,14 +177,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** The first slice through the UI: a typed API client, TanStack Query hooks, and a board list with a create form.
 
 **Acceptance criteria:**
-- [ ] The client turns any non-2xx JSON response into an `ApiError` carrying `code`, `message` and the optional `columnId`, `limit`, `count`; unit-tested.
-- [ ] The board list shows `GET /api/boards`; the create form posts a name (1-60) and the new board appears; a server 400 shows an inline message.
-- [ ] With both servers running, a board created in the browser is still there after a page reload.
+- [x] The client turns any non-2xx JSON response into an `ApiError` carrying `code`, `message` and the optional `columnId`, `limit`, `count`; unit-tested.
+- [x] The board list shows `GET /api/boards`; the create form posts a name (1-60) and the new board appears; a server 400 shows an inline message.
+- [x] With both servers running, a board created in the browser is still there after a page reload.
 
 **Verification:**
-- [ ] Tests pass: FE (`BoardList.test.tsx`, `client.test.ts`, fetch mocked)
-- [ ] Build succeeds: FE
-- [ ] Manual check: create a board in the browser, reload, restart the back end, reload again
+- [x] Tests pass: FE (`BoardList.test.tsx`, `client.test.ts`, fetch mocked)
+- [x] Build succeeds: FE
+- [x] Manual check: create a board in the browser, reload, restart the back end, reload again
 
 **Dependencies:** Tasks 3, 6
 
