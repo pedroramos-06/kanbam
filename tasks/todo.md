@@ -128,14 +128,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** Create the first Flyway migration for `boards` and `columns` and the JPA entities that map them. No endpoints yet.
 
 **Acceptance criteria:**
-- [ ] `V1` creates `boards` (`sort_mode` defaults to `custom`) and `columns` (FK to board with `ON DELETE CASCADE`, `CHECK` of `wip_limit` 1 to 99); Hibernate schema validation passes on H2. Reserved-word clashes (`columns`, `position`, an entity named `Column`) are resolved here.
-- [ ] A repository test shows a board with columns persists and that deleting the board row removes its columns.
-- [ ] The database itself rejects `wip_limit` 0 and 100.
+- [x] `V1` creates `boards` (`sort_mode` defaults to `custom`) and `columns` (FK to board with `ON DELETE CASCADE`, `CHECK` of `wip_limit` 1 to 99); Hibernate schema validation passes on H2. Reserved-word clashes (`columns`, `position`, an entity named `Column`) are resolved here.
+- [x] A repository test shows a board with columns persists and that deleting the board row removes its columns.
+- [x] The database itself rejects `wip_limit` 0 and 100.
 
 **Verification:**
-- [ ] Tests pass: BE (`BoardRepositoryTest`)
-- [ ] Build succeeds: BE
-- [ ] Manual check: start the app twice; Flyway applies V1 once and the second start validates cleanly
+- [x] Tests pass: BE (`BoardRepositoryTest`)
+- [x] Build succeeds: BE
+- [x] Manual check: start the app twice; Flyway applies V1 once and the second start validates cleanly
 
 **Dependencies:** Task 1
 
