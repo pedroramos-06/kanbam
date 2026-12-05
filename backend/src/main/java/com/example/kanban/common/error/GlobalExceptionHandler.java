@@ -38,7 +38,7 @@ public class GlobalExceptionHandler {
 	}
 
 	@ExceptionHandler(NoResourceFoundException.class)
-	public ResponseEntity<ErrorResponse> handleNoResourceFound(NoResourceFoundException exception) {
+	public ResponseEntity<ErrorResponse> handleNoResourceFound() {
 		ErrorCode code = ErrorCode.NOT_FOUND;
 		return ResponseEntity.status(code.status())
 				.body(new ErrorResponse(code.status().value(), code.name(), "Resource not found", null, null, null));

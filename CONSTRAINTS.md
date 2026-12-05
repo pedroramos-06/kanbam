@@ -51,7 +51,7 @@ Anything that takes more than a few seconds stays out of the edit loop. Slow che
 
 The 0.5% tolerance absorbs drift when an unrelated file moves the number. When a number improves, update it here. When it drops, that is the finding.
 
-Front end: `src/main.tsx` is the uncovered file. It is the bootstrap that mounts the app, no component test imports it, and it is left to the Playwright suite (Task 31). It stays in the measurement rather than being excluded.
+Front end: `src/main.tsx` is the uncovered file. It is the bootstrap that mounts the app, and no component test imports it. It stays in the measurement and stays uncovered: Playwright exercises it (Task 31) but does not feed the Vitest coverage number, so this baseline moves only if `main.tsx` gets a unit test.
 
 ## Deliberately not enforced
 
