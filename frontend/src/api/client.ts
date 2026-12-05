@@ -32,9 +32,38 @@ export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T
   })
 
   if (!response.ok) {
-    const body = (await response.json()) as ApiErrorBody
-    throw new ApiError(body)
+    throw await errorFrom(response)
+  }
+
+  if (response.status === 204) {
+    return undefined as T
   }
 
   return (await response.json()) as T
+}
+
+/**
+ * Not every error response carries the standard shape (Spring's default body
+ * for an unmapped 4xx/5xx has no `code` or `message`). Synthesize one so the
+ * UI always has a message to show.
+ */
+async function errorFrom(response: Response): Promise<ApiError> {
+  const body = (await response.json().catch(() => null)) as Partial<ApiErrorBody> | null
+
+  if (body && typeof body.code === 'string' && typeof body.message === 'string') {
+    return new ApiError({
+      status: response.status,
+      code: body.code,
+      message: body.message,
+      columnId: body.columnId,
+      limit: body.limit,
+      count: body.count,
+    })
+  }
+
+  return new ApiError({
+    status: response.status,
+    code: `HTTP_${response.status}`,
+    message: `Request failed (${response.status})`,
+  })
 }

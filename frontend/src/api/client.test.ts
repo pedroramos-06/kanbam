@@ -45,6 +45,54 @@ describe('apiRequest', () => {
     expect(apiError.count).toBe(3)
   })
 
+  it('resolves to undefined for a 204 response without reading a body', async () => {
+    const json = vi.fn()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, status: 204, json } as unknown as Response),
+    )
+
+    await expect(apiRequest('/api/boards/1')).resolves.toBeUndefined()
+    expect(json).not.toHaveBeenCalled()
+  })
+
+  it('falls back to a synthesized ApiError when the error body is not the standard shape', async () => {
+    const body = {
+      timestamp: '2026-12-05T18:28:12.603Z',
+      status: 415,
+      error: 'Unsupported Media Type',
+      path: '/api/boards',
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(415, body)))
+
+    const error = (await apiRequest('/api/boards', { method: 'POST' }).catch(
+      (caught: unknown) => caught,
+    )) as ApiError
+
+    expect(error).toBeInstanceOf(ApiError)
+    expect(error.status).toBe(415)
+    expect(error.code).toBe('HTTP_415')
+    expect(error.message).toBe('Request failed (415)')
+  })
+
+  it('falls back to a synthesized ApiError when the error body is not JSON', async () => {
+    const htmlResponse = {
+      ok: false,
+      status: 502,
+      json: async () => {
+        throw new SyntaxError('Unexpected token <')
+      },
+    } as unknown as Response
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(htmlResponse))
+
+    const error = (await apiRequest('/api/boards').catch((caught: unknown) => caught)) as ApiError
+
+    expect(error).toBeInstanceOf(ApiError)
+    expect(error.status).toBe(502)
+    expect(error.code).toBe('HTTP_502')
+    expect(error.message).toBe('Request failed (502)')
+  })
+
   it('leaves the optional error fields undefined when the server omits them', async () => {
     const body = {
       status: 404,

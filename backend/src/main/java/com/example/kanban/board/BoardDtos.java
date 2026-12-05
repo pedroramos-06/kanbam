@@ -13,7 +13,8 @@ public final class BoardDtos {
     private BoardDtos() {
     }
 
-    public record CreateBoardRequest(@NotBlank @Size(max = 60) String name) {
+    public record CreateBoardRequest(
+            @NotBlank @Size(max = 60, message = "must be between 1 and 60 characters") String name) {
 
         public CreateBoardRequest {
             name = name == null ? null : name.trim();

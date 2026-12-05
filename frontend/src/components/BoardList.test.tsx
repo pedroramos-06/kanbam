@@ -93,4 +93,29 @@ describe('BoardList', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message)
   })
+
+  it('shows the error when the board list cannot be loaded', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
+
+    renderBoardList()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Failed to fetch')
+  })
+
+  it('shows a generic message when creating a board fails without a server error body', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(200, []))
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderBoardList()
+
+    expect(await screen.findByText('No boards yet.')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Board name'), { target: { value: 'New board' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Create board' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not create the board.')
+  })
 })

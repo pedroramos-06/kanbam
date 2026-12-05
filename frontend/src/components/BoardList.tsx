@@ -1,10 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { createBoard, listBoards } from '../api/boards'
+import { boardsQueryKey, createBoard, listBoards } from '../api/boards'
 import { ApiError } from '../api/client'
-
-const boardsQueryKey = ['boards']
 
 export default function BoardList() {
   const queryClient = useQueryClient()

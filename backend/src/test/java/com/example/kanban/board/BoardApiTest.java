@@ -97,7 +97,8 @@ class BoardApiTest {
                         .content("{\"name\":\"" + name + "\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.message").value("name must be between 1 and 60 characters"));
 
         assertThat(boardCount()).isZero();
     }
