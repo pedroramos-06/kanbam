@@ -113,10 +113,10 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Estimated scope:** S (4 files)
 
 ## Checkpoint A: Foundation (Tasks 1-4)
-- [ ] BE and FE both pass; both servers start on their documented ports
-- [ ] Back end is reachable only on `127.0.0.1`
-- [ ] Record back-end and front-end project coverage in the `CONSTRAINTS.md` "Measured, ratcheted" table
-- [ ] Floor review of the whole diff
+- [x] BE and FE both pass; both servers start on their documented ports
+- [x] Back end is reachable only on `127.0.0.1`
+- [x] Record back-end and front-end project coverage in the `CONSTRAINTS.md` "Measured, ratcheted" table
+- [x] Floor review of the whole diff
 - [ ] Review with Pedro before proceeding
 
 ---
