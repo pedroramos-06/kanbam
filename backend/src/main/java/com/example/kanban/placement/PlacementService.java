@@ -102,14 +102,15 @@ public class PlacementService {
      * {@code targetIndex} in {@code 0..count-1}.
      */
     private BoardResponse reorderCard(Card card, MoveCardRequest request) {
-        BoardColumn column = lock(card.getColumn().getId(), ErrorCode.NOT_FOUND);
-        int count = Math.toIntExact(cards.countByColumnId(column.getId()));
         Integer index = request.targetIndex();
         if (index == null) {
             throw new BusinessException(
                     ErrorCode.VALIDATION_FAILED,
                     "targetIndex is required when moving within the same column");
         }
+
+        BoardColumn column = lock(card.getColumn().getId(), ErrorCode.NOT_FOUND);
+        int count = Math.toIntExact(cards.countByColumnId(column.getId()));
         if (index < 0 || index >= count) {
             throw new BusinessException(
                     ErrorCode.VALIDATION_FAILED,
@@ -119,9 +120,7 @@ public class PlacementService {
         List<Card> ordered = cards.findByColumnIdOrderByPosition(column.getId());
         ordered.removeIf(candidate -> candidate.getId().equals(card.getId()));
         ordered.add(index, card);
-        for (int position = 0; position < ordered.size(); position++) {
-            ordered.get(position).reposition(position);
-        }
+        reindex(ordered);
 
         cards.flush();
         return boards.get(column.getBoard().getId());
@@ -172,8 +171,16 @@ public class PlacementService {
     private void removeFromColumn(Card card) {
         List<Card> remaining = cards.findByColumnIdOrderByPosition(card.getColumn().getId());
         remaining.removeIf(candidate -> candidate.getId().equals(card.getId()));
-        for (int position = 0; position < remaining.size(); position++) {
-            remaining.get(position).reposition(position);
+        reindex(remaining);
+    }
+
+    /**
+     * Re-numbers the cards to positions {@code 0..n-1} in list order, restoring
+     * I2. Callers pass the cards in the order they should appear.
+     */
+    private static void reindex(List<Card> ordered) {
+        for (int position = 0; position < ordered.size(); position++) {
+            ordered.get(position).reposition(position);
         }
     }
 
