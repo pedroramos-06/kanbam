@@ -196,10 +196,10 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Estimated scope:** M (6 small files)
 
 ## Checkpoint B: Walking skeleton (Tasks 5-7)
-- [ ] BE and FE both pass
-- [ ] The browser talks to the back end through the Vite proxy; error shape is parsed by the client
-- [ ] Review the migration (V1) and the DTO shapes with Pedro: these are hard to change later
-- [ ] Review with Pedro before proceeding
+- [x] BE and FE both pass
+- [x] The browser talks to the back end through the Vite proxy; error shape is parsed by the client
+- [x] Review the migration (V1) and the DTO shapes with Pedro: these are hard to change later
+- [x] Review with Pedro before proceeding
 
 ---
 
