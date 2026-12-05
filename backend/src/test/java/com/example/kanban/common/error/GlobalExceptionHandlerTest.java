@@ -2,6 +2,7 @@ package com.example.kanban.common.error;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -46,10 +47,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
-                .andExpect(jsonPath("$.message").value("name is required"))
-                .andExpect(jsonPath("$.columnId").doesNotExist())
-                .andExpect(jsonPath("$.limit").doesNotExist())
-                .andExpect(jsonPath("$.count").doesNotExist());
+                .andExpect(jsonPath("$.message").value("name is required"));
     }
 
     @Test
@@ -60,8 +58,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
-                .andExpect(jsonPath("$.message").isNotEmpty())
-                .andExpect(jsonPath("$.columnId").doesNotExist());
+                .andExpect(jsonPath("$.message").isNotEmpty());
     }
 
     @Test
@@ -70,20 +67,15 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
-                .andExpect(jsonPath("$.message").isNotEmpty())
-                .andExpect(jsonPath("$.columnId").doesNotExist());
+                .andExpect(jsonPath("$.message").isNotEmpty());
     }
 
     @Test
-    void businessExceptionWithNotFoundReturns404InTheStandardShape() throws Exception {
+    void notFoundBodyContainsExactlyTheStandardFields() throws Exception {
         mockMvc.perform(get("/test/errors/not-found"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404))
-                .andExpect(jsonPath("$.code").value("NOT_FOUND"))
-                .andExpect(jsonPath("$.message").value("Board 42 not found"))
-                .andExpect(jsonPath("$.columnId").doesNotExist())
-                .andExpect(jsonPath("$.limit").doesNotExist())
-                .andExpect(jsonPath("$.count").doesNotExist());
+                .andExpect(content().json("""
+                        {"status":404,"code":"NOT_FOUND","message":"Board 42 not found"}""", true));
     }
 
     @Test
