@@ -288,8 +288,8 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [x] One-time proof the test can fail: remove the lock locally, confirm the test fails, restore it (reported, not committed).
 
 **Verification:**
-- [x] Tests pass: BE, then `./mvnw verify` (from `backend/`)
-- [x] Build succeeds: `./mvnw verify`
+- [x] Tests pass: BE, then `./mvnw clean verify` (from `backend/`; `clean` matters, because IDE-compiled classes can hide javac differences)
+- [x] Build succeeds: `./mvnw clean verify`
 - [x] Manual check: the lock-removal run described above
 
 **Dependencies:** Task 9
