@@ -1,0 +1,842 @@
+# Task List: Kanban Board with Server-Enforced WIP Limits (V1)
+
+Source: `SPEC.md`, `CONSTRAINTS.md`. Plan and decisions: `tasks/plan.md`.
+
+**Shorthand used below**
+- `…/kanban/` = `backend/src/main/java/com/example/kanban/` (the test tree mirrors it under `backend/src/test/java/com/example/kanban/`).
+- **BE** = `./mvnw test` run from `backend/`.
+- **FE** = `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` run from `frontend/`.
+- Spec IDs (WIP-1, UI-3, ...) point to `SPEC.md` Success Criteria.
+
+**Standing gate (every task, on top of its own criteria):** checks that exist are run and reported with real results; Floor review of the diff (no new suppressions, coverage exclusions, stubs, skipped or deleted tests, secrets); rule test written before or with the change; Definition of Done (verified at runtime, no dead code or debug output, no unrelated refactors); Pedro reviews the diff before merge.
+
+Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slices create several small uniform files, so some M tasks are at the top of the range; nothing is L.
+
+---
+
+# Phase 1: Foundation
+
+## Task 1: Back-end scaffold
+
+**Description:** Create the `backend/` Spring Boot project (Java 21, Maven wrapper, Web, Validation, Data JPA, Flyway, H2, test starter), bound to `127.0.0.1:8080`, with H2 in file mode under `backend/data/` and Flyway owning the schema.
+
+**Acceptance criteria:**
+- [ ] All versions are pinned exactly in `pom.xml`; the Spring Boot version was looked up at scaffold time, not guessed.
+- [ ] `./mvnw spring-boot:run` starts and listens on `127.0.0.1:8080` only; `backend/data/` is gitignored; JPA is set to validate, not generate, the schema.
+- [ ] A context-load test passes against in-memory H2 with no skipped tests.
+
+**Verification:**
+- [ ] Tests pass: BE (`KanbanApplicationTests`)
+- [ ] Build succeeds: BE compiles clean (the spec has no separate back-end build command)
+- [ ] Manual check: start the app; `ss -ltn` shows `127.0.0.1:8080`, not `0.0.0.0:8080`
+
+**Dependencies:** None
+
+**Files likely touched:**
+- `backend/pom.xml`, `backend/mvnw` and `backend/.mvn/` (generated)
+- `backend/src/main/resources/application.yml`
+- `…/kanban/KanbanApplication.java`
+- `backend/src/test/java/com/example/kanban/KanbanApplicationTests.java`
+- `.gitignore`
+
+**Estimated scope:** M (generated wrapper and config files)
+
+## Task 2: Error contract and global handler
+
+**Description:** Build the one JSON error shape and the single global handler, so every later task returns errors the same way.
+
+**Acceptance criteria:**
+- [ ] `ErrorCode` has the five spec codes with the spec's HTTP statuses (`WIP_LIMIT_EXCEEDED` 409, `LIMIT_BELOW_CARD_COUNT` 409, `REORDER_NOT_ALLOWED_WHILE_SORTED` 409, `VALIDATION_FAILED` 400, `NOT_FOUND` 404).
+- [ ] The response has `status`, `code`, `message` and the optional `columnId`, `limit`, `count` (omitted when absent).
+- [ ] Bean-validation failures, malformed JSON and type mismatches return 400 `VALIDATION_FAILED`; a `BusinessException` with `NOT_FOUND` returns 404.
+
+**Verification:**
+- [ ] Tests pass: BE (MockMvc test against a test-only controller in `src/test`)
+- [ ] Build succeeds: BE
+- [ ] Manual check: none needed beyond the test
+
+**Dependencies:** Task 1
+
+**Files likely touched:**
+- `…/kanban/common/error/ErrorCode.java`
+- `…/kanban/common/error/BusinessException.java`
+- `…/kanban/common/error/ErrorResponse.java`
+- `…/kanban/common/error/GlobalExceptionHandler.java`
+- `backend/src/test/java/com/example/kanban/common/error/GlobalExceptionHandlerTest.java` (with a test-only controller)
+
+**Estimated scope:** M (5-6 files)
+
+## Task 3: Front-end scaffold
+
+**Description:** Create `frontend/` with Vite, React and strict TypeScript, Tailwind, the `/api` proxy to the back end, and the `typecheck`, `lint`, `test` and `build` scripts. Install only what this task needs; later tasks add `@dnd-kit` and Playwright when they use them.
+
+**Acceptance criteria:**
+- [ ] `tsconfig` has `strict: true`; ESLint fails on `any` (`no-explicit-any` as error); all versions are pinned exactly with a lockfile.
+- [ ] Vite proxies `/api` to `http://127.0.0.1:8080`; Tailwind classes render in the dev server.
+- [ ] `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` all exist and pass, including one smoke test that renders `App`.
+
+**Verification:**
+- [ ] Tests pass: FE (`App.test.tsx`)
+- [ ] Build succeeds: FE
+- [ ] Manual check: `npm run dev` opens on `localhost:5173`
+
+**Dependencies:** None (can run in parallel with Tasks 1-2)
+
+**Files likely touched:**
+- `frontend/package.json`, `frontend/package-lock.json`
+- `frontend/vite.config.ts`, `frontend/tsconfig.json`, ESLint config, Tailwind config (generated or small)
+- `frontend/src/main.tsx`, `frontend/src/App.tsx`, `frontend/src/App.test.tsx`
+
+**Estimated scope:** M (generated config files). The lint config becomes a spec-protected file once this task lands.
+
+## Task 4: Coverage tooling (JaCoCo and `@vitest/coverage-v8`)
+
+**Description:** Add the tools that produce the coverage reports named in `CONSTRAINTS.md`. Both additions are approved (they are outside the `SPEC.md` Tech Stack, so the approval is what lets them in).
+
+**Acceptance criteria:**
+- [ ] The JaCoCo Maven plugin writes `backend/target/site/jacoco/jacoco.xml` when `./mvnw test` runs, with no `exclude` entries.
+- [ ] `@vitest/coverage-v8` writes `frontend/coverage/lcov.info` when `npm test -- --coverage` runs, with no exclusions.
+- [ ] Nothing beyond JaCoCo and `@vitest/coverage-v8` is added; neither config excludes any code from coverage.
+
+**Verification:**
+- [ ] Tests pass: BE and FE
+- [ ] Build succeeds: FE
+- [ ] Manual check: both report files exist at the paths above
+
+**Dependencies:** Tasks 1, 3
+
+**Files likely touched:**
+- `backend/pom.xml`
+- `frontend/package.json`, `frontend/package-lock.json`
+- `frontend/vite.config.ts` (or the Vitest config)
+
+**Estimated scope:** S (4 files)
+
+## Checkpoint A: Foundation (Tasks 1-4)
+- [ ] BE and FE both pass; both servers start on their documented ports
+- [ ] Back end is reachable only on `127.0.0.1`
+- [ ] Record back-end and front-end project coverage in the `CONSTRAINTS.md` "Measured, ratcheted" table
+- [ ] Floor review of the whole diff
+- [ ] Review with Pedro before proceeding
+
+---
+
+# Phase 2: Walking skeleton (boards)
+
+## Task 5: Boards persistence (V1 migration, entities)
+
+**Description:** Create the first Flyway migration for `boards` and `columns` and the JPA entities that map them. No endpoints yet.
+
+**Acceptance criteria:**
+- [ ] `V1` creates `boards` (`sort_mode` defaults to `custom`) and `columns` (FK to board with `ON DELETE CASCADE`, `CHECK` of `wip_limit` 1 to 99); Hibernate schema validation passes on H2. Reserved-word clashes (`columns`, `position`, an entity named `Column`) are resolved here.
+- [ ] A repository test shows a board with columns persists and that deleting the board row removes its columns.
+- [ ] The database itself rejects `wip_limit` 0 and 100.
+
+**Verification:**
+- [ ] Tests pass: BE (`BoardRepositoryTest`)
+- [ ] Build succeeds: BE
+- [ ] Manual check: start the app twice; Flyway applies V1 once and the second start validates cleanly
+
+**Dependencies:** Task 1
+
+**Files likely touched:**
+- `backend/src/main/resources/db/migration/V1__boards_and_columns.sql`
+- `…/kanban/board/Board.java`, `…/kanban/board/SortMode.java`
+- `…/kanban/column/Column.java` (name may change to avoid the JPA clash)
+- `…/kanban/board/BoardRepository.java`
+- `backend/src/test/java/com/example/kanban/board/BoardRepositoryTest.java`
+
+**Estimated scope:** M (6 files)
+
+## Task 6: Boards API: create with default columns, list, get
+
+**Description:** `POST /boards`, `GET /boards` and `GET /boards/{id}`. Creating a board also creates the three default columns in one transaction.
+
+**Acceptance criteria:**
+- [ ] `POST /boards` validates `name` (required, trimmed, 1-60; otherwise 400 `VALIDATION_FAILED`) and creates `To Do` (10), `In Progress` (3), `Done` (10) in that order, atomically: a forced failure while creating the third column leaves no board behind (CRUD-3, CRUD-1).
+- [ ] `GET /boards` returns summaries (`id`, `name`, `sortMode`); `GET /boards/{id}` returns `sortMode` (default `custom`) and the columns in creation order, each with `cards: []` (SORT-1, partial).
+- [ ] An unknown board id returns 404 `NOT_FOUND` in the standard error shape.
+
+**Verification:**
+- [ ] Tests pass: BE (`BoardApiTest`)
+- [ ] Build succeeds: BE
+- [ ] Manual check: `curl` the three endpoints against the running app
+
+**Dependencies:** Tasks 2, 5
+
+**Files likely touched:**
+- `…/kanban/board/BoardService.java`
+- `…/kanban/board/BoardController.java`
+- `…/kanban/board/BoardDtos.java` (records)
+- `backend/src/test/java/com/example/kanban/board/BoardApiTest.java`
+
+**Estimated scope:** M (4 files)
+
+## Task 7: Boards UI: typed client, list and create
+
+**Description:** The first slice through the UI: a typed API client, TanStack Query hooks, and a board list with a create form.
+
+**Acceptance criteria:**
+- [ ] The client turns any non-2xx JSON response into an `ApiError` carrying `code`, `message` and the optional `columnId`, `limit`, `count`; unit-tested.
+- [ ] The board list shows `GET /api/boards`; the create form posts a name (1-60) and the new board appears; a server 400 shows an inline message.
+- [ ] With both servers running, a board created in the browser is still there after a page reload.
+
+**Verification:**
+- [ ] Tests pass: FE (`BoardList.test.tsx`, `client.test.ts`, fetch mocked)
+- [ ] Build succeeds: FE
+- [ ] Manual check: create a board in the browser, reload, restart the back end, reload again
+
+**Dependencies:** Tasks 3, 6
+
+**Files likely touched:**
+- `frontend/src/api/types.ts`, `frontend/src/api/client.ts`, `frontend/src/api/boards.ts`
+- `frontend/src/components/BoardList.tsx`, `frontend/src/components/BoardList.test.tsx`
+- `frontend/src/App.tsx`
+
+**Estimated scope:** M (6 small files)
+
+## Checkpoint B: Walking skeleton (Tasks 5-7)
+- [ ] BE and FE both pass
+- [ ] The browser talks to the back end through the Vite proxy; error shape is parsed by the client
+- [ ] Review the migration (V1) and the DTO shapes with Pedro: these are hard to change later
+- [ ] Review with Pedro before proceeding
+
+---
+
+# Phase 3: WIP core on the server
+
+## Task 8: Cards persistence and invariant helper (V2 migration)
+
+**Description:** Add the `cards` table and entity, and the shared test utility that asserts invariants I1 and I2 for every column. Every later integration and stress test calls this helper (WIP-9).
+
+**Acceptance criteria:**
+- [ ] `V2` creates `cards` on top of V1 without editing it (FK to column with `ON DELETE CASCADE`; no unique constraint on `(column_id, position)`); deleting a column row removes its cards.
+- [ ] `Card` exposes no public setter for column or position; `Priority` has `low`, `medium`, `high`, `urgent`.
+- [ ] The invariant helper passes on valid data and throws on each of: count above limit, a position gap, a duplicate position, each shown by its own test.
+
+**Verification:**
+- [ ] Tests pass: BE (`CardRepositoryTest`, `InvariantAssertionsTest`)
+- [ ] Build succeeds: BE
+- [ ] Manual check: none needed beyond the tests
+
+**Dependencies:** Task 5
+
+**Files likely touched:**
+- `backend/src/main/resources/db/migration/V2__cards.sql`
+- `…/kanban/card/Card.java`, `…/kanban/card/Priority.java`, `…/kanban/card/CardRepository.java`
+- `backend/src/test/java/com/example/kanban/support/InvariantAssertions.java` and its test
+
+**Estimated scope:** M (6 files)
+
+## Task 9: Create card with WIP check under lock
+
+**Description:** `POST /columns/{columnId}/cards`, implemented in the new `placement/` package: one transaction, pessimistic write lock on the column row, re-read the count, check, then append at the bottom.
+
+**Acceptance criteria:**
+- [ ] With room, the card is created at `position = previous count`; at the limit the response is 409 `WIP_LIMIT_EXCEEDED` with `columnId`, `limit` and `count`, and no card exists afterwards (WIP-1); at limit minus 1 it succeeds (WIP-4).
+- [ ] Validation per spec (title 1-120 trimmed, description up to 2000, `dueDate` as `yyyy-MM-dd`, priority required) returns 400 `VALIDATION_FAILED`; unknown column returns 404.
+- [ ] Extra body properties such as `force` or `position` are ignored: the card still lands at the bottom and the limit still holds (WIP-8).
+- [ ] The invariant helper runs after every scenario (WIP-9).
+
+**Verification:**
+- [ ] Tests pass: BE (`CardCreateApiTest`: one refused-at-limit and one accepted-at-limit-minus-1 case)
+- [ ] Build succeeds: BE
+- [ ] Manual check: `curl` four creates into `In Progress` (limit 3); the fourth returns 409
+
+**Dependencies:** Tasks 2, 6, 8
+
+**Files likely touched:**
+- `…/kanban/placement/PlacementService.java`
+- `…/kanban/column/ColumnRepository.java` (locking query)
+- `…/kanban/card/CardController.java`, `…/kanban/card/CardDtos.java`
+- `backend/src/test/java/com/example/kanban/card/CardCreateApiTest.java`
+
+**Estimated scope:** M (5 files)
+
+## Task 10: Architecture guard (ArchUnit)
+
+**Description:** Add the `ArchitectureTest` that `CONSTRAINTS.md` names, so the "only `placement/` changes these things" rule is enforced from here on. `archunit-junit5` (test scope) is approved.
+
+**Acceptance criteria:**
+- [ ] `ArchitectureTest` lives in `backend/src/test/java/com/example/kanban/architecture/`, runs inside `./mvnw test`, and passes on current code; no frozen rules or violation store.
+- [ ] Rule 1: only classes in `placement` may call the methods that change a card's column or position or a column's `wipLimit`. Rule 2: controllers depend on no repositories or entity classes.
+- [ ] Each rule is shown to fail: temporarily add a violating call, watch the test fail, remove it (reported in the task summary, not committed).
+
+**Verification:**
+- [ ] Tests pass: BE (`ArchitectureTest`)
+- [ ] Build succeeds: BE
+- [ ] Manual check: the temporary-violation run described above
+
+**Dependencies:** Task 9
+
+**Files likely touched:**
+- `backend/pom.xml` (test-scope dependency)
+- `backend/src/test/java/com/example/kanban/architecture/ArchitectureTest.java`
+- Entity mutator naming or visibility if the rule needs it (`Card.java`, `Column.java`)
+
+**Estimated scope:** S (3 files)
+
+## Task 11: Concurrency harness and create-vs-create race
+
+**Description:** Build the reusable thread-and-latch harness, wire up the `stress` tag, and prove that N parallel creates for the last open slot yield exactly one success. This validates the locking approach on H2 early.
+
+**Acceptance criteria:**
+- [ ] `ConcurrencySupport` releases N tasks together through a latch and returns each outcome; the chosen thread and iteration counts are named constants that later tasks do not lower.
+- [ ] A `stress`-tagged test: one free slot, N competing creates, repeated for many iterations; every iteration has exactly one 201, all others 409 `WIP_LIMIT_EXCEEDED`, no other outcome (no 500 or timeout), final count equals the limit, invariant helper passes (WIP-7, create vs create).
+- [ ] `./mvnw test` excludes `stress`; `./mvnw verify` runs it; H2 lock timeout is configured.
+- [ ] One-time proof the test can fail: remove the lock locally, confirm the test fails, restore it (reported, not committed).
+
+**Verification:**
+- [ ] Tests pass: BE, then `./mvnw verify` (from `backend/`)
+- [ ] Build succeeds: `./mvnw verify`
+- [ ] Manual check: the lock-removal run described above
+
+**Dependencies:** Task 9
+
+**Files likely touched:**
+- `backend/pom.xml` (test groups for `test` and `verify`)
+- `backend/src/main/resources/application.yml` (H2 lock timeout)
+- `backend/src/test/java/com/example/kanban/support/ConcurrencySupport.java`
+- `backend/src/test/java/com/example/kanban/placement/CreateVsCreateStressTest.java`
+
+**Estimated scope:** M (4 files). The `pom.xml` test configuration is a review item for Pedro.
+
+## Task 12: Move card to a different column (custom mode)
+
+**Description:** `POST /cards/{id}/move` for a different target column: lock both columns in ascending id order, re-read the target count, refuse if full, re-index both columns, return the full updated board.
+
+**Acceptance criteria:**
+- [ ] A move into a column with room inserts at `targetIndex` (omitted means bottom; valid range `0..count`), re-indexes source and target (I2) and returns the full board; limit minus 1 succeeds (WIP-4).
+- [ ] A move into a full column returns 409 `WIP_LIMIT_EXCEEDED`; the card and every position are unchanged (WIP-2).
+- [ ] Invalid `targetIndex`, unknown `targetColumnId` and a cross-board move return 400 `VALIDATION_FAILED`; an unknown card returns 404; extra body properties are ignored (WIP-8).
+
+**Verification:**
+- [ ] Tests pass: BE (`CardMoveApiTest`, invariant helper after every scenario)
+- [ ] Build succeeds: BE (includes `ArchitectureTest`)
+- [ ] Manual check: `curl` a move into a full column and read the 409 body
+
+**Dependencies:** Tasks 9, 10
+
+**Files likely touched:**
+- `…/kanban/placement/PlacementService.java`
+- `…/kanban/card/CardController.java`, `…/kanban/card/CardDtos.java` (`MoveCardRequest`)
+- `…/kanban/card/CardRepository.java`
+- `backend/src/test/java/com/example/kanban/card/CardMoveApiTest.java`
+
+**Estimated scope:** M (5 files)
+
+## Task 13: Reorder card within a column (custom mode)
+
+**Description:** The same `move` endpoint when the target is the card's own column: no WIP check, allowed even in a full column, taken under the column lock so positions stay contiguous.
+
+**Acceptance criteria:**
+- [ ] Reordering in a full column succeeds; final positions are `0..n-1` and the other cards keep their relative order (WIP-5).
+- [ ] A missing `targetIndex`, or one outside `0..count-1`, returns 400 `VALIDATION_FAILED` and changes nothing.
+- [ ] Reordering never changes any column's count or limit.
+
+**Verification:**
+- [ ] Tests pass: BE (`CardReorderApiTest`)
+- [ ] Build succeeds: BE
+- [ ] Manual check: reorder in `In Progress` while it is full
+
+**Dependencies:** Task 12
+
+**Files likely touched:**
+- `…/kanban/placement/PlacementService.java`
+- `backend/src/test/java/com/example/kanban/card/CardReorderApiTest.java`
+
+**Estimated scope:** S (2 files)
+
+## Task 14: Race tests: move vs move, create vs move, reorder vs reorder
+
+**Description:** Finish WIP-7 for the move paths and prove I2 survives concurrent reorders. All `stress`-tagged.
+
+**Acceptance criteria:**
+- [ ] Move vs move: one free slot in the target, N competing moves, exactly one succeeds, the rest 409; includes opposite-direction moves (A to B and B to A at once) to catch deadlocks.
+- [ ] Create vs move: one free slot, a mix of creates and moves, exactly one succeeds, the rest 409; final count equals the limit.
+- [ ] Reorder vs reorder in one column: no failures, and positions are exactly `0..n-1` afterwards; invariant helper passes in every iteration.
+
+**Verification:**
+- [ ] Tests pass: `./mvnw verify` (from `backend/`)
+- [ ] Build succeeds: `./mvnw verify`
+- [ ] Manual check: none; thread and iteration counts are not lowered from Task 11
+
+**Dependencies:** Tasks 11, 12, 13
+
+**Files likely touched:**
+- `backend/src/test/java/com/example/kanban/placement/MoveVsMoveStressTest.java`
+- `backend/src/test/java/com/example/kanban/placement/CreateVsMoveStressTest.java`
+- `backend/src/test/java/com/example/kanban/placement/ReorderStressTest.java`
+
+**Estimated scope:** M (3 files)
+
+## Checkpoint C: WIP core proven (Tasks 8-14)
+- [ ] `./mvnw verify` is green including every `stress` test; zero skipped tests
+- [ ] WIP-1, WIP-2, WIP-4, WIP-5, WIP-7 (create and move), WIP-8 and WIP-9 each have a named passing test
+- [ ] `ArchitectureTest` passes
+- [ ] Pedro reads `PlacementService` and confirms there is no check-then-act outside the lock
+- [ ] Floor review of the whole diff
+- [ ] Review with Pedro before proceeding
+
+---
+
+# Phase 4: Rest of the API
+
+## Task 15: Column edit: rename and WIP limit, with limit-vs-create race
+
+**Description:** `PATCH /columns/{id}` for `name` and `wipLimit`. Limit changes run in `placement/` under the column lock.
+
+**Acceptance criteria:**
+- [ ] `name` is 1-40 trimmed; `wipLimit` is an integer 1-99 (0, 100, 1.5, a string all return 400 `VALIDATION_FAILED`); raising is always allowed; a new limit equal to the count succeeds (WIP-4).
+- [ ] A new limit below the count returns 409 `LIMIT_BELOW_CARD_COUNT` and the old limit remains (WIP-3).
+- [ ] `stress` test with one free slot: exactly one limit-lowering request (to the current count) races N minus 1 creates; either the lowering wins and every create is refused, or one create wins and the lowering is refused; I1 holds (WIP-7). A single lowering is used because several identical lowerings could all validly succeed.
+
+**Verification:**
+- [ ] Tests pass: BE, then `./mvnw verify`
+- [ ] Build succeeds: BE
+- [ ] Manual check: `curl` a limit below the count and read the 409 body
+
+**Dependencies:** Tasks 9, 11
+
+**Files likely touched:**
+- `…/kanban/placement/PlacementService.java`
+- `…/kanban/column/ColumnController.java`, `…/kanban/column/ColumnDtos.java`
+- `backend/src/test/java/com/example/kanban/column/ColumnPatchApiTest.java`
+- `backend/src/test/java/com/example/kanban/placement/LimitVsCreateStressTest.java`
+
+**Estimated scope:** M (5 files)
+
+## Task 16: Column create and delete
+
+**Description:** `POST /boards/{boardId}/columns` and `DELETE /columns/{id}` (cascade). Both go through `placement/`.
+
+**Acceptance criteria:**
+- [ ] Create validates name (1-40 trimmed) and `wipLimit` (integer 1-99, required; there is no "unlimited"); the new column is last in creation order; unknown board returns 404 (CRUD-1).
+- [ ] Delete removes the column and its cards; other columns' cards and positions are untouched; unknown id returns 404 (CRUD-2, I2).
+- [ ] Extra body properties are ignored (WIP-8).
+
+**Verification:**
+- [ ] Tests pass: BE (`ColumnCreateDeleteApiTest`)
+- [ ] Build succeeds: BE (includes `ArchitectureTest`)
+- [ ] Manual check: delete a column that holds cards and `GET` the board
+
+**Dependencies:** Task 15
+
+**Files likely touched:**
+- `…/kanban/placement/PlacementService.java`
+- `…/kanban/column/ColumnController.java`, `…/kanban/column/ColumnDtos.java`
+- `backend/src/test/java/com/example/kanban/column/ColumnCreateDeleteApiTest.java`
+
+**Estimated scope:** M (4 files)
+
+## Task 17: Card edit and delete
+
+**Description:** `PATCH /cards/{id}` (replaces title, description, dueDate, priority) and `DELETE /cards/{id}`. Delete runs in `placement/` and re-indexes the column.
+
+**Acceptance criteria:**
+- [ ] Edit validates like create and cannot change column or position; `columnId`, `position` and other extra properties in the body are ignored (WIP-8); unknown id returns 404.
+- [ ] Delete removes the card and leaves positions exactly `0..n-1` (CRUD-2, I2).
+- [ ] After deleting a card from a full column, creating into that column succeeds again.
+
+**Verification:**
+- [ ] Tests pass: BE (`CardEditDeleteApiTest`)
+- [ ] Build succeeds: BE
+- [ ] Manual check: delete the middle card of three and `GET` the board
+
+**Dependencies:** Task 9
+
+**Files likely touched:**
+- `…/kanban/placement/PlacementService.java`
+- `…/kanban/card/CardController.java`, `…/kanban/card/CardDtos.java`
+- `backend/src/test/java/com/example/kanban/card/CardEditDeleteApiTest.java`
+
+**Estimated scope:** M (4 files)
+
+## Task 18: Board rename and delete
+
+**Description:** `PATCH /boards/{id}` for `name` only (sort mode comes in Task 19) and `DELETE /boards/{id}` with cascade, run in `placement/`.
+
+**Acceptance criteria:**
+- [ ] Rename validates 1-60 trimmed; unknown id returns 404.
+- [ ] Delete removes the board, its columns and its cards; a later `GET` returns 404 (CRUD-2).
+
+**Verification:**
+- [ ] Tests pass: BE (`BoardEditDeleteApiTest`)
+- [ ] Build succeeds: BE
+- [ ] Manual check: delete a board with cards and `GET /boards`
+
+**Dependencies:** Tasks 6, 16, 17
+
+**Files likely touched:**
+- `…/kanban/board/BoardService.java`, `…/kanban/board/BoardController.java`
+- `…/kanban/placement/PlacementService.java`
+- `backend/src/test/java/com/example/kanban/board/BoardEditDeleteApiTest.java`
+
+**Estimated scope:** M (4 files)
+
+## Task 19: Sort modes and view order
+
+**Description:** Accept `sortMode` in `PATCH /boards/{id}` and return each column's cards already in the active view order, while custom `position` is never modified by sorting.
+
+**Acceptance criteria:**
+- [ ] Unit tests for the comparators: `date` is due date ascending with no-date cards last, `priority` is urgent, high, medium, low, ties by custom `position` in both (SORT-2, SORT-3).
+- [ ] `GET /boards/{id}` returns each column's cards in the active view order, each card still carrying its custom `position`; `sortMode` is stored per board, defaults to `custom` and an invalid value returns 400 (SORT-1).
+- [ ] Switching modes repeatedly leaves every card's custom `position` unchanged in the database (SORT-4).
+
+**Verification:**
+- [ ] Tests pass: BE (`CardViewOrderTest`, `SortModeApiTest`)
+- [ ] Build succeeds: BE
+- [ ] Manual check: `curl` the board in each mode with mixed due dates and priorities
+
+**Dependencies:** Tasks 17, 18
+
+**Files likely touched:**
+- `…/kanban/board/CardViewOrder.java`
+- `…/kanban/board/BoardService.java`, `…/kanban/board/BoardDtos.java`
+- `backend/src/test/java/com/example/kanban/board/CardViewOrderTest.java`, `SortModeApiTest.java`
+
+**Estimated scope:** M (5 files)
+
+## Task 20: Sorted-mode movement rules
+
+**Description:** While a board is in `date` or `priority` mode, same-column reorders are refused and cross-column moves land at the bottom.
+
+**Acceptance criteria:**
+- [ ] A same-column move in a sorted mode returns 409 `REORDER_NOT_ALLOWED_WHILE_SORTED` and changes nothing (SORT-5).
+- [ ] A cross-column move in a sorted mode succeeds if the target has room, lands at position = target count, and ignores any `targetIndex`; a full target still returns `WIP_LIMIT_EXCEEDED`.
+- [ ] After switching back to `custom`, the moved card is at the bottom of the target column and the other cards keep their relative order (SORT-6); invariant helper passes.
+
+**Verification:**
+- [ ] Tests pass: BE (`SortedMoveApiTest`)
+- [ ] Build succeeds: BE
+- [ ] Manual check: `curl` a move in `priority` mode with a stale `targetIndex`
+
+**Dependencies:** Tasks 12, 13, 19
+
+**Files likely touched:**
+- `…/kanban/placement/PlacementService.java`
+- `backend/src/test/java/com/example/kanban/card/SortedMoveApiTest.java`
+
+**Estimated scope:** S (2 files)
+
+## Task 21: Persistence across restart
+
+**Description:** Prove data survives a restart using a real file-mode H2 database.
+
+**Acceptance criteria:**
+- [ ] A test writes boards, columns with non-default limits, cards with positions and a non-default `sortMode` into a temp-dir file database, closes the Spring context, starts a new one on the same file and finds everything identical (PERSIST-1).
+- [ ] Manual restart check passes: create data, stop the app, start it, data is present.
+
+**Verification:**
+- [ ] Tests pass: BE (`PersistenceTest`)
+- [ ] Build succeeds: BE
+- [ ] Manual check: the stop-and-restart run above
+
+**Dependencies:** Task 20
+
+**Files likely touched:**
+- `backend/src/test/java/com/example/kanban/PersistenceTest.java`
+- A small test config if the file path needs overriding
+
+**Estimated scope:** S (1-2 files)
+
+## Checkpoint D: API complete (Tasks 15-21)
+- [ ] `./mvnw verify` is green including every `stress` test; zero skipped tests
+- [ ] Every WIP, SORT, CRUD and PERSIST criterion has a named passing test
+- [ ] `curl` smoke test of all 12 endpoints against the running app
+- [ ] The API contract is now frozen for the UI; changing it needs approval
+- [ ] Floor review of the whole diff
+- [ ] Review with Pedro before proceeding
+
+---
+
+# Phase 5: UI
+
+## Task 22: Board view: columns, fill, full marker
+
+**Description:** Selecting a board opens its view: columns in server order, each header showing `count/limit` and a text-and-icon marker when full.
+
+**Acceptance criteria:**
+- [ ] Each column header shows `n/limit` from the server payload (UI-1).
+- [ ] At `count == limit` the column shows a "Full" text marker plus an icon, not color alone (UI-2).
+- [ ] Columns and cards render in exactly the order the server returns; the client never sorts; loading and error states show the `ApiError` message.
+
+**Verification:**
+- [ ] Tests pass: FE (`BoardView.test.tsx`: `3/4`, full marker text, order as given)
+- [ ] Build succeeds: FE
+- [ ] Manual check: create cards with `curl` up to the limit and see the marker
+
+**Dependencies:** Tasks 7, 9
+
+**Files likely touched:**
+- `frontend/src/api/boards.ts` (`useBoard`)
+- `frontend/src/components/BoardView.tsx`, `frontend/src/components/Column.tsx`
+- `frontend/src/components/BoardView.test.tsx`
+- `frontend/src/App.tsx`
+
+**Estimated scope:** M (5 files)
+
+## Task 23: Card display: priority badge and overdue highlight
+
+**Description:** Render each card with a priority badge and an overdue due-date marker. The overdue check is a pure helper with the date injected.
+
+**Acceptance criteria:**
+- [ ] `isOverdue(dueDate, today)`: true when the due date is before today's local date, false on the due day, false when later or absent; tested around midnight with an injected date (local date, not UTC).
+- [ ] Each priority renders a colored badge that also carries a text label (UI-4).
+- [ ] An overdue due date is highlighted with text or an icon in addition to color (UI-5).
+
+**Verification:**
+- [ ] Tests pass: FE (`overdue.test.ts`, `Card.test.tsx`)
+- [ ] Build succeeds: FE
+- [ ] Manual check: cards with yesterday, today and tomorrow due dates
+
+**Dependencies:** Task 22
+
+**Files likely touched:**
+- `frontend/src/lib/overdue.ts`, `frontend/src/lib/overdue.test.ts`
+- `frontend/src/components/PriorityBadge.tsx`
+- `frontend/src/components/Card.tsx`, `frontend/src/components/Card.test.tsx`
+
+**Estimated scope:** M (5 files)
+
+## Task 24: Dialog and toast infrastructure, card create and edit
+
+**Description:** Build the shared accessible dialog and toast, then the card create and edit forms on top of them.
+
+**Acceptance criteria:**
+- [ ] Create and edit dialogs work against the API (title 1-120, description up to 2000, due date, priority defaulting to `medium`); the client mirrors the limits but shows the server's 400 message when it disagrees.
+- [ ] Creating into a full column shows a toast with the server's `message` (it names the column and limit) and no card appears (UI-3, create path).
+- [ ] The dialog traps focus and closes on Esc; the toast is announced to assistive tech.
+
+**Verification:**
+- [ ] Tests pass: FE (`CardFormDialog.test.tsx`: success, 400, 409 cases)
+- [ ] Build succeeds: FE
+- [ ] Manual check: create a fourth card in `In Progress` and read the toast
+
+**Dependencies:** Tasks 17, 23
+
+**Files likely touched:**
+- `frontend/src/components/Dialog.tsx`, `frontend/src/components/Toast.tsx`
+- `frontend/src/features/card/CardFormDialog.tsx`, `frontend/src/features/card/CardFormDialog.test.tsx`
+- `frontend/src/api/cards.ts`
+
+**Estimated scope:** M (5 files)
+
+## Task 25: Confirm dialog and card delete
+
+**Description:** A reusable confirmation dialog, first used for deleting a card.
+
+**Acceptance criteria:**
+- [ ] Deleting a card asks for confirmation (UI-8; confirmed by Pedro); cancelling changes nothing.
+- [ ] After confirming, the card is gone and the column fill updates from the refetched board.
+
+**Verification:**
+- [ ] Tests pass: FE (`ConfirmDialog.test.tsx`, delete flow)
+- [ ] Build succeeds: FE
+- [ ] Manual check: delete from a full column, then add a card there
+
+**Dependencies:** Task 24
+
+**Files likely touched:**
+- `frontend/src/components/ConfirmDialog.tsx`, `frontend/src/components/ConfirmDialog.test.tsx`
+- `frontend/src/components/Card.tsx`
+- `frontend/src/api/cards.ts`
+
+**Estimated scope:** S (4 files)
+
+## Task 26: Column create, edit and delete
+
+**Description:** Column management in the board view, including the limit field and a delete confirmation that states how many cards go with it.
+
+**Acceptance criteria:**
+- [ ] Create and edit forms take a name (1-40) and a required integer limit (1-99); there is no "unlimited" option.
+- [ ] Lowering a limit below the count shows the server's `LIMIT_BELOW_CARD_COUNT` message and the old limit stays.
+- [ ] Deleting a column asks for confirmation stating the number of cards that will be deleted (UI-8).
+
+**Verification:**
+- [ ] Tests pass: FE (`ColumnFormDialog.test.tsx`, delete confirmation text)
+- [ ] Build succeeds: FE
+- [ ] Manual check: lower a limit below its count; delete a column with cards
+
+**Dependencies:** Tasks 15, 16, 25
+
+**Files likely touched:**
+- `frontend/src/api/columns.ts`
+- `frontend/src/features/column/ColumnFormDialog.tsx`, `frontend/src/features/column/ColumnFormDialog.test.tsx`
+- `frontend/src/components/Column.tsx`
+
+**Estimated scope:** M (4 files)
+
+## Task 27: Board rename and delete
+
+**Description:** Rename and delete from the board view header; the delete confirmation states how many cards will be deleted, taken from the loaded board.
+
+**Acceptance criteria:**
+- [ ] Rename works with the 1-60 limit and shows the server's 400 message when rejected.
+- [ ] Delete asks for confirmation stating the total card count (UI-8); on confirm the app returns to the board list and the board is gone.
+
+**Verification:**
+- [ ] Tests pass: FE (`BoardHeader.test.tsx`)
+- [ ] Build succeeds: FE
+- [ ] Manual check: delete a board that has cards, reload the list
+
+**Dependencies:** Tasks 18, 25
+
+**Files likely touched:**
+- `frontend/src/api/boards.ts`
+- `frontend/src/components/BoardHeader.tsx`, `frontend/src/components/BoardHeader.test.tsx`
+- `frontend/src/components/BoardView.tsx`
+
+**Estimated scope:** M (4 files)
+
+## Task 28: Drag and drop (mouse and keyboard)
+
+**Description:** `@dnd-kit` drag and drop in custom mode with pointer and keyboard sensors. The drop target (column and index) is computed by a pure function; the client always sends the move and shows the board the server returns. Adds `@dnd-kit` (approved in the spec).
+
+**Acceptance criteria:**
+- [ ] Dragging across columns and within a column sends `targetColumnId` and `targetIndex`; the board shown afterwards is the server's returned board.
+- [ ] The keyboard sensor can pick up, move and drop a card (UI-7); drag announcements are configured.
+- [ ] The client never refuses a drop because a column looks full: a component test shows the request is sent for a full column.
+
+**Verification:**
+- [ ] Tests pass: FE (`dropTarget.test.ts`, drag-end handler test; real dragging is proven in Tasks 31-32)
+- [ ] Build succeeds: FE
+- [ ] Manual check: drag by mouse and by keyboard in the browser
+
+**Dependencies:** Tasks 12, 13, 22, 23
+
+**Files likely touched:**
+- `frontend/package.json`, `frontend/package-lock.json`
+- `frontend/src/lib/dropTarget.ts`, `frontend/src/lib/dropTarget.test.ts`
+- `frontend/src/features/card/useMoveCard.ts`
+- `frontend/src/components/BoardView.tsx`, `Column.tsx`, `Card.tsx`
+
+**Estimated scope:** M (6-8 files, mostly small edits)
+
+## Task 29: Rejected drop: message, rollback, re-sync
+
+**Description:** Handle a refused move: show the server's message, put the card back where it started, and re-sync the board from the server.
+
+**Acceptance criteria:**
+- [ ] On 409 `WIP_LIMIT_EXCEEDED`, a toast shows the server's message naming the column and its limit, and the card is displayed at its original column and position (UI-3).
+- [ ] Every failed move (409, 404, 400 or network error) ends with a board refetch; no optimistic state is left behind.
+- [ ] `REORDER_NOT_ALLOWED_WHILE_SORTED` and `NOT_FOUND` from a stale tab show their message and re-sync.
+
+**Verification:**
+- [ ] Tests pass: FE (`useMoveCard.test.tsx`: rollback and refetch for each error)
+- [ ] Build succeeds: FE
+- [ ] Manual check: drop into a full column and watch the card return
+
+**Dependencies:** Tasks 24, 28
+
+**Files likely touched:**
+- `frontend/src/features/card/useMoveCard.ts`, `frontend/src/features/card/useMoveCard.test.tsx`
+- `frontend/src/components/BoardView.tsx`
+
+**Estimated scope:** S (3 files)
+
+## Task 30: Sort selector and sorted-mode behavior
+
+**Description:** A sort selector per board; in `date` and `priority` modes the UI blocks within-column reordering and still allows cross-column drops.
+
+**Acceptance criteria:**
+- [ ] The selector offers `custom`, `date` and `priority`, saves the choice through the API, and the UI displays the server's order without sorting on the client (UI-6).
+- [ ] In sorted modes a within-column drop sends nothing; a cross-column drop is still sent (UI-6).
+- [ ] The selector reflects the stored `sortMode` after a reload.
+
+**Verification:**
+- [ ] Tests pass: FE (`SortSelector.test.tsx`, `dropTarget.test.ts`)
+- [ ] Build succeeds: FE
+- [ ] Manual check: switch modes with mixed priorities and due dates
+
+**Dependencies:** Tasks 19, 20, 28
+
+**Files likely touched:**
+- `frontend/src/components/SortSelector.tsx`, `frontend/src/components/SortSelector.test.tsx`
+- `frontend/src/components/BoardHeader.tsx`
+- `frontend/src/lib/dropTarget.ts`
+
+**Estimated scope:** M (4 files)
+
+## Checkpoint E: UI complete (Tasks 22-30)
+- [ ] FE passes (typecheck, lint, test, build) and BE passes
+- [ ] Manual walkthrough against the real back end: create board, add cards, fill a column, rejected drop, mouse and keyboard drag, all three sort modes, every delete confirmation
+- [ ] No client-side rule decisions: the client does not sort and does not block drops on fill level
+- [ ] Floor review of the whole diff
+- [ ] Review with Pedro before proceeding
+
+---
+
+# Phase 6: End-to-end and finish
+
+## Task 31: Playwright setup and main flow
+
+**Description:** Add Playwright and the `e2e` back-end profile with an in-memory H2, so each back-end start is a fresh database. Cover the create-to-drag flow and the rejected drop.
+
+**Acceptance criteria:**
+- [ ] `npm run test:e2e` (from `frontend/`) passes against a back end started with the `e2e` profile; each spec creates its own board through the API so specs do not share state.
+- [ ] Create board, add cards, drag a card to another column with the mouse; it is still there after a page reload.
+- [ ] Dropping into a full column shows the message and the card returns to its start (UI-3).
+
+**Verification:**
+- [ ] Tests pass: `npm run test:e2e` (with the back end running), plus BE and FE
+- [ ] Build succeeds: FE
+- [ ] Manual check: if the Playwright browser download fails, update the network settings or install browsers manually
+
+**Dependencies:** Tasks 21, 29, 30
+
+**Files likely touched:**
+- `frontend/playwright.config.ts`, `frontend/e2e/main-flow.spec.ts`, `frontend/e2e/helpers.ts`
+- `frontend/package.json` (`test:e2e` script)
+- `backend/src/main/resources/application-e2e.yml`
+
+**Estimated scope:** M (5-6 files)
+
+## Task 32: Two-tab, sorted-view and keyboard E2E
+
+**Description:** The remaining spec scenarios that only a running app can show.
+
+**Acceptance criteria:**
+- [ ] Two-tab: both tabs load a board; tab A fills the last slot of `In Progress`; tab B (stale) drops into it, sees the refusal message, the card returns, and tab B re-syncs to show the column as full (WIP-6, UI-3).
+- [ ] Sorted view: in `priority` mode a within-column drag does nothing and a cross-column drag lands the card at the bottom of the target column.
+- [ ] Keyboard: a card is moved to another column using the keyboard only (UI-7).
+
+**Verification:**
+- [ ] Tests pass: `npm run test:e2e` (with the back end running)
+- [ ] Build succeeds: FE
+- [ ] Manual check: run the specs twice in a row to confirm they are repeatable
+
+**Dependencies:** Task 31
+
+**Files likely touched:**
+- `frontend/e2e/two-tab.spec.ts`, `frontend/e2e/sorted.spec.ts`, `frontend/e2e/keyboard.spec.ts`
+
+**Estimated scope:** M (3 files)
+
+## Task 33: Final audit, README and traceability
+
+**Description:** Document the commands, run the whole bar once, and map every spec criterion to a named test.
+
+**Acceptance criteria:**
+- [ ] `README.md` documents install, run, test and E2E commands exactly as in `SPEC.md`; the app runs locally from those commands only and the server is reachable only from localhost (Q-2).
+- [ ] `./mvnw verify`, `npm ci`, typecheck, lint, test, build and `npm run test:e2e` all pass with zero skipped tests; a search finds no `@Disabled`, `.skip` or `.todo` (Q-1).
+- [ ] `tasks/traceability.md` lists every Success Criteria ID with at least one named test; WIP-8 is confirmed by checking that no endpoint accepts a bypass parameter.
+
+**Verification:**
+- [ ] Tests pass: all of the above, run from a clean checkout
+- [ ] Build succeeds: FE and `./mvnw verify`
+- [ ] Manual check: `ss -ltn` shows the back end on `127.0.0.1:8080` only
+
+**Dependencies:** Task 32
+
+**Files likely touched:**
+- `README.md`, `tasks/traceability.md`
+- `CONSTRAINTS.md` (only if the Measured table needs a final update)
+
+**Estimated scope:** S (2-3 files)
+
+## Checkpoint F: V1 complete
+- [ ] Every Success Criteria ID in `SPEC.md` is met and traced to a test
+- [ ] All checks pass from a clean checkout; the Floor holds across the full diff
+- [ ] No row was added to the `CONSTRAINTS.md` Exceptions table without discussion
+- [ ] Ready for review by Pedro
