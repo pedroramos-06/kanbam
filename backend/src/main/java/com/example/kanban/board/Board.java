@@ -55,6 +55,10 @@ public class Board {
         return name;
     }
 
+    public void rename(String name) {
+        this.name = name;
+    }
+
     public SortMode getSortMode() {
         return sortMode;
     }

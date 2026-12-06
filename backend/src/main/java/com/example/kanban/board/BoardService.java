@@ -49,6 +49,19 @@ public class BoardService {
         return toResponse(board);
     }
 
+    /**
+     * Renames a board. This has no WIP effect, so it does not go through
+     * {@code placement/}; the columns and their cards are untouched.
+     */
+    @Transactional
+    public BoardResponse rename(Long id, String name) {
+        Board board = boards.findById(id)
+                .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Board " + id + " not found"));
+        board.rename(name);
+        boards.flush();
+        return toResponse(board);
+    }
+
     private BoardResponse toResponse(Board board) {
         List<ColumnResponse> columns = board.getColumns().stream()
                 .map(this::toColumnResponse)

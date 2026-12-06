@@ -84,6 +84,16 @@ public final class MockMvcBoardApi {
         return mockMvc.perform(delete("/api/cards/{id}", cardId));
     }
 
+    public ResultActions patchBoard(long boardId, String json) throws Exception {
+        return mockMvc.perform(patch("/api/boards/{id}", boardId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json));
+    }
+
+    public ResultActions deleteBoard(long boardId) throws Exception {
+        return mockMvc.perform(delete("/api/boards/{id}", boardId));
+    }
+
     public ResultActions postColumn(long boardId, String json) throws Exception {
         return mockMvc.perform(post("/api/boards/{boardId}/columns", boardId)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -144,6 +154,14 @@ public final class MockMvcBoardApi {
     public String columnName(long columnId) {
         return jdbc.queryForObject(
                 "select name from board_columns where id = ?", String.class, columnId);
+    }
+
+    public String boardName(long boardId) {
+        return jdbc.queryForObject("select name from boards where id = ?", String.class, boardId);
+    }
+
+    public int boardCount() {
+        return jdbc.queryForObject("select count(*) from boards", Integer.class);
     }
 
     public record BoardFixture(long id, Map<String, Long> columnIds) {

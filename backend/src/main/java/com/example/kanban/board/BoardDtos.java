@@ -22,6 +22,14 @@ public final class BoardDtos {
         }
     }
 
+    public record UpdateBoardRequest(
+            @NotBlank @Size(max = 60, message = "must be between 1 and 60 characters") String name) {
+
+        public UpdateBoardRequest {
+            name = name == null ? null : name.trim();
+        }
+    }
+
     public record BoardSummary(Long id, String name, SortMode sortMode) {
     }
 

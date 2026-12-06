@@ -459,13 +459,13 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** `PATCH /boards/{id}` for `name` only (sort mode comes in Task 19) and `DELETE /boards/{id}` with cascade, run in `placement/`.
 
 **Acceptance criteria:**
-- [ ] Rename validates 1-60 trimmed; unknown id returns 404.
-- [ ] Delete removes the board, its columns and its cards; a later `GET` returns 404 (CRUD-2).
+- [x] Rename validates 1-60 trimmed; unknown id returns 404.
+- [x] Delete removes the board, its columns and its cards; a later `GET` returns 404 (CRUD-2).
 
 **Verification:**
-- [ ] Tests pass: BE (`BoardEditDeleteApiTest`)
-- [ ] Build succeeds: BE
-- [ ] Manual check: delete a board with cards and `GET /boards`
+- [x] Tests pass: BE (`BoardEditDeleteApiTest`, 10 tests; full suite 157 tests, 0 failures, 0 skipped)
+- [x] Build succeeds: BE (includes `ArchitectureTest`)
+- [x] Manual check: delete a board with cards and `GET /boards` (temp file DB: delete 204, list empty, `GET` deleted board 404)
 
 **Dependencies:** Tasks 6, 16, 17
 
