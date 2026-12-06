@@ -528,13 +528,13 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** Prove data survives a restart using a real file-mode H2 database.
 
 **Acceptance criteria:**
-- [ ] A test writes boards, columns with non-default limits, cards with positions and a non-default `sortMode` into a temp-dir file database, closes the Spring context, starts a new one on the same file and finds everything identical (PERSIST-1).
-- [ ] Manual restart check passes: create data, stop the app, start it, data is present.
+- [x] A test writes boards, columns with non-default limits, cards with positions and a non-default `sortMode` into a temp-dir file database, closes the Spring context, starts a new one on the same file and finds everything identical (PERSIST-1).
+- [x] Manual restart check passes: create data, stop the app, start it, data is present.
 
 **Verification:**
-- [ ] Tests pass: BE (`PersistenceTest`)
-- [ ] Build succeeds: BE
-- [ ] Manual check: the stop-and-restart run above
+- [x] Tests pass: BE (`PersistenceTest`; full suite 175 tests, 0 failures, 0 skipped; `./mvnw verify` green including all 13 `stress` tests)
+- [x] Build succeeds: BE (includes `ArchitectureTest`)
+- [x] Manual check: started the jar twice on the same temp file DB, created a board with a non-default limit (5), two cards with positions 0/1 and `sortMode: priority`; the board JSON after the restart was identical. Proof the test can fail: reopening the second context on an in-memory DB failed with `Board 1 not found`.
 
 **Dependencies:** Task 20
 
