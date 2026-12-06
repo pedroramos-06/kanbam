@@ -51,11 +51,13 @@ public class BoardService {
 
     /**
      * Renames a board. This has no WIP effect, so it does not go through
-     * {@code placement/}; the columns and their cards are untouched.
+     * {@code placement/}; the columns and their cards are untouched. The board
+     * row lock makes a rename racing a delete see a clean 404 instead of
+     * updating a row another transaction already removed.
      */
     @Transactional
     public BoardResponse rename(Long id, String name) {
-        Board board = boards.findById(id)
+        Board board = boards.findByIdForUpdate(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Board " + id + " not found"));
         board.rename(name);
         boards.flush();

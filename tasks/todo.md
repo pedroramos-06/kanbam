@@ -463,16 +463,17 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [x] Delete removes the board, its columns and its cards; a later `GET` returns 404 (CRUD-2).
 
 **Verification:**
-- [x] Tests pass: BE (`BoardEditDeleteApiTest`, 10 tests; full suite 157 tests, 0 failures, 0 skipped)
+- [x] Tests pass: BE (`BoardEditDeleteApiTest`, 10 tests; `DeleteBoardStressTest`, 3 stress tests; full suite 160 tests, 0 failures, 0 skipped; `./mvnw verify` green)
 - [x] Build succeeds: BE (includes `ArchitectureTest`)
 - [x] Manual check: delete a board with cards and `GET /boards` (temp file DB: delete 204, list empty, `GET` deleted board 404)
 
 **Dependencies:** Tasks 6, 16, 17
 
 **Files likely touched:**
-- `…/kanban/board/BoardService.java`, `…/kanban/board/BoardController.java`
+- `…/kanban/board/BoardService.java`, `…/kanban/board/BoardController.java`, `…/kanban/board/BoardRepository.java`
 - `…/kanban/placement/PlacementService.java`
 - `backend/src/test/java/com/example/kanban/board/BoardEditDeleteApiTest.java`
+- `backend/src/test/java/com/example/kanban/placement/DeleteBoardStressTest.java`
 
 **Estimated scope:** M (4 files)
 

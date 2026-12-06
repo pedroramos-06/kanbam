@@ -28,7 +28,8 @@ import org.springframework.transaction.annotation.Transactional;
  * columns and cards), never in a controller. Every operation that
  * touches an existing column locks its row first, in ascending id order; a move
  * locks the board's columns so the card's source column cannot change while it
- * re-indexes.
+ * re-indexes. Column creation and board deletion both take the board row lock,
+ * so they serialize with each other; deletion then locks the columns.
  */
 @Service
 public class PlacementService {
@@ -85,12 +86,14 @@ public class PlacementService {
 
     /**
      * Appends a column to the board. It starts empty, so the limit rules hold
-     * without a lock: no existing column's count changes. Creation order is id
+     * without a column lock: no existing column's count changes. The board row
+     * lock makes a create racing a board delete serialize behind it, so the
+     * insert cannot land on a board that is being removed. Creation order is id
      * order, which puts the new column last.
      */
     @Transactional
     public ColumnResponse createColumn(Long boardId, CreateColumnRequest request) {
-        Board board = boardRepository.findById(boardId)
+        Board board = boardRepository.findByIdForUpdate(boardId)
                 .orElseThrow(() -> new BusinessException(
                         ErrorCode.NOT_FOUND, "Board " + boardId + " not found"));
         BoardColumn column = board.addColumn(request.name(), request.wipLimit());
@@ -114,13 +117,13 @@ public class PlacementService {
 
     /**
      * Deletes a board and, through the foreign key cascade, its columns and
-     * their cards. The board's columns are locked first, in ascending id order,
-     * so a concurrent create or move in any of them serializes against the
-     * delete instead of writing into a board that is going away.
+     * their cards. The board row is locked first, then its columns in ascending
+     * id order, so a concurrent delete, rename or column create serializes
+     * instead of writing into a board that is going away.
      */
     @Transactional
     public void deleteBoard(Long boardId) {
-        Board board = boardRepository.findById(boardId)
+        Board board = boardRepository.findByIdForUpdate(boardId)
                 .orElseThrow(() -> new BusinessException(
                         ErrorCode.NOT_FOUND, "Board " + boardId + " not found"));
         columns.findByBoardIdForUpdate(boardId);

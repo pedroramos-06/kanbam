@@ -89,6 +89,7 @@ class BoardEditDeleteApiTest {
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
 
         assertThat(api.boardName(board.id())).isEqualTo("Original");
+        InvariantAssertions.assertInvariants(jdbc, board.id());
     }
 
     @Test
@@ -101,6 +102,7 @@ class BoardEditDeleteApiTest {
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
 
         assertThat(api.boardName(board.id())).isEqualTo("Original");
+        InvariantAssertions.assertInvariants(jdbc, board.id());
     }
 
     @Test
@@ -114,6 +116,7 @@ class BoardEditDeleteApiTest {
                 .andExpect(jsonPath("$.message").value("name must be between 1 and 60 characters"));
 
         assertThat(api.boardName(board.id())).isEqualTo("Original");
+        InvariantAssertions.assertInvariants(jdbc, board.id());
     }
 
     @Test
@@ -126,6 +129,7 @@ class BoardEditDeleteApiTest {
                 .andExpect(jsonPath("$.name").value(name));
 
         assertThat(api.boardName(board.id())).isEqualTo(name);
+        InvariantAssertions.assertInvariants(jdbc, board.id());
     }
 
     @Test

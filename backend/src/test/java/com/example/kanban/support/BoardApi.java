@@ -113,6 +113,14 @@ public final class BoardApi {
         return send("DELETE", "/api/columns/" + columnId, "");
     }
 
+    public Outcome deleteBoard(long boardId) {
+        return send("DELETE", "/api/boards/" + boardId, "");
+    }
+
+    public Outcome renameBoard(long boardId, String name) {
+        return send("PATCH", "/api/boards/" + boardId, "{\"name\":\"" + name + "\"}");
+    }
+
     public Outcome deleteCard(long cardId) {
         return send("DELETE", "/api/cards/" + cardId, "");
     }
@@ -141,6 +149,10 @@ public final class BoardApi {
     public int columnCountOnBoard(long boardId) {
         return jdbc.queryForObject(
                 "select count(*) from board_columns where board_id = ?", Integer.class, boardId);
+    }
+
+    public int boardCount() {
+        return jdbc.queryForObject("select count(*) from boards", Integer.class);
     }
 
     public int wipLimitInColumn(long columnId) {
