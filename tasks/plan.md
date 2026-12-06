@@ -27,6 +27,7 @@ Items marked **(plan)** are choices this plan adds where `SPEC.md` is silent. Th
    - Unknown card in the path is 404 `NOT_FOUND`; unknown `targetColumnId` in the body is 400 `VALIDATION_FAILED`.
    - A same-column move needs `targetIndex` in `0..count-1` (the final index); a cross-column move accepts `0..count`.
    - `wipLimit` and `targetIndex` accept only JSON integer literals: `1.5`, `1e0` or `"3"` is 400 `VALIDATION_FAILED` instead of being coerced (Jackson would truncate `1.5` to `1`). A cross-column move ignores `targetIndex` only once it parses as an integer.
+   - WIP errors carry different limits: `WIP_LIMIT_EXCEEDED` reports the column's current limit, `LIMIT_BELOW_CARD_COUNT` the requested (rejected) limit; `count` is the current card count in both. The front end shows `message`, so these fields are informational.
 10. **Front end:** no router (not in the Tech Stack, so it would need approval); the selected board lives in React state. The client never sorts, never counts for rule decisions and never blocks a drop because a column looks full; it displays what the server returns. Rejection messages show the server's `message`. Board delete lives in the board view because the board list has no card counts for the confirmation.
 11. **E2E database:** a Spring profile `e2e` with an in-memory H2, so every back-end start is a fresh database (Task 31).
 
