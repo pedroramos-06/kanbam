@@ -506,14 +506,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** While a board is in `date` or `priority` mode, same-column reorders are refused and cross-column moves land at the bottom.
 
 **Acceptance criteria:**
-- [ ] A same-column move in a sorted mode returns 409 `REORDER_NOT_ALLOWED_WHILE_SORTED` and changes nothing (SORT-5).
-- [ ] A cross-column move in a sorted mode succeeds if the target has room, lands at position = target count, and ignores any `targetIndex`; a full target still returns `WIP_LIMIT_EXCEEDED`.
-- [ ] After switching back to `custom`, the moved card is at the bottom of the target column and the other cards keep their relative order (SORT-6); invariant helper passes.
+- [x] A same-column move in a sorted mode returns 409 `REORDER_NOT_ALLOWED_WHILE_SORTED` and changes nothing (SORT-5).
+- [x] A cross-column move in a sorted mode succeeds if the target has room, lands at position = target count, and ignores any `targetIndex`; a full target still returns `WIP_LIMIT_EXCEEDED`.
+- [x] After switching back to `custom`, the moved card is at the bottom of the target column and the other cards keep their relative order (SORT-6); invariant helper passes.
 
 **Verification:**
-- [ ] Tests pass: BE (`SortedMoveApiTest`)
-- [ ] Build succeeds: BE
-- [ ] Manual check: `curl` a move in `priority` mode with a stale `targetIndex`
+- [x] Tests pass: BE (`SortedMoveApiTest`, 7 tests; full suite 185 tests, 0 failures, 0 skipped; `./mvnw verify` green including all 13 `stress` tests)
+- [x] Build succeeds: BE (includes `ArchitectureTest`)
+- [x] Manual check: `curl` a move in `priority` mode with a stale `targetIndex` (temp file DB: stale `targetIndex: 99` returned 200 and landed at position 1; switching to `custom` showed `X` at 0 and `Mover` at 1)
 
 **Dependencies:** Tasks 12, 13, 19
 

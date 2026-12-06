@@ -4,6 +4,7 @@ import com.example.kanban.board.Board;
 import com.example.kanban.board.BoardDtos.BoardResponse;
 import com.example.kanban.board.BoardRepository;
 import com.example.kanban.board.BoardService;
+import com.example.kanban.board.SortMode;
 import com.example.kanban.card.Card;
 import com.example.kanban.card.CardDtos.CardResponse;
 import com.example.kanban.card.CardDtos.CreateCardRequest;
@@ -216,12 +217,19 @@ public class PlacementService {
                         ErrorCode.NOT_FOUND, "Card " + cardId + " not found"));
 
         BoardColumn target = lockedColumn(lockedColumns, request.targetColumnId());
+        SortMode sortMode = card.getColumn().getBoard().getSortMode();
         if (card.getColumn().getId().equals(target.getId())) {
+            if (sortMode != SortMode.custom) {
+                throw new BusinessException(
+                        ErrorCode.REORDER_NOT_ALLOWED_WHILE_SORTED,
+                        "Reordering within a column is not allowed while the board is sorted by '"
+                                + sortMode + "'.");
+            }
             return reorderCard(card, request, target);
         }
 
         int targetCount = Math.toIntExact(cards.countByColumnId(target.getId()));
-        int targetIndex = resolveTargetIndex(request, targetCount, target);
+        int targetIndex = resolveTargetIndex(request, targetCount, target, sortMode);
 
         removeFromColumn(card);
         insertIntoColumn(card, target, targetIndex);
@@ -273,7 +281,7 @@ public class PlacementService {
     }
 
     private int resolveTargetIndex(
-            MoveCardRequest request, int targetCount, BoardColumn target) {
+            MoveCardRequest request, int targetCount, BoardColumn target, SortMode sortMode) {
         if (targetCount >= target.getWipLimit()) {
             throw new BusinessException(
                     ErrorCode.WIP_LIMIT_EXCEEDED,
@@ -282,6 +290,13 @@ public class PlacementService {
                     target.getId(),
                     target.getWipLimit(),
                     targetCount);
+        }
+
+        if (sortMode != SortMode.custom) {
+            // In a sorted view the target index is a view artefact: the card
+            // joins the bottom of the target's custom order, so a stale tab
+            // cannot reorder a column it is not seeing in custom order.
+            return targetCount;
         }
 
         Integer index = request.targetIndex();
