@@ -372,12 +372,12 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Estimated scope:** M (3 files)
 
 ## Checkpoint C: WIP core proven (Tasks 8-14)
-- [ ] `./mvnw verify` is green including every `stress` test; zero skipped tests
-- [ ] WIP-1, WIP-2, WIP-4, WIP-5, WIP-7 (create and move), WIP-8 and WIP-9 each have a named passing test
-- [ ] `ArchitectureTest` passes
-- [ ] Pedro reads `PlacementService` and confirms there is no check-then-act outside the lock
-- [ ] Floor review of the whole diff
-- [ ] Review with Pedro before proceeding
+- [x] `./mvnw verify` is green including every `stress` test; zero skipped tests
+- [x] WIP-1, WIP-2, WIP-4, WIP-5, WIP-7 (create and move), WIP-8 and WIP-9 each have a named passing test
+- [x] `ArchitectureTest` passes
+- [x] Pedro reads `PlacementService` and confirms there is no check-then-act outside the lock
+- [x] Floor review of the whole diff
+- [x] Review with Pedro before proceeding
 
 ---
 
