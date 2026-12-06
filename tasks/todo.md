@@ -559,12 +559,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 
 ## Task 22a: Design contract, tokens and tooling
 
-**Description:** Fix the front end's visual contract and install the tooling every later UI task builds on: Impeccable context files, shadcn/ui initialised against Tailwind v4, the typeface decision, and Playwright so the visual loop works from here on. No product UI is built in this task.
+**Description:** Fix the front end's visual contract and install the tooling every later UI task builds on: Impeccable context files, shadcn/ui initialised against Tailwind v4, the dual light/dark token sets, the Geist typeface, the theme control, and Playwright so the visual loop works from here on. Build to the direction contract in `.impeccable/surfaces/frontend-src-components-boardview-tsx.md`; read it before choosing any value. No product UI is built in this task.
 
 **Acceptance criteria:**
-- [ ] `PRODUCT.md` is a short pointer to `SPEC.md` and does not restate product truth; `DESIGN.md` records palette, type, spacing, radius, motion and component rules, scoped to an `Operate` surface.
+- [ ] `PRODUCT.md` records product truth `SPEC.md` does not hold (audiences, positioning, principles, the craft bar) and points at `SPEC.md` for rules instead of restating them. `DESIGN.md` records palette, type, spacing, radius, motion and component rules for both themes, scoped to an `Operate` surface.
 - [ ] shadcn/ui initialised for Vite + Tailwind v4: `components.json`, the `@/*` alias in `tsconfig.json` and `vite.config.ts`, `src/lib/utils.ts`, and `src/index.css` rewritten with `:root`/`.dark` variables, `@theme inline` and the `tw-animate-css` import.
-- [ ] Palette, radius, spacing and motion durations exist as named tokens. No component added by later tasks uses raw hex or a bare `slate-*` class.
+- [ ] Palette, radius, spacing and motion durations exist as named tokens, defined twice — a `:root` set and a `.dark` set. No component added by later tasks uses raw hex or a bare `slate-*` class, and every colour is legible in both themes.
+- [ ] A theme control offers System, Light and Dark, defaults to System, and persists the choice. The resolved theme is applied before first paint by a small inline script, so there is no flash of the wrong theme.
+- [ ] Semantic colours (full, overdue, error) have per-theme values rather than inversions, and contrast is checked in both themes.
 - [ ] One variable typeface (two only if they have clearly distinct roles) recorded in `DESIGN.md`, self-hosted (a committed `woff2` or a pinned `@fontsource-variable/*` package) with `font-display: swap`, `latin` subset, a preload and a fallback stack. Counts and due dates use `tabular-nums`.
 - [ ] Motion rules recorded: animation only answers a user action, `prefers-reduced-motion` is honoured, and no reflow animation is placed on a draggable card.
 - [ ] Playwright installed and configured, with a smoke spec that loads the app and asserts zero third-party network requests on first paint (this is also the font-hosting check).
@@ -584,6 +586,10 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - `PRODUCT.md`, `DESIGN.md`
 - `frontend/components.json`, `frontend/tsconfig.json`, `frontend/vite.config.ts`
 - `frontend/src/lib/utils.ts`, `frontend/src/index.css`
+- `frontend/src/lib/theme.ts`, `frontend/src/lib/theme.test.ts`
+- `frontend/src/components/ThemeToggle.tsx`, `frontend/src/components/ThemeToggle.test.tsx`
+- `frontend/src/components/ui/dropdown-menu.tsx`
+- `frontend/index.html` (inline theme script)
 - `frontend/src/assets/fonts/*` or `frontend/package.json` (font package)
 - `frontend/playwright.config.ts`, `frontend/e2e/smoke.spec.ts`
 - `frontend/package.json`, `frontend/package-lock.json`

@@ -61,7 +61,8 @@ frontend/e2e/            Playwright specs
 ## Design system and visual rules
 
 - `DESIGN.md` (repo root) is the visual contract: palette, type, spacing, radius, motion and component rules. `PRODUCT.md` is a pointer to `SPEC.md`, never a second product spec.
-- Tokens live as CSS variables plus `@theme inline` in `frontend/src/index.css`. Components use token names, never raw hex or bare `slate-*` classes.
+- The board view's direction contract is `.impeccable/surfaces/frontend-src-components-boardview-tsx.md` — Operate mode, the category standard, craft bar Linear/Height/Trello. Read it before changing board UI.
+- Tokens live as CSS variables plus `@theme inline` in `frontend/src/index.css`, with a `:root` set and a `.dark` set. Components use token names, never raw hex or bare `slate-*` classes, and every colour must work in both themes.
 - Icons come from `lucide-react`, imported per icon. An icon never carries meaning alone; it sits beside text (keeps `UI-2`, `UI-4` and `UI-5` true).
 - Motion comes from `tw-animate-css` driven by Radix `data-state`, plus `@dnd-kit`'s own drag transforms. No JavaScript animation library. `prefers-reduced-motion` is honoured.
 - Never put `layout`/`layoutId`-style reflow animation on a draggable card: `@dnd-kit` writes `transform` to the same element.

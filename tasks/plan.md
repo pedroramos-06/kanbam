@@ -34,6 +34,8 @@ Items marked **(plan)** are choices this plan adds where `SPEC.md` is silent. Th
 13. **shadcn/ui is vendored, not wrapped. (plan)** Components are generated into `frontend/src/components/ui/` and edited in place; there is no wrapper layer on top. Only the components a task actually uses are added, the same rule Task 3 already applies to `@dnd-kit` and Playwright. The `@/*` alias is added to `tsconfig.json` and `vite.config.ts`; Vitest resolves through the same config.
 14. **Motion is CSS, not a library. (plan)** `tw-animate-css` keyframes driven by Radix `data-state` cover dialog, toast, popover and dropdown enter/exit. `@dnd-kit` owns drag transforms. A JavaScript animation library (`motion`/`framer-motion`) is deliberately not added: its only remaining niche, list reflow, collides with `@dnd-kit` writing `transform` to the same element.
 15. **Impeccable replaces `frontend-design` as the design skill. (plan)** The app is an `Operate` surface, so ambition shows as precision and restraint rather than expression. `PRODUCT.md` is a pointer to `SPEC.md`; `DESIGN.md` owns the visual contract. `impeccable audit` findings are advisory for V1, matching `CONSTRAINTS.md`'s stance on accessibility scanning. `bolder`, `overdrive` and `delight` are out of scope.
+16. **Both themes ship. (plan)** Light and dark token sets live in `index.css` under `:root` and `.dark`. The theme control offers System, Light and Dark, defaults to System and persists the choice in `localStorage`; a small inline script applies the resolved theme before first paint. Semantic colours are chosen per theme, never inverted. Task 22a owns the tokens and the control; later UI tasks consume tokens only.
+17. **The visual direction is the category standard. (plan)** Pedro chose the standing exit over the rolled world on 2026-12-06. The craft bar is Linear, Height and Trello, and the one signature move is the segmented capacity meter in the column header. The direction contract lives in `.impeccable/surfaces/frontend-src-components-boardview-tsx.md`; `DESIGN.md` is written from the finished build, not before it.
 
 ## Standing gate for every task
 
@@ -157,6 +159,7 @@ Implementation order is the task number order; every task's dependencies have a 
 | shadcn defaults read as the generic AI aesthetic the design skills warn about | Med | Identity comes from `DESIGN.md` tokens, type and layout; `ui/` components supply structure and behaviour, not style |
 | Reflow animation fights `@dnd-kit` transforms on a dragged card | Med | No layout/reflow animation on draggable cards; `DragOverlay` for the dragged card; CSS keyframes only |
 | A generated shadcn file needs a lint suppression to pass | Low | Fix the file or drop the component; the Floor forbids new suppressions |
+| Theme flash on first paint, or contrast drifting between themes | Med | Resolved theme applied by an inline script before the bundle; semantic colours chosen per theme; contrast checked in both at 22a |
 
 ## Spec Coverage
 

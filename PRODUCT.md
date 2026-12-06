@@ -42,6 +42,8 @@ No product facts are deliberately undecided.
 
 The name is `Kanban` and stays generic — it is a tool, not a branded product. Column terminology is fixed by the spec (`To Do`, `In Progress`, `Done`; limits 10, 3, 10). Priority vocabulary is fixed: `low`, `medium`, `high`, `urgent`. There are no logos, illustrations, testimonials or brand assets, and none may be invented.
 
+The visual direction is the category standard, played straight: familiar kanban conventions executed at full craft, with no irony and no smuggled quirk. This was chosen deliberately over a rolled design world. The craft bar is Linear, Height and Trello.
+
 ## Evidence on Hand
 
 No real content exists yet: no user data, no screenshots, no case studies, no testimonials. Content used to design and demonstrate the board must be realistic board, column and card content — never lorem ipsum, and never invented customers, metrics or quotes.

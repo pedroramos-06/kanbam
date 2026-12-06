@@ -13,4 +13,5 @@
 /.impeccable/mocks/
 /.impeccable/build/
 /.impeccable/wiring/
+/.impeccable/review/
 /.impeccable/config.local.json
