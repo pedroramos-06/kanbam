@@ -101,6 +101,18 @@ public final class BoardApi {
                 "{\"name\":\"" + name + "\",\"wipLimit\":" + wipLimit + "}");
     }
 
+    /** Creates a column and returns its id; fails the test if the API refuses it. */
+    public long createColumn(long boardId, String name, int wipLimit) throws IOException {
+        Outcome created = post("/api/boards/" + boardId + "/columns",
+                "{\"name\":\"" + name + "\",\"wipLimit\":" + wipLimit + "}");
+        assertThat(created.status()).as("column creation, body %s", created.body()).isEqualTo(201);
+        return json(created).get("id").asLong();
+    }
+
+    public Outcome deleteColumn(long columnId) {
+        return send("DELETE", "/api/columns/" + columnId, "");
+    }
+
     public Board createBoard(String name) throws IOException {
         Outcome created = post("/api/boards", "{\"name\":\"" + name + "\"}");
         assertThat(created.status()).as("board creation, body %s", created.body()).isEqualTo(201);
@@ -120,6 +132,11 @@ public final class BoardApi {
     public int cardCount(long columnId) {
         return jdbc.queryForObject(
                 "select count(*) from cards where column_id = ?", Integer.class, columnId);
+    }
+
+    public int columnCountOnBoard(long boardId) {
+        return jdbc.queryForObject(
+                "select count(*) from board_columns where board_id = ?", Integer.class, boardId);
     }
 
     public int wipLimitInColumn(long columnId) {

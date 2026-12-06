@@ -20,6 +20,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
@@ -48,14 +49,18 @@ class ColumnCreateDeleteApiTest {
     void createTrimsTheNameAndAppendsTheColumnLastWithNoCards() throws Exception {
         BoardFixture board = api.createBoard("Sprint");
 
-        api.postColumn(board.id(), """
+        String body = api.postColumn(board.id(), """
                 {"name":"  Review  ","wipLimit":4}""")
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").isNumber())
-                .andExpect(jsonPath("$.name").value("Review"))
-                .andExpect(jsonPath("$.wipLimit").value(4));
-
-        long review = api.columnIdByName(board.id(), "Review");
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        JsonNode created = objectMapper.readTree(body);
+        long review = created.get("id").asLong();
+        assertThat(created)
+                .as("the create response carries exactly the column fields")
+                .isEqualTo(objectMapper.readTree(
+                        "{\"id\":" + review + ",\"name\":\"Review\",\"wipLimit\":4}"));
         assertThat(api.wipLimitInColumn(review)).isEqualTo(4);
         assertThat(api.cardCount(review)).isZero();
 
@@ -81,6 +86,27 @@ class ColumnCreateDeleteApiTest {
 
         assertThat(api.wipLimitInColumn(api.columnIdByName(board.id(), "Review")))
                 .isEqualTo(wipLimit);
+        InvariantAssertions.assertInvariants(jdbc, board.id());
+    }
+
+    @Test
+    void aCreatedColumnEnforcesItsOwnWipLimit() throws Exception {
+        BoardFixture board = api.createBoard("Sprint");
+        api.postColumn(board.id(), """
+                {"name":"Review","wipLimit":1}""")
+                .andExpect(status().isCreated());
+        long review = api.columnIdByName(board.id(), "Review");
+
+        api.createCard(review, "Only one");
+
+        api.postCard(review, "{\"title\":\"Too many\",\"priority\":\"medium\"}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("WIP_LIMIT_EXCEEDED"))
+                .andExpect(jsonPath("$.columnId").value(review))
+                .andExpect(jsonPath("$.limit").value(1))
+                .andExpect(jsonPath("$.count").value(1));
+
+        assertThat(api.cardCount(review)).isEqualTo(1);
         InvariantAssertions.assertInvariants(jdbc, board.id());
     }
 

@@ -21,10 +21,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * The only place that changes a card's column or position, or a column's card
- * count. Every operation locks the column row(s) it touches in ascending id
- * order; a move locks the board's columns so the card's source column cannot
- * change while it re-indexes.
+ * The only place that changes a card's column or position, a column's card
+ * count or limit, or a column's existence: columns are created, renamed,
+ * re-limited and deleted here, never in a controller. Every operation that
+ * touches an existing column locks its row first, in ascending id order; a move
+ * locks the board's columns so the card's source column cannot change while it
+ * re-indexes.
  */
 @Service
 public class PlacementService {

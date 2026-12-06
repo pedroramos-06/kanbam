@@ -417,7 +417,8 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [x] Extra body properties are ignored (WIP-8).
 
 **Verification:**
-- [x] Tests pass: BE (`ColumnCreateDeleteApiTest`, 16 tests; full suite 120 tests, 0 failures)
+- [x] Tests pass: BE (`ColumnCreateDeleteApiTest`, 17 tests; full suite 121 tests, 0 failures)
+- [x] Tests pass: `./mvnw verify` (`DeleteColumnStressTest`: concurrent deletes of one column yield one 204 and the rest 404, never a 500; proven able to fail by removing the lock)
 - [x] Build succeeds: BE (includes `ArchitectureTest`)
 - [x] Manual check: delete a column that holds cards and `GET` the board (curl against a temp file DB: create 201, delete 204, board shows the column and its card gone)
 
