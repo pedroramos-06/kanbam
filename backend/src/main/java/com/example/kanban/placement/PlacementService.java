@@ -17,8 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The only place that changes a card's column or position, or a column's card
- * count. Every operation locks the affected column row(s) in ascending id
- * order, re-reads the count, checks, then writes.
+ * count. Every operation locks the column row(s) it touches in ascending id
+ * order; a move locks the board's columns so the card's source column cannot
+ * change while it re-indexes.
  */
 @Service
 public class PlacementService {
@@ -68,32 +69,31 @@ public class PlacementService {
 
     @Transactional
     public BoardResponse moveCard(Long cardId, MoveCardRequest request) {
-        // Lock the card first: it serializes concurrent moves of the same card
-        // and guarantees the source column read below is current. Columns are
-        // locked afterwards in ascending id order. Lock order is card -> columns.
+        Long boardId = cards.findBoardIdByCardId(cardId)
+                .orElseThrow(() -> new BusinessException(
+                        ErrorCode.NOT_FOUND, "Card " + cardId + " not found"));
+
+        // Lock every column of the board in ascending id order, then the card.
+        // The other order deadlocks: a move would hold its card row while it
+        // waits for a column, and the column holder re-indexes that same card.
+        List<BoardColumn> lockedColumns = columns.findByBoardIdForUpdate(boardId);
         Card card = cards.findByIdForUpdate(cardId)
                 .orElseThrow(() -> new BusinessException(
                         ErrorCode.NOT_FOUND, "Card " + cardId + " not found"));
-        Long sourceId = card.getColumn().getId();
-        Long targetId = request.targetColumnId();
-        if (sourceId.equals(targetId)) {
-            return reorderCard(card, request);
+
+        BoardColumn target = lockedColumn(lockedColumns, request.targetColumnId());
+        if (card.getColumn().getId().equals(target.getId())) {
+            return reorderCard(card, request, target);
         }
 
-        BoardColumn target = lockForMove(sourceId, targetId);
-        if (!card.getColumn().getBoard().getId().equals(target.getBoard().getId())) {
-            throw new BusinessException(
-                    ErrorCode.VALIDATION_FAILED, "A card cannot move to another board");
-        }
-
-        int targetCount = Math.toIntExact(cards.countByColumnId(targetId));
+        int targetCount = Math.toIntExact(cards.countByColumnId(target.getId()));
         int targetIndex = resolveTargetIndex(request, targetCount, target);
 
         removeFromColumn(card);
         insertIntoColumn(card, target, targetIndex);
 
         cards.flush();
-        return boards.get(target.getBoard().getId());
+        return boards.get(boardId);
     }
 
     /**
@@ -101,7 +101,7 @@ public class PlacementService {
      * change, so this is allowed even in a full column. The final index is
      * {@code targetIndex} in {@code 0..count-1}.
      */
-    private BoardResponse reorderCard(Card card, MoveCardRequest request) {
+    private BoardResponse reorderCard(Card card, MoveCardRequest request, BoardColumn column) {
         Integer index = request.targetIndex();
         if (index == null) {
             throw new BusinessException(
@@ -109,7 +109,6 @@ public class PlacementService {
                     "targetIndex is required when moving within the same column");
         }
 
-        BoardColumn column = lock(card.getColumn().getId(), ErrorCode.NOT_FOUND);
         int count = Math.toIntExact(cards.countByColumnId(column.getId()));
         if (index < 0 || index >= count) {
             throw new BusinessException(
@@ -127,23 +126,16 @@ public class PlacementService {
     }
 
     /**
-     * Locks the affected column rows in ascending id order and returns the
-     * locked target column.
+     * Returns the requested target column from the board's locked columns, or
+     * refuses it: an unknown or cross-board target is a validation error.
      */
-    private BoardColumn lockForMove(Long sourceId, Long targetId) {
-        if (sourceId < targetId) {
-            lock(sourceId, ErrorCode.NOT_FOUND);
-            return lock(targetId, ErrorCode.VALIDATION_FAILED);
-        }
-        BoardColumn target = lock(targetId, ErrorCode.VALIDATION_FAILED);
-        lock(sourceId, ErrorCode.NOT_FOUND);
-        return target;
-    }
-
-    private BoardColumn lock(Long columnId, ErrorCode errorCode) {
-        return columns.findByIdForUpdate(columnId)
+    private static BoardColumn lockedColumn(List<BoardColumn> locked, Long columnId) {
+        return locked.stream()
+                .filter(column -> column.getId().equals(columnId))
+                .findFirst()
                 .orElseThrow(() -> new BusinessException(
-                        errorCode, "Column " + columnId + " not found"));
+                        ErrorCode.VALIDATION_FAILED,
+                        "Column " + columnId + " is not on this board"));
     }
 
     private int resolveTargetIndex(

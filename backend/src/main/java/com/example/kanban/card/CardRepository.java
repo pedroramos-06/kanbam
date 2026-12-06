@@ -15,8 +15,16 @@ public interface CardRepository extends JpaRepository<Card, Long> {
     List<Card> findByColumnIdOrderByPosition(Long columnId);
 
     /**
-     * Takes the card row lock. Moves of the same card must serialize here so a
-     * transaction cannot act on a stale {@code column} read before the lock.
+     * Reads the card's board without loading the entity, so the move can lock
+     * the board's columns before the card row is read.
+     */
+    @Query("select c.column.board.id from Card c where c.id = :id")
+    Optional<Long> findBoardIdByCardId(@Param("id") Long id);
+
+    /**
+     * Takes the card row lock and reads the current row. Called only after the
+     * board's column rows are locked, so a card lock is never held while
+     * waiting for a column lock.
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Card c where c.id = :id")

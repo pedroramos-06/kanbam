@@ -353,14 +353,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** Finish WIP-7 for the move paths and prove I2 survives concurrent reorders. All `stress`-tagged.
 
 **Acceptance criteria:**
-- [ ] Move vs move: one free slot in the target, N competing moves, exactly one succeeds, the rest 409; includes opposite-direction moves (A to B and B to A at once) to catch deadlocks.
-- [ ] Create vs move: one free slot, a mix of creates and moves, exactly one succeeds, the rest 409; final count equals the limit.
-- [ ] Reorder vs reorder in one column: no failures, and positions are exactly `0..n-1` afterwards; invariant helper passes in every iteration.
+- [x] Move vs move: one free slot in the target, N competing moves, exactly one succeeds, the rest 409; includes opposite-direction moves (A to B and B to A at once) to catch deadlocks.
+- [x] Create vs move: one free slot, a mix of creates and moves, exactly one succeeds, the rest 409; final count equals the limit.
+- [x] Reorder vs reorder in one column: no failures, and positions are exactly `0..n-1` afterwards; invariant helper passes in every iteration.
 
 **Verification:**
-- [ ] Tests pass: `./mvnw verify` (from `backend/`)
-- [ ] Build succeeds: `./mvnw verify`
-- [ ] Manual check: none; thread and iteration counts are not lowered from Task 11
+- [x] Tests pass: `./mvnw verify` (from `backend/`)
+- [x] Build succeeds: `./mvnw verify`
+- [x] Manual check: none; thread and iteration counts are not lowered from Task 11
 
 **Dependencies:** Tasks 11, 12, 13
 
