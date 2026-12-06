@@ -441,7 +441,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [x] After deleting a card from a full column, creating into that column succeeds again.
 
 **Verification:**
-- [x] Tests pass: BE (`CardEditDeleteApiTest`, 15 tests; full suite 136 tests, 0 failures; `./mvnw verify` green including all 9 `stress` tests)
+- [x] Tests pass: BE (`CardEditDeleteApiTest`, 16 tests; full suite 137 tests, 0 failures; `./mvnw verify` green including all 10 `stress` tests, with `DeleteCardStressTest` covering the delete-vs-append race)
 - [x] Build succeeds: BE (includes `ArchitectureTest`)
 - [x] Manual check: against the running app, PATCH a middle card with `columnId`/`position` in the body (ignored, still in place) and DELETE it; `GET` the board shows the remaining two cards at positions 0 and 1
 

@@ -87,6 +87,31 @@ class CardEditDeleteApiTest {
         InvariantAssertions.assertInvariants(jdbc, board.id());
     }
 
+    @Test
+    void editClearsOptionalFieldsWhenTheyAreOmitted() throws Exception {
+        BoardFixture board = api.createBoard("Sprint");
+        long toDo = board.columnId("To Do");
+        long cardId = api.createCard(toDo, "Original");
+
+        api.patchCard(cardId, """
+                {"title":"Original","description":"Details","dueDate":"2026-12-31","priority":"high"}""")
+                .andExpect(status().isOk());
+        assertThat(jdbc.queryForObject(
+                "select description from cards where id = ?", String.class, cardId))
+                .isEqualTo("Details");
+
+        api.patchCard(cardId, """
+                {"title":"Original","priority":"high"}""")
+                .andExpect(status().isOk());
+
+        assertThat(jdbc.queryForObject(
+                "select description from cards where id = ?", String.class, cardId)).isNull();
+        assertThat(jdbc.queryForObject(
+                "select due_date from cards where id = ?", java.sql.Date.class, cardId)).isNull();
+        assertThat(api.positionOf(cardId)).isZero();
+        InvariantAssertions.assertInvariants(jdbc, board.id());
+    }
+
     @ParameterizedTest
     @MethodSource("invalidEditBodies")
     void editValidatesLikeCreateAndChangesNothing(String body) throws Exception {

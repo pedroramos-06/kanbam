@@ -113,6 +113,10 @@ public final class BoardApi {
         return send("DELETE", "/api/columns/" + columnId, "");
     }
 
+    public Outcome deleteCard(long cardId) {
+        return send("DELETE", "/api/cards/" + cardId, "");
+    }
+
     public Board createBoard(String name) throws IOException {
         Outcome created = post("/api/boards", "{\"name\":\"" + name + "\"}");
         assertThat(created.status()).as("board creation, body %s", created.body()).isEqualTo(201);
