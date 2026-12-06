@@ -1,3 +1,16 @@
 # Local H2 database files (repo root and backend/)
 /data/
 /backend/data/
+
+# Impeccable design skill — dev tooling, installed per machine with `npx impeccable install`.
+# The engine binary lives in ~/.impeccable/, never in the repo.
+/.opencode/skills/impeccable/
+/.agents/skills/impeccable/
+
+# Impeccable runtime state and per-machine config.
+# PRODUCT.md and DESIGN.md stay committed: they are project artefacts, not tooling.
+/.impeccable/questions/
+/.impeccable/mocks/
+/.impeccable/build/
+/.impeccable/wiring/
+/.impeccable/config.local.json

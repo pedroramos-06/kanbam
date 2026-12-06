@@ -67,6 +67,8 @@ frontend/e2e/            Playwright specs
 - Never put `layout`/`layoutId`-style reflow animation on a draggable card: `@dnd-kit` writes `transform` to the same element.
 - The design skill for this project is Impeccable, used in `Operate` mode. `bolder`, `overdrive` and `delight` are out of scope here.
 - Vendored `src/components/ui/` files pass the same `typecheck` and `lint` as hand-written code. A generated file that needs a suppression is a finding, not a reason to add one.
+- In review, treat `src/components/ui/**` as vendored: check suppressions, secrets, accessibility and behaviour, not project style. `forwardRef`, function declarations and shadcn's file layout are expected there and are not findings.
+- Impeccable is installed per machine (`npx impeccable install`). Its skill folder and `.impeccable/` runtime state are gitignored; `PRODUCT.md` and `DESIGN.md` are committed.
 
 ## The WIP core (read before touching card, column or placement code)
 
