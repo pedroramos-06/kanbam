@@ -56,9 +56,10 @@ class MoveVsMoveStressTest {
     void manyCardsCompeteForTheLastSlotInTheTargetColumn() throws Exception {
         for (int iteration = 0; iteration < ConcurrencySupport.ITERATIONS; iteration++) {
             Board board = api.createBoard("Move race");
+            long toDo = board.columnId("To Do");
             long inProgress = board.columnId("In Progress");
             api.createCards(inProgress, 2);
-            List<Long> racers = api.createCards(board.columnId("To Do"), ConcurrencySupport.THREADS);
+            List<Long> racers = api.createCards(toDo, ConcurrencySupport.THREADS);
 
             AtomicInteger next = new AtomicInteger();
             List<Outcome> outcomes = ConcurrencySupport.runTogether(
@@ -70,6 +71,14 @@ class MoveVsMoveStressTest {
             assertThat(api.cardCount(inProgress))
                     .as("iteration %d: final count equals the limit", iteration)
                     .isEqualTo(3);
+            for (long racerId : racers) {
+                assertThat(api.cardColumnId(racerId))
+                        .as("iteration %d: racer %d is still on the board", iteration, racerId)
+                        .isIn(toDo, inProgress);
+            }
+            assertThat(api.cardCount(toDo))
+                    .as("iteration %d: only the winner leaves the source column", iteration)
+                    .isEqualTo(ConcurrencySupport.THREADS - 1);
             InvariantAssertions.assertInvariants(jdbc, board.id());
         }
     }
