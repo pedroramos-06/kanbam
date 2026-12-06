@@ -1,9 +1,11 @@
 package com.example.kanban.card;
 
+import com.example.kanban.common.validation.StrictIntegerDeserializer;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 /**
  * Request and response records for the cards API. Kept together because they
@@ -25,9 +27,14 @@ public final class CardDtos {
         }
     }
 
+    /**
+     * {@code targetIndex} accepts only a JSON integer literal, like the column's
+     * {@code wipLimit}: a coerced {@code 1.5} would silently reorder to a
+     * different index than the client sent.
+     */
     public record MoveCardRequest(
             @NotNull Long targetColumnId,
-            Integer targetIndex) {
+            @JsonDeserialize(using = StrictIntegerDeserializer.class) Integer targetIndex) {
     }
 
     public record CardResponse(

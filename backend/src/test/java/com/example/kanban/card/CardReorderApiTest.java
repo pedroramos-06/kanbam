@@ -9,6 +9,8 @@ import com.example.kanban.support.MockMvcBoardApi;
 import com.example.kanban.support.MockMvcBoardApi.BoardFixture;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -157,6 +159,43 @@ class CardReorderApiTest {
 
         assertThat(api.titlesInColumn(inProgress)).containsExactly("X", "Y", "Z");
         assertThat(api.positionsInColumn(inProgress)).containsExactly(0, 1, 2);
+        InvariantAssertions.assertInvariants(jdbc, board.id());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"1.5", "\"1\"", "1e0", "\"one\""})
+    void aNonIntegerTargetIndexIsRefusedAndChangesNothing(String targetIndex) throws Exception {
+        BoardFixture board = api.createBoard("Sprint");
+        long inProgress = board.columnId("In Progress");
+        api.createCard(inProgress, "X");
+        api.createCard(inProgress, "Y");
+        long z = api.createCard(inProgress, "Z");
+
+        api.move(z, "{\"targetColumnId\":" + inProgress + ",\"targetIndex\":" + targetIndex + "}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+
+        assertThat(api.titlesInColumn(inProgress)).containsExactly("X", "Y", "Z");
+        assertThat(api.positionsInColumn(inProgress)).containsExactly(0, 1, 2);
+        InvariantAssertions.assertInvariants(jdbc, board.id());
+    }
+
+    @Test
+    void aNonIntegerTargetIndexIsRefusedOnACrossColumnMoveToo() throws Exception {
+        BoardFixture board = api.createBoard("Sprint");
+        long toDo = board.columnId("To Do");
+        long inProgress = board.columnId("In Progress");
+        api.createCard(inProgress, "Already there");
+        long card = api.createCard(toDo, "Mover");
+
+        api.move(card, "{\"targetColumnId\":" + inProgress + ",\"targetIndex\":1.5}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+
+        assertThat(api.titlesInColumn(toDo)).containsExactly("Mover");
+        assertThat(api.titlesInColumn(inProgress)).containsExactly("Already there");
         InvariantAssertions.assertInvariants(jdbc, board.id());
     }
 }
