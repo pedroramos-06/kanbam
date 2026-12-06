@@ -17,6 +17,19 @@ public final class ColumnDtos {
     private ColumnDtos() {
     }
 
+    public record CreateColumnRequest(
+            @NotBlank @Size(max = 40, message = "must be between 1 and 40 characters") String name,
+            @NotNull
+            @Min(value = 1, message = "must be between 1 and 99")
+            @Max(value = 99, message = "must be between 1 and 99")
+            @JsonDeserialize(using = StrictIntegerDeserializer.class)
+            Integer wipLimit) {
+
+        public CreateColumnRequest {
+            name = name == null ? null : name.trim();
+        }
+    }
+
     /**
      * PATCH replaces both editable fields, like the card PATCH: a record cannot
      * tell an absent field from a null one.

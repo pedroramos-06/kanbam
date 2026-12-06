@@ -412,14 +412,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** `POST /boards/{boardId}/columns` and `DELETE /columns/{id}` (cascade). Both go through `placement/`.
 
 **Acceptance criteria:**
-- [ ] Create validates name (1-40 trimmed) and `wipLimit` (integer 1-99, required; there is no "unlimited"); the new column is last in creation order; unknown board returns 404 (CRUD-1).
-- [ ] Delete removes the column and its cards; other columns' cards and positions are untouched; unknown id returns 404 (CRUD-2, I2).
-- [ ] Extra body properties are ignored (WIP-8).
+- [x] Create validates name (1-40 trimmed) and `wipLimit` (integer 1-99, required; there is no "unlimited"); the new column is last in creation order; unknown board returns 404 (CRUD-1).
+- [x] Delete removes the column and its cards; other columns' cards and positions are untouched; unknown id returns 404 (CRUD-2, I2).
+- [x] Extra body properties are ignored (WIP-8).
 
 **Verification:**
-- [ ] Tests pass: BE (`ColumnCreateDeleteApiTest`)
-- [ ] Build succeeds: BE (includes `ArchitectureTest`)
-- [ ] Manual check: delete a column that holds cards and `GET` the board
+- [x] Tests pass: BE (`ColumnCreateDeleteApiTest`, 16 tests; full suite 120 tests, 0 failures)
+- [x] Build succeeds: BE (includes `ArchitectureTest`)
+- [x] Manual check: delete a column that holds cards and `GET` the board (curl against a temp file DB: create 201, delete 204, board shows the column and its card gone)
 
 **Dependencies:** Task 15
 

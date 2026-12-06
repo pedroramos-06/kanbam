@@ -1,6 +1,8 @@
 package com.example.kanban.placement;
 
+import com.example.kanban.board.Board;
 import com.example.kanban.board.BoardDtos.BoardResponse;
+import com.example.kanban.board.BoardRepository;
 import com.example.kanban.board.BoardService;
 import com.example.kanban.card.Card;
 import com.example.kanban.card.CardDtos.CardResponse;
@@ -9,6 +11,7 @@ import com.example.kanban.card.CardDtos.MoveCardRequest;
 import com.example.kanban.card.CardRepository;
 import com.example.kanban.column.BoardColumn;
 import com.example.kanban.column.ColumnDtos.ColumnResponse;
+import com.example.kanban.column.ColumnDtos.CreateColumnRequest;
 import com.example.kanban.column.ColumnDtos.UpdateColumnRequest;
 import com.example.kanban.column.ColumnRepository;
 import com.example.kanban.common.error.BusinessException;
@@ -30,11 +33,18 @@ public class PlacementService {
 
     private final CardRepository cards;
 
+    private final BoardRepository boardRepository;
+
     private final BoardService boards;
 
-    public PlacementService(ColumnRepository columns, CardRepository cards, BoardService boards) {
+    public PlacementService(
+            ColumnRepository columns,
+            CardRepository cards,
+            BoardRepository boardRepository,
+            BoardService boards) {
         this.columns = columns;
         this.cards = cards;
+        this.boardRepository = boardRepository;
         this.boards = boards;
     }
 
@@ -67,6 +77,35 @@ public class PlacementService {
                 card.getDueDate(),
                 card.getPriority(),
                 card.getPosition());
+    }
+
+    /**
+     * Appends a column to the board. It starts empty, so the limit rules hold
+     * without a lock: no existing column's count changes. Creation order is id
+     * order, which puts the new column last.
+     */
+    @Transactional
+    public ColumnResponse createColumn(Long boardId, CreateColumnRequest request) {
+        Board board = boardRepository.findById(boardId)
+                .orElseThrow(() -> new BusinessException(
+                        ErrorCode.NOT_FOUND, "Board " + boardId + " not found"));
+        BoardColumn column = board.addColumn(request.name(), request.wipLimit());
+        columns.saveAndFlush(column);
+        return new ColumnResponse(column.getId(), column.getName(), column.getWipLimit());
+    }
+
+    /**
+     * Deletes a column and, through the foreign key cascade, its cards. The row
+     * lock keeps a concurrent create or move out of the column until the delete
+     * commits.
+     */
+    @Transactional
+    public void deleteColumn(Long columnId) {
+        BoardColumn column = columns.findByIdForUpdate(columnId)
+                .orElseThrow(() -> new BusinessException(
+                        ErrorCode.NOT_FOUND, "Column " + columnId + " not found"));
+        columns.delete(column);
+        columns.flush();
     }
 
     /**

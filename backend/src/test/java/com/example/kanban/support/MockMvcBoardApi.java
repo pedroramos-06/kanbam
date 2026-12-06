@@ -1,6 +1,7 @@
 package com.example.kanban.support;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -73,10 +74,33 @@ public final class MockMvcBoardApi {
                 .content(json));
     }
 
+    public ResultActions postColumn(long boardId, String json) throws Exception {
+        return mockMvc.perform(post("/api/boards/{boardId}/columns", boardId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json));
+    }
+
     public ResultActions patchColumn(long columnId, String json) throws Exception {
         return mockMvc.perform(patch("/api/columns/{id}", columnId)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json));
+    }
+
+    public ResultActions deleteColumn(long columnId) throws Exception {
+        return mockMvc.perform(delete("/api/columns/{id}", columnId));
+    }
+
+    public long columnIdByName(long boardId, String name) {
+        return jdbc.queryForObject(
+                "select id from board_columns where board_id = ? and name = ?",
+                Long.class,
+                boardId,
+                name);
+    }
+
+    public int columnCountOnBoard(long boardId) {
+        return jdbc.queryForObject(
+                "select count(*) from board_columns where board_id = ?", Integer.class, boardId);
     }
 
     public int cardCount(long columnId) {
