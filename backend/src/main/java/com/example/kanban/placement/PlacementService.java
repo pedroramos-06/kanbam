@@ -217,19 +217,26 @@ public class PlacementService {
                         ErrorCode.NOT_FOUND, "Card " + cardId + " not found"));
 
         BoardColumn target = lockedColumn(lockedColumns, request.targetColumnId());
+        // The sort mode is read without the board row lock. A concurrent
+        // PATCH /boards/{id} can therefore flip it between this read and the
+        // write, so the move applies the mode it saw. Accepted race: it can
+        // leave a cross-column move at a non-bottom custom position, or allow
+        // a same-column reorder on a board that is now sorted. It only affects
+        // the custom insertion point/order, never I1, I2 or I3.
         SortMode sortMode = card.getColumn().getBoard().getSortMode();
+        boolean sorted = sortMode != SortMode.custom;
         if (card.getColumn().getId().equals(target.getId())) {
-            if (sortMode != SortMode.custom) {
+            if (sorted) {
                 throw new BusinessException(
                         ErrorCode.REORDER_NOT_ALLOWED_WHILE_SORTED,
-                        "Reordering within a column is not allowed while the board is sorted by '"
+                        "Reordering within a column is not allowed while the board sort mode is '"
                                 + sortMode + "'.");
             }
             return reorderCard(card, request, target);
         }
 
         int targetCount = Math.toIntExact(cards.countByColumnId(target.getId()));
-        int targetIndex = resolveTargetIndex(request, targetCount, target, sortMode);
+        int targetIndex = resolveTargetIndex(request, targetCount, target, sorted);
 
         removeFromColumn(card);
         insertIntoColumn(card, target, targetIndex);
@@ -281,7 +288,7 @@ public class PlacementService {
     }
 
     private int resolveTargetIndex(
-            MoveCardRequest request, int targetCount, BoardColumn target, SortMode sortMode) {
+            MoveCardRequest request, int targetCount, BoardColumn target, boolean sorted) {
         if (targetCount >= target.getWipLimit()) {
             throw new BusinessException(
                     ErrorCode.WIP_LIMIT_EXCEEDED,
@@ -292,10 +299,11 @@ public class PlacementService {
                     targetCount);
         }
 
-        if (sortMode != SortMode.custom) {
+        if (sorted) {
             // In a sorted view the target index is a view artefact: the card
             // joins the bottom of the target's custom order, so a stale tab
-            // cannot reorder a column it is not seeing in custom order.
+            // cannot choose a custom insertion point in a column it is not
+            // seeing in custom order.
             return targetCount;
         }
 

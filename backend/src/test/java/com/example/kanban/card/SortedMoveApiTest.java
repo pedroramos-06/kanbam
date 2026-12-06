@@ -11,7 +11,6 @@ import com.example.kanban.support.InvariantAssertions;
 import com.example.kanban.support.MockMvcBoardApi;
 import com.example.kanban.support.MockMvcBoardApi.BoardFixture;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -85,9 +84,9 @@ class SortedMoveApiTest {
 
         api.move(mover, "{\"targetColumnId\":" + inProgress + ",\"targetIndex\":0}")
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.sortMode").value(sortMode))
-                .andExpect(jsonPath("$.columns[1].cards.length()").value(3));
+                .andExpect(jsonPath("$.sortMode").value(sortMode));
 
+        assertThat(api.cardCount(inProgress)).isEqualTo(3);
         assertThat(api.titlesInColumn(toDo)).containsExactly("Stays");
         assertThat(api.positionsInColumn(toDo)).containsExactly(0);
         assertThat(api.titlesInColumn(inProgress)).containsExactly("X", "Y", "Mover");
@@ -131,8 +130,10 @@ class SortedMoveApiTest {
         InvariantAssertions.assertInvariants(jdbc, board.id());
     }
 
-    @Test
-    void anOutOfRangeTargetIndexIsIgnoredOnACrossColumnMoveInASortedMode() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"99", "-1", ""})
+    void anOutOfRangeOrMissingTargetIndexIsIgnoredOnACrossColumnMoveInASortedMode(String targetIndex)
+            throws Exception {
         BoardFixture board = api.createBoard("Sprint");
         long toDo = board.columnId("To Do");
         long inProgress = board.columnId("In Progress");
@@ -140,7 +141,8 @@ class SortedMoveApiTest {
         long mover = api.createCard(toDo, "Mover");
         setSortMode(board.id(), "priority");
 
-        api.move(mover, "{\"targetColumnId\":" + inProgress + ",\"targetIndex\":99}")
+        String indexField = targetIndex.isEmpty() ? "" : ",\"targetIndex\":" + targetIndex;
+        api.move(mover, "{\"targetColumnId\":" + inProgress + indexField + "}")
                 .andExpect(status().isOk());
 
         assertThat(api.titlesInColumn(inProgress)).containsExactly("X", "Mover");

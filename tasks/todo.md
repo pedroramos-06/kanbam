@@ -511,7 +511,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [x] After switching back to `custom`, the moved card is at the bottom of the target column and the other cards keep their relative order (SORT-6); invariant helper passes.
 
 **Verification:**
-- [x] Tests pass: BE (`SortedMoveApiTest`, 7 tests; full suite 185 tests, 0 failures, 0 skipped; `./mvnw verify` green including all 13 `stress` tests)
+- [x] Tests pass: BE (`SortedMoveApiTest`, 9 tests; full suite 187 tests, 0 failures, 0 skipped; `./mvnw verify` green including all 13 `stress` tests)
 - [x] Build succeeds: BE (includes `ArchitectureTest`)
 - [x] Manual check: `curl` a move in `priority` mode with a stale `targetIndex` (temp file DB: stale `targetIndex: 99` returned 200 and landed at position 1; switching to `custom` showed `X` at 0 and `Mover` at 1)
 
