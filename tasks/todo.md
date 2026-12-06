@@ -548,6 +548,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [ ] `curl` smoke test of all 12 endpoints against the running app
 - [ ] The API contract is now frozen for the UI; changing it needs approval
 - [ ] Floor review of the whole diff
+- [ ] Run osv-scanner (osv-scanner scan source -r .) and report findings.
 - [ ] Review with Pedro before proceeding
 
 ---
@@ -765,6 +766,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [ ] Manual walkthrough against the real back end: create board, add cards, fill a column, rejected drop, mouse and keyboard drag, all three sort modes, every delete confirmation
 - [ ] No client-side rule decisions: the client does not sort and does not block drops on fill level
 - [ ] Floor review of the whole diff
+- [ ] Run osv-scanner (osv-scanner scan source -r .) and report findings.
 - [ ] Review with Pedro before proceeding
 
 ---
@@ -841,4 +843,5 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [ ] Every Success Criteria ID in `SPEC.md` is met and traced to a test
 - [ ] All checks pass from a clean checkout; the Floor holds across the full diff
 - [ ] No row was added to the `CONSTRAINTS.md` Exceptions table without discussion
+- [ ] Run osv-scanner (osv-scanner scan source -r .) and report findings.
 - [ ] Ready for review by Pedro
