@@ -4,9 +4,9 @@ import com.example.kanban.card.Card;
 import java.util.Comparator;
 
 /**
- * Pure view comparators. Sorting is only a view: these order cards for display
- * and read {@code position} solely as a tie-breaker, so the stored custom order
- * is never modified.
+ * Pure view comparators. Sorting is only a view: {@code custom} orders by
+ * {@code position}, while {@code date} and {@code priority} read it only as a
+ * tie-breaker, so the stored custom order is never modified.
  */
 public final class CardViewOrder {
 

@@ -80,6 +80,35 @@ class SortModeApiTest {
     }
 
     @Test
+    void aNumericSortModeReturns400AndKeepsTheStoredMode() throws Exception {
+        BoardFixture board = api.createBoard("Sprint");
+
+        api.patchBoard(board.id(), """
+                {"sortMode":1}""")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+
+        assertThat(storedSortMode(board.id())).isEqualTo("custom");
+        InvariantAssertions.assertInvariants(jdbc, board.id());
+    }
+
+    @Test
+    void anExplicitNullSortModeLeavesItAlone() throws Exception {
+        BoardFixture board = api.createBoard("Sprint");
+        setSortMode(board.id(), "priority");
+
+        api.patchBoard(board.id(), """
+                {"name":"Renamed","sortMode":null}""")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Renamed"))
+                .andExpect(jsonPath("$.sortMode").value("priority"));
+
+        assertThat(storedSortMode(board.id())).isEqualTo("priority");
+        InvariantAssertions.assertInvariants(jdbc, board.id());
+    }
+
+    @Test
     void anEmptyPatchReturns400() throws Exception {
         BoardFixture board = api.createBoard("Sprint");
 
@@ -90,6 +119,7 @@ class SortModeApiTest {
 
         assertThat(storedSortMode(board.id())).isEqualTo("custom");
         assertThat(api.boardName(board.id())).isEqualTo("Sprint");
+        InvariantAssertions.assertInvariants(jdbc, board.id());
     }
 
     @Test
@@ -105,6 +135,7 @@ class SortModeApiTest {
 
         assertThat(api.boardName(board.id())).isEqualTo("Renamed");
         assertThat(storedSortMode(board.id())).isEqualTo("priority");
+        InvariantAssertions.assertInvariants(jdbc, board.id());
     }
 
     @Test
@@ -119,6 +150,36 @@ class SortModeApiTest {
 
         assertThat(api.boardName(board.id())).isEqualTo("Sprint");
         assertThat(storedSortMode(board.id())).isEqualTo("date");
+        InvariantAssertions.assertInvariants(jdbc, board.id());
+    }
+
+    @Test
+    void eachBoardKeepsItsOwnSortMode() throws Exception {
+        BoardFixture first = api.createBoard("First");
+        BoardFixture second = api.createBoard("Second");
+        long firstColumn = first.columnId("To Do");
+        long secondColumn = second.columnId("To Do");
+        createCard(firstColumn, "first later", "2026-12-20", "low");
+        createCard(firstColumn, "first earlier", "2026-12-10", "urgent");
+        createCard(secondColumn, "second low", null, "low");
+        createCard(secondColumn, "second urgent", null, "urgent");
+        setSortMode(first.id(), "date");
+        setSortMode(second.id(), "priority");
+
+        assertThat(storedSortMode(first.id())).isEqualTo("date");
+        assertThat(storedSortMode(second.id())).isEqualTo("priority");
+        mockMvc.perform(get("/api/boards/{id}", first.id()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sortMode").value("date"))
+                .andExpect(jsonPath("$.columns[0].cards[*].title")
+                        .value(contains("first earlier", "first later")));
+        mockMvc.perform(get("/api/boards/{id}", second.id()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sortMode").value("priority"))
+                .andExpect(jsonPath("$.columns[0].cards[*].title")
+                        .value(contains("second urgent", "second low")));
+        InvariantAssertions.assertInvariants(jdbc, first.id());
+        InvariantAssertions.assertInvariants(jdbc, second.id());
     }
 
     @Test

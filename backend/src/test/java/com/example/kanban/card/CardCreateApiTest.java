@@ -229,6 +229,20 @@ class CardCreateApiTest {
     }
 
     @Test
+    void createCardRejectsANumericPriority() throws Exception {
+        BoardFixture board = api.createBoard("Sprint");
+        long columnId = board.columnId("In Progress");
+
+        api.postCard(columnId, """
+                {"title":"Card","priority":1}""")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
+
+        assertThat(api.cardCount(columnId)).isZero();
+        InvariantAssertions.assertInvariants(jdbc, board.id());
+    }
+
+    @Test
     void createCardRejectsAMalformedDueDate() throws Exception {
         BoardFixture board = api.createBoard("Sprint");
         long columnId = board.columnId("In Progress");

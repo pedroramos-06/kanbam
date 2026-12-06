@@ -149,6 +149,8 @@ class CardEditDeleteApiTest {
                 """
                         {"title":"Card","priority":"blocker"}""",
                 """
+                        {"title":"Card","priority":1}""",
+                """
                         {"title":"Card","dueDate":"20-12-2026","priority":"medium"}""");
     }
 

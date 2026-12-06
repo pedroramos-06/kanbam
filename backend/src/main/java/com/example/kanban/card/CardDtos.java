@@ -1,5 +1,6 @@
 package com.example.kanban.card;
 
+import com.example.kanban.common.validation.StrictEnumDeserializer;
 import com.example.kanban.common.validation.StrictIntegerDeserializer;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -20,7 +21,7 @@ public final class CardDtos {
             @NotBlank @Size(max = 120, message = "must be between 1 and 120 characters") String title,
             @Size(max = 2000, message = "must be at most 2000 characters") String description,
             LocalDate dueDate,
-            @NotNull Priority priority) {
+            @NotNull @JsonDeserialize(using = StrictEnumDeserializer.class) Priority priority) {
 
         public CreateCardRequest {
             title = title == null ? null : title.trim();
@@ -46,7 +47,7 @@ public final class CardDtos {
             @NotBlank @Size(max = 120, message = "must be between 1 and 120 characters") String title,
             @Size(max = 2000, message = "must be at most 2000 characters") String description,
             LocalDate dueDate,
-            @NotNull Priority priority) {
+            @NotNull @JsonDeserialize(using = StrictEnumDeserializer.class) Priority priority) {
 
         public UpdateCardRequest {
             title = title == null ? null : title.trim();

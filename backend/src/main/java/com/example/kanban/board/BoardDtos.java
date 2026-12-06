@@ -1,9 +1,11 @@
 package com.example.kanban.board;
 
 import com.example.kanban.card.CardDtos.CardResponse;
+import com.example.kanban.common.validation.StrictEnumDeserializer;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.List;
+import tools.jackson.databind.annotation.JsonDeserialize;
 
 /**
  * Request and response records for the boards API. Kept together because they
@@ -30,7 +32,7 @@ public final class BoardDtos {
      */
     public record UpdateBoardRequest(
             @Size(max = 60, message = "must be between 1 and 60 characters") String name,
-            SortMode sortMode) {
+            @JsonDeserialize(using = StrictEnumDeserializer.class) SortMode sortMode) {
 
         public UpdateBoardRequest {
             name = name == null ? null : name.trim();
