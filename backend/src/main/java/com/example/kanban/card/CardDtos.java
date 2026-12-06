@@ -37,6 +37,22 @@ public final class CardDtos {
             @JsonDeserialize(using = StrictIntegerDeserializer.class) Integer targetIndex) {
     }
 
+    /**
+     * PATCH replaces all four editable fields, like the column PATCH: a record
+     * cannot tell an absent field from a null one. Column and position are not
+     * part of it; they change only through {@code move}.
+     */
+    public record UpdateCardRequest(
+            @NotBlank @Size(max = 120, message = "must be between 1 and 120 characters") String title,
+            @Size(max = 2000, message = "must be at most 2000 characters") String description,
+            LocalDate dueDate,
+            @NotNull Priority priority) {
+
+        public UpdateCardRequest {
+            title = title == null ? null : title.trim();
+        }
+    }
+
     public record CardResponse(
             Long id,
             String title,

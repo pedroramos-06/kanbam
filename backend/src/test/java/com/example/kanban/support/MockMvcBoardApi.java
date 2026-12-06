@@ -74,6 +74,16 @@ public final class MockMvcBoardApi {
                 .content(json));
     }
 
+    public ResultActions patchCard(long cardId, String json) throws Exception {
+        return mockMvc.perform(patch("/api/cards/{id}", cardId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json));
+    }
+
+    public ResultActions deleteCard(long cardId) throws Exception {
+        return mockMvc.perform(delete("/api/cards/{id}", cardId));
+    }
+
     public ResultActions postColumn(long boardId, String json) throws Exception {
         return mockMvc.perform(post("/api/boards/{boardId}/columns", boardId)
                 .contentType(MediaType.APPLICATION_JSON)

@@ -92,6 +92,17 @@ public class Card {
         return position;
     }
 
+    /**
+     * Replaces the editable fields. Column and position are deliberately absent:
+     * they change only through {@code placement}.
+     */
+    public void editDetails(String title, String description, LocalDate dueDate, Priority priority) {
+        this.title = title;
+        this.description = description;
+        this.dueDate = dueDate;
+        this.priority = priority;
+    }
+
     public void moveTo(BoardColumn column, int position) {
         this.column = column;
         this.position = position;

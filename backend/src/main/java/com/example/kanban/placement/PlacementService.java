@@ -8,6 +8,7 @@ import com.example.kanban.card.Card;
 import com.example.kanban.card.CardDtos.CardResponse;
 import com.example.kanban.card.CardDtos.CreateCardRequest;
 import com.example.kanban.card.CardDtos.MoveCardRequest;
+import com.example.kanban.card.CardDtos.UpdateCardRequest;
 import com.example.kanban.card.CardRepository;
 import com.example.kanban.column.BoardColumn;
 import com.example.kanban.column.ColumnDtos.ColumnResponse;
@@ -134,6 +135,50 @@ public class PlacementService {
         column.changeWipLimit(request.wipLimit());
         columns.flush();
         return new ColumnResponse(column.getId(), column.getName(), column.getWipLimit());
+    }
+
+    /**
+     * Replaces a card's editable fields. The card row is locked so a concurrent
+     * move or delete of the same card serializes instead of updating a row that
+     * is gone; column and position are untouched.
+     */
+    @Transactional
+    public CardResponse updateCard(Long cardId, UpdateCardRequest request) {
+        Card card = cards.findByIdForUpdate(cardId)
+                .orElseThrow(() -> new BusinessException(
+                        ErrorCode.NOT_FOUND, "Card " + cardId + " not found"));
+        card.editDetails(request.title(), request.description(), request.dueDate(), request.priority());
+        cards.flush();
+        return new CardResponse(
+                card.getId(),
+                card.getTitle(),
+                card.getDescription(),
+                card.getDueDate(),
+                card.getPriority(),
+                card.getPosition());
+    }
+
+    /**
+     * Deletes a card and re-indexes its column to {@code 0..n-1}. The board's
+     * columns are locked before the card row, like a move, so the card cannot
+     * change columns while it is removed and no concurrent create sees a stale
+     * position.
+     */
+    @Transactional
+    public void deleteCard(Long cardId) {
+        Long boardId = cards.findBoardIdByCardId(cardId)
+                .orElseThrow(() -> new BusinessException(
+                        ErrorCode.NOT_FOUND, "Card " + cardId + " not found"));
+        columns.findByBoardIdForUpdate(boardId);
+        Card card = cards.findByIdForUpdate(cardId)
+                .orElseThrow(() -> new BusinessException(
+                        ErrorCode.NOT_FOUND, "Card " + cardId + " not found"));
+        BoardColumn column = card.getColumn();
+        cards.delete(card);
+        cards.flush();
+
+        reindex(cards.findByColumnIdOrderByPosition(column.getId()));
+        cards.flush();
     }
 
     @Transactional

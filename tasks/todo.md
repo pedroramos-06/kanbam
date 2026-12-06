@@ -436,14 +436,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** `PATCH /cards/{id}` (replaces title, description, dueDate, priority) and `DELETE /cards/{id}`. Delete runs in `placement/` and re-indexes the column.
 
 **Acceptance criteria:**
-- [ ] Edit validates like create and cannot change column or position; `columnId`, `position` and other extra properties in the body are ignored (WIP-8); unknown id returns 404.
-- [ ] Delete removes the card and leaves positions exactly `0..n-1` (CRUD-2, I2).
-- [ ] After deleting a card from a full column, creating into that column succeeds again.
+- [x] Edit validates like create and cannot change column or position; `columnId`, `position` and other extra properties in the body are ignored (WIP-8); unknown id returns 404.
+- [x] Delete removes the card and leaves positions exactly `0..n-1` (CRUD-2, I2).
+- [x] After deleting a card from a full column, creating into that column succeeds again.
 
 **Verification:**
-- [ ] Tests pass: BE (`CardEditDeleteApiTest`)
-- [ ] Build succeeds: BE
-- [ ] Manual check: delete the middle card of three and `GET` the board
+- [x] Tests pass: BE (`CardEditDeleteApiTest`, 15 tests; full suite 136 tests, 0 failures; `./mvnw verify` green including all 9 `stress` tests)
+- [x] Build succeeds: BE (includes `ArchitectureTest`)
+- [x] Manual check: against the running app, PATCH a middle card with `columnId`/`position` in the body (ignored, still in place) and DELETE it; `GET` the board shows the remaining two cards at positions 0 and 1
 
 **Dependencies:** Task 9
 
