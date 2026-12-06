@@ -545,13 +545,13 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Estimated scope:** S (1-2 files)
 
 ## Checkpoint D: API complete (Tasks 15-21)
-- [ ] `./mvnw verify` is green including every `stress` test; zero skipped tests
-- [ ] Every WIP, SORT, CRUD and PERSIST criterion has a named passing test
-- [ ] `curl` smoke test of all 12 endpoints against the running app
-- [ ] The API contract is now frozen for the UI; changing it needs approval
-- [ ] Floor review of the whole diff
-- [ ] Run osv-scanner (osv-scanner scan source -r .) and report findings.
-- [ ] Review with Pedro before proceeding
+- [x] `./mvnw verify` is green including every `stress` test; zero skipped tests (188 tests, 0 failures, 0 errors, 0 skipped; 13 `stress` tests, 2026-12-06)
+- [x] Every WIP, SORT, CRUD and PERSIST criterion has a named passing test (WIP-6's stale-tab half is deferred to Task 32 by the plan's Spec Coverage)
+- [x] `curl` smoke test of all 12 endpoints against the running app (all returned the expected 2xx; `GET` after delete returned 404, 2026-12-06)
+- [x] The API contract is now frozen for the UI; changing it needs approval (review found the implementation matches `SPEC.md`; freeze takes effect at Pedro's sign-off)
+- [x] Floor review of the whole diff (no suppressions, stubs, skipped tests, coverage exclusions or secrets; `gitleaks` clean)
+- [x] Run osv-scanner (osv-scanner scan source -r .) and report findings. (`No issues found`, 2026-12-06)
+- [x] Review with Pedro before proceeding (approved 2026-12-06)
 
 ---
 
