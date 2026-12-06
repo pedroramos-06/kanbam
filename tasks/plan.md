@@ -5,7 +5,7 @@ Tasks are recorded in `tasks/todo.md` (default task list target, no external tra
 
 ## Overview
 
-A localhost Kanban app (React + TypeScript front end, Spring Boot + Java back end, H2 file DB) where every column has a hard WIP limit enforced by the server, through the UI, a second tab, direct API calls and concurrent requests. The plan builds the WIP core on the server first and proves it under concurrency, then finishes the rest of the API, then the UI, then end-to-end tests. 33 tasks, 6 checkpoints.
+A localhost Kanban app (React + TypeScript front end, Spring Boot + Java back end, H2 file DB) where every column has a hard WIP limit enforced by the server, through the UI, a second tab, direct API calls and concurrent requests. The plan builds the WIP core on the server first and proves it under concurrency, then finishes the rest of the API, then the UI, then end-to-end tests. 33 numbered tasks (Task 22 splits into 22a and 22b), 6 checkpoints.
 
 ## Architecture Decisions
 
@@ -28,8 +28,12 @@ Items marked **(plan)** are choices this plan adds where `SPEC.md` is silent. Th
    - A same-column move needs `targetIndex` in `0..count-1` (the final index); a cross-column move accepts `0..count`.
    - `wipLimit` and `targetIndex` accept only JSON integer literals: `1.5`, `1e0` or `"3"` is 400 `VALIDATION_FAILED` instead of being coerced (Jackson would truncate `1.5` to `1`). A cross-column move ignores `targetIndex` only once it parses as an integer.
    - WIP errors carry different limits: `WIP_LIMIT_EXCEEDED` reports the column's current limit, `LIMIT_BELOW_CARD_COUNT` the requested (rejected) limit; `count` is the current card count in both. The front end shows `message`, so these fields are informational.
-10. **Front end:** no router (not in the Tech Stack, so it would need approval); the selected board lives in React state. The client never sorts, never counts for rule decisions and never blocks a drop because a column looks full; it displays what the server returns. Rejection messages show the server's `message`. Board delete lives in the board view because the board list has no card counts for the confirmation.
+10. **Front end:** no router (not in the Tech Stack, so it would need approval); the selected board lives in React state. The client never sorts, never counts for rule decisions and never blocks a drop because a column looks full; it displays what the server returns. Rejection messages show the server's `message`. Board delete lives in the board view because the board list has no card counts for the confirmation. The UI layer is shadcn/ui on Radix primitives, `lucide-react` icons and `tw-animate-css` motion (decisions 12-15).
 11. **E2E database:** a Spring profile `e2e` with an in-memory H2, so every back-end start is a fresh database (Task 31).
+12. **Design contract before product UI. (plan)** Task 22 splits into **22a** (design contract and tooling) and **22b** (board view) without renumbering, so the dependency graph and Spec Coverage keep their IDs. 22a fixes palette, type, spacing, radius, motion and component rules in `DESIGN.md`, initialises shadcn/ui and installs Playwright. Every later UI task inherits those choices instead of inventing its own.
+13. **shadcn/ui is vendored, not wrapped. (plan)** Components are generated into `frontend/src/components/ui/` and edited in place; there is no wrapper layer on top. Only the components a task actually uses are added, the same rule Task 3 already applies to `@dnd-kit` and Playwright. The `@/*` alias is added to `tsconfig.json` and `vite.config.ts`; Vitest resolves through the same config.
+14. **Motion is CSS, not a library. (plan)** `tw-animate-css` keyframes driven by Radix `data-state` cover dialog, toast, popover and dropdown enter/exit. `@dnd-kit` owns drag transforms. A JavaScript animation library (`motion`/`framer-motion`) is deliberately not added: its only remaining niche, list reflow, collides with `@dnd-kit` writing `transform` to the same element.
+15. **Impeccable replaces `frontend-design` as the design skill. (plan)** The app is an `Operate` surface, so ambition shows as precision and restraint rather than expression. `PRODUCT.md` is a pointer to `SPEC.md`; `DESIGN.md` owns the visual contract. `impeccable audit` findings are advisory for V1, matching `CONSTRAINTS.md`'s stance on accessibility scanning. `bolder`, `overdrive` and `delight` are out of scope.
 
 ## Standing gate for every task
 
@@ -83,7 +87,7 @@ Details, acceptance criteria and verification for each task are in `tasks/todo.m
 *Checkpoint D: API complete*
 
 **Phase 5: UI**
-22. Board view: columns, fill, full marker
+22. Design contract and board view: 22a design system, tokens and tooling; 22b columns, fill, full marker
 23. Card display: priority badge and overdue highlight
 24. Dialog and toast infrastructure, card create and edit
 25. Confirm dialog and card delete
@@ -96,7 +100,7 @@ Details, acceptance criteria and verification for each task are in `tasks/todo.m
 *Checkpoint E: UI complete*
 
 **Phase 6: End-to-end and finish**
-31. Playwright setup and main flow
+31. E2E profile and main flow
 32. Two-tab, sorted-view and keyboard E2E
 33. Final audit, README and traceability
 
@@ -121,7 +125,7 @@ Details, acceptance criteria and verification for each task are in `tasks/todo.m
                   ├─ 18 Board rename/delete                   │
                   └─ 19 Sort modes (needs 17, 18) ─ 20 Sorted-mode rules (needs 12, 13) ─ 21 Persistence
                                                                                             │
- UI: 22 ─ 23 ─ 24 ─ 25 ─ 26 ─ 27 ─ 28 (needs 12, 13) ─ 29 ─ 30 (needs 19, 20) ─ 31 ─ 32 ─ 33
+ UI: 22a ─ 22b ─ 23 ─ 24 ─ 25 ─ 26 ─ 27 ─ 28 (needs 12, 13) ─ 29 ─ 30 (needs 19, 20) ─ 31 ─ 32 ─ 33
 ```
 
 Implementation order is the task number order; every task's dependencies have a lower number.
@@ -131,6 +135,7 @@ Implementation order is the task number order; every task's dependencies have a 
 - **Safe to run in parallel:** Tasks 1, 2 and 3 (independent scaffolds). Task 7 (UI) alongside Tasks 8-9 once Task 6 fixes the board contract.
 - **Must stay sequential:** Tasks 8-14 (they all edit `PlacementService` and the migrations) and Tasks 15-20 (shared placement and board DTOs).
 - **After Checkpoint D** the API contract is frozen (changing it is "Ask first"), so UI tasks 22-30 can overlap with each other only when they touch different files. One agent working in order is the default.
+- **Playwright moves from Task 31 to Task 22a**, so screenshots and visual checks exist from the first UI task. Task 31 keeps only the e2e specs and the `e2e` profile.
 
 ## Risks and Mitigations
 
@@ -146,7 +151,12 @@ Implementation order is the task number order; every task's dependencies have a 
 | Error paths the global handler does not cover (405, 415, uncaught exceptions, `HandlerMethodValidationException`) return Spring's default error body, not the standard shape | Med | The handler covers business errors, bean-validation failures, unreadable bodies, type mismatches and unmapped paths. A catch-all 500 needs a new error code, which is an "Ask first" contract change; `HandlerMethodValidationException` is a dated follow-up below |
 | `@dnd-kit` cannot be driven in jsdom | Med | Pure drop-target logic is unit-tested (Task 28); real dragging is proven by Playwright (Tasks 31-32) |
 | Stale tab leaves the UI inconsistent after a rejection | Med | Every failed move ends with a refetch (Task 29); two-tab E2E (Task 32) |
-| Playwright browser download blocked by network settings | Low | Note in Task 31; fix network settings or install browsers manually |
+| Playwright browser download blocked by network settings | Low | Note in Task 22a and Task 31; fix network settings or install browsers manually |
+| shadcn `ui/*` files are changed lines with unreachable variant branches, pushing changed-line coverage under 80% | Med | Add components one task at a time, only when used; exercise them through feature tests; never add a coverage exclude (Floor) |
+| Impeccable `audit` or `critique` findings quietly become a merge gate | Med | Advisory for V1 per `CONSTRAINTS.md`; promoting a finding to blocking means editing that file first |
+| shadcn defaults read as the generic AI aesthetic the design skills warn about | Med | Identity comes from `DESIGN.md` tokens, type and layout; `ui/` components supply structure and behaviour, not style |
+| Reflow animation fights `@dnd-kit` transforms on a dragged card | Med | No layout/reflow animation on draggable cards; `DragOverlay` for the dragged card; CSS keyframes only |
+| A generated shadcn file needs a lint suppression to pass | Low | Fix the file or drop the component; the Floor forbids new suppressions |
 
 ## Spec Coverage
 
@@ -164,7 +174,7 @@ Implementation order is the task number order; every task's dependencies have a 
 | SORT-5, SORT-6 | 20 |
 | CRUD-1, CRUD-2, CRUD-3 | 6, 9, 15-18 |
 | PERSIST-1 | 21 |
-| UI-1, UI-2 | 22 |
+| UI-1, UI-2 | 22b |
 | UI-3 | 24 (create), 29, 32 |
 | UI-4, UI-5 | 23 |
 | UI-6 | 30 |
@@ -179,6 +189,10 @@ None. Resolved by Pedro:
 1. **ArchUnit** (`archunit-junit5`, test scope) is approved for Task 10.
 2. **Coverage tooling:** JaCoCo and `@vitest/coverage-v8` are approved now. Task 4 stays in the plan, and coverage numbers are recorded in `CONSTRAINTS.md` at Checkpoint A.
 3. **Single-card delete** keeps the confirmation prompt (Task 25, `UI-8`).
+4. **shadcn/ui on Radix primitives** is approved, vendored into `src/components/ui/`, together with `lucide-react`, `tw-animate-css` and `sonner` (2026-12-06).
+5. **Motion is CSS only.** `tw-animate-css` plus `@dnd-kit` transforms; no `motion`/`framer-motion` (2026-12-06).
+6. **Impeccable replaces `frontend-design`.** `PRODUCT.md` is a pointer to `SPEC.md`, `DESIGN.md` owns the visual contract, `audit` findings are advisory (2026-12-06).
+7. **Playwright moves to Task 22a** so Impeccable's screenshot and audit loop works from the first UI task (2026-12-06).
 
 ## Deferred follow-ups
 

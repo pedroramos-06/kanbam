@@ -59,12 +59,15 @@ Recorded so they aren't argued per-PR. Revisit only by changing this file.
 
 - Performance budgets: single-user localhost app, and `SPEC.md` states no performance target
 - Accessibility scanning: not chosen for V1. `UI-2`, `UI-4`, `UI-5` and `UI-7` remain spec criteria, covered by component and E2E tests only
+- Impeccable `audit` findings: advisory for V1, same reason as accessibility scanning above. Running `audit` and `critique` is expected; treating a P0 as a merge blocker would be a change to this file
+- Visual regression and screenshot diffing: no golden images in V1. `impeccable shot` output is reviewed by Pedro at Checkpoint E, not compared automatically
 - Java lint and static analysis: no such tool is in the spec's Tech Stack; adding one needs approval
 
 ## Watched in review (no tool)
 
 - Iteration counts and thread counts of the `stress` concurrency tests are not lowered
 - No new row in the Exceptions table that wasn't discussed
+- Vendored `src/components/ui/` files are measured like any other changed code. They are added one component at a time, only when a task uses them, and exercised through feature tests. No coverage exclude is added for them
 
 ## Tooling these constraints rely on
 

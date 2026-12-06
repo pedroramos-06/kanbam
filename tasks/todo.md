@@ -10,7 +10,7 @@ Source: `SPEC.md`, `CONSTRAINTS.md`. Plan and decisions: `tasks/plan.md`.
 
 **Standing gate (every task, on top of its own criteria):** checks that exist are run and reported with real results; Floor review of the diff (no new suppressions, coverage exclusions, stubs, skipped or deleted tests, secrets); rule test written before or with the change; Definition of Done (verified at runtime, no dead code or debug output, no unrelated refactors); Pedro reviews the diff before merge.
 
-Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slices create several small uniform files, so some M tasks are at the top of the range; nothing is L.
+Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slices create several small uniform files, so some M tasks are at the top of the range. Task 22a is the only L and sits above the range on purpose: it bundles the design contract, shadcn init, the font decision and Playwright so every later UI task inherits a fixed system instead of inventing one.
 
 ---
 
@@ -557,21 +557,56 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 
 # Phase 5: UI
 
-## Task 22: Board view: columns, fill, full marker
+## Task 22a: Design contract, tokens and tooling
 
-**Description:** Selecting a board opens its view: columns in server order, each header showing `count/limit` and a text-and-icon marker when full.
+**Description:** Fix the front end's visual contract and install the tooling every later UI task builds on: Impeccable context files, shadcn/ui initialised against Tailwind v4, the typeface decision, and Playwright so the visual loop works from here on. No product UI is built in this task.
+
+**Acceptance criteria:**
+- [ ] `PRODUCT.md` is a short pointer to `SPEC.md` and does not restate product truth; `DESIGN.md` records palette, type, spacing, radius, motion and component rules, scoped to an `Operate` surface.
+- [ ] shadcn/ui initialised for Vite + Tailwind v4: `components.json`, the `@/*` alias in `tsconfig.json` and `vite.config.ts`, `src/lib/utils.ts`, and `src/index.css` rewritten with `:root`/`.dark` variables, `@theme inline` and the `tw-animate-css` import.
+- [ ] Palette, radius, spacing and motion durations exist as named tokens. No component added by later tasks uses raw hex or a bare `slate-*` class.
+- [ ] One variable typeface (two only if they have clearly distinct roles) recorded in `DESIGN.md`, self-hosted (a committed `woff2` or a pinned `@fontsource-variable/*` package) with `font-display: swap`, `latin` subset, a preload and a fallback stack. Counts and due dates use `tabular-nums`.
+- [ ] Motion rules recorded: animation only answers a user action, `prefers-reduced-motion` is honoured, and no reflow animation is placed on a draggable card.
+- [ ] Playwright installed and configured, with a smoke spec that loads the app and asserts zero third-party network requests on first paint (this is also the font-hosting check).
+- [ ] `impeccable shot` at 320, 768, 1024 and 1440 renders the existing board list with the token layer applied.
+
+**Verification:**
+- [ ] Tests pass: FE (`npm run typecheck`, `npm run lint`, `npm test`, `npm run build`)
+- [ ] E2E passes: `npm run test:e2e` (smoke spec, back end up)
+- [ ] Build succeeds: FE
+- [ ] Manual check: devtools network shows no third-party requests; `DESIGN.md` names every token the existing UI uses
+
+**Dependencies:** Tasks 3, 7
+
+**Prerequisite:** Impeccable installed with `npx impeccable install` from the repo root and the agent reloaded, so `init`, `document` and `shot` are available. Feed it `SPEC.md` rather than re-deriving product answers.
+
+**Files likely touched:**
+- `PRODUCT.md`, `DESIGN.md`
+- `frontend/components.json`, `frontend/tsconfig.json`, `frontend/vite.config.ts`
+- `frontend/src/lib/utils.ts`, `frontend/src/index.css`
+- `frontend/src/assets/fonts/*` or `frontend/package.json` (font package)
+- `frontend/playwright.config.ts`, `frontend/e2e/smoke.spec.ts`
+- `frontend/package.json`, `frontend/package-lock.json`
+
+**Estimated scope:** L (≈10 files, above the usual L — see the note at the top of this file)
+
+## Task 22b: Board view: columns, fill, full marker
+
+**Description:** Selecting a board opens its view: columns in server order, each header showing `count/limit` and a text-and-icon marker when full, built from the tokens and `ui/` primitives fixed in 22a.
 
 **Acceptance criteria:**
 - [ ] Each column header shows `n/limit` from the server payload (UI-1).
 - [ ] At `count == limit` the column shows a "Full" text marker plus an icon, not color alone (UI-2).
+- [ ] The full marker's icon has an accessible name, so the marker survives a screen reader without the surrounding text.
 - [ ] Columns and cards render in exactly the order the server returns; the client never sorts; loading and error states show the `ApiError` message.
 
 **Verification:**
-- [ ] Tests pass: FE (`BoardView.test.tsx`: `3/4`, full marker text, order as given)
+- [ ] Tests pass: FE (`BoardView.test.tsx`: `3/4`, full marker text, accessible icon name, order as given)
 - [ ] Build succeeds: FE
 - [ ] Manual check: create cards with `curl` up to the limit and see the marker
+- [ ] Manual check: `impeccable shot` at 320, 768, 1024 and 1440 with a full column on screen
 
-**Dependencies:** Tasks 7, 9
+**Dependencies:** Task 22a
 
 **Files likely touched:**
 - `frontend/src/api/boards.ts` (`useBoard`)
@@ -595,7 +630,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [ ] Build succeeds: FE
 - [ ] Manual check: cards with yesterday, today and tomorrow due dates
 
-**Dependencies:** Task 22
+**Dependencies:** Task 22b
 
 **Files likely touched:**
 - `frontend/src/lib/overdue.ts`, `frontend/src/lib/overdue.test.ts`
@@ -606,7 +641,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 
 ## Task 24: Dialog and toast infrastructure, card create and edit
 
-**Description:** Build the shared accessible dialog and toast, then the card create and edit forms on top of them.
+**Description:** Add the shadcn/ui primitives this flow needs (dialog, input, textarea, select, sonner) to `ui/`, then build the card create and edit forms on top of them. Radix supplies focus trapping, Esc handling and ARIA; the task proves it rather than reimplementing it.
 
 **Acceptance criteria:**
 - [ ] Create and edit dialogs work against the API (title 1-120, description up to 2000, due date, priority defaulting to `medium`); the client mirrors the limits but shows the server's 400 message when it disagrees.
@@ -621,7 +656,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Dependencies:** Tasks 17, 23
 
 **Files likely touched:**
-- `frontend/src/components/Dialog.tsx`, `frontend/src/components/Toast.tsx`
+- `frontend/src/components/ui/dialog.tsx`, `input.tsx`, `textarea.tsx`, `select.tsx`, `sonner.tsx`
 - `frontend/src/features/card/CardFormDialog.tsx`, `frontend/src/features/card/CardFormDialog.test.tsx`
 - `frontend/src/api/cards.ts`
 
@@ -629,7 +664,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 
 ## Task 25: Confirm dialog and card delete
 
-**Description:** A reusable confirmation dialog, first used for deleting a card.
+**Description:** A reusable confirmation dialog composed from `ui/alert-dialog.tsx`, first used for deleting a card.
 
 **Acceptance criteria:**
 - [ ] Deleting a card asks for confirmation (UI-8; confirmed by Pedro); cancelling changes nothing.
@@ -643,6 +678,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Dependencies:** Task 24
 
 **Files likely touched:**
+- `frontend/src/components/ui/alert-dialog.tsx`
 - `frontend/src/components/ConfirmDialog.tsx`, `frontend/src/components/ConfirmDialog.test.tsx`
 - `frontend/src/components/Card.tsx`
 - `frontend/src/api/cards.ts`
@@ -651,7 +687,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 
 ## Task 26: Column create, edit and delete
 
-**Description:** Column management in the board view, including the limit field and a delete confirmation that states how many cards go with it.
+**Description:** Column management in the board view using the `ui/` dialog and input primitives, including the limit field and a delete confirmation that states how many cards go with it.
 
 **Acceptance criteria:**
 - [ ] Create and edit forms take a name (1-40) and a required integer limit (1-99); there is no "unlimited" option.
@@ -708,7 +744,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [ ] Build succeeds: FE
 - [ ] Manual check: drag by mouse and by keyboard in the browser
 
-**Dependencies:** Tasks 12, 13, 22, 23
+**Dependencies:** Tasks 12, 13, 22b, 23
 
 **Files likely touched:**
 - `frontend/package.json`, `frontend/package-lock.json`
@@ -742,7 +778,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 
 ## Task 30: Sort selector and sorted-mode behavior
 
-**Description:** A sort selector per board; in `date` and `priority` modes the UI blocks within-column reordering and still allows cross-column drops.
+**Description:** A sort control per board built as a segmented `ui/toggle-group.tsx`: three fixed modes are more discoverable as a control than a dropdown, and Radix Select needs pointer-event shims in jsdom for no UX gain. In `date` and `priority` modes the UI blocks within-column reordering and still allows cross-column drops.
 
 **Acceptance criteria:**
 - [ ] The selector offers `custom`, `date` and `priority`, saves the choice through the API, and the UI displays the server's order without sorting on the client (UI-6).
@@ -757,15 +793,17 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Dependencies:** Tasks 19, 20, 28
 
 **Files likely touched:**
+- `frontend/src/components/ui/toggle-group.tsx`
 - `frontend/src/components/SortSelector.tsx`, `frontend/src/components/SortSelector.test.tsx`
 - `frontend/src/components/BoardHeader.tsx`
 - `frontend/src/lib/dropTarget.ts`
 
 **Estimated scope:** M (4 files)
 
-## Checkpoint E: UI complete (Tasks 22-30)
+## Checkpoint E: UI complete (Tasks 22a-30)
 - [ ] FE passes (typecheck, lint, test, build) and BE passes
 - [ ] Manual walkthrough against the real back end: create board, add cards, fill a column, rejected drop, mouse and keyboard drag, all three sort modes, every delete confirmation
+- [ ] Visual review with Impeccable: `critique` on the board view, `audit` with findings triaged and recorded (advisory for V1, per `CONSTRAINTS.md`), `shot` at 320, 768, 1024 and 1440
 - [ ] No client-side rule decisions: the client does not sort and does not block drops on fill level
 - [ ] Floor review of the whole diff
 - [ ] Run osv-scanner (osv-scanner scan source -r .) and report findings.
@@ -775,9 +813,9 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 
 # Phase 6: End-to-end and finish
 
-## Task 31: Playwright setup and main flow
+## Task 31: E2E profile and main flow
 
-**Description:** Add Playwright and the `e2e` back-end profile with an in-memory H2, so each back-end start is a fresh database. Cover the create-to-drag flow and the rejected drop.
+**Description:** Add the `e2e` back-end profile with an in-memory H2, so each back-end start is a fresh database, and cover the create-to-drag flow and the rejected drop. Playwright itself was installed in Task 22a.
 
 **Acceptance criteria:**
 - [ ] `npm run test:e2e` (from `frontend/`) passes against a back end started with the `e2e` profile; each spec creates its own board through the API so specs do not share state.
@@ -792,8 +830,8 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Dependencies:** Tasks 21, 29, 30
 
 **Files likely touched:**
-- `frontend/playwright.config.ts`, `frontend/e2e/main-flow.spec.ts`, `frontend/e2e/helpers.ts`
-- `frontend/package.json` (`test:e2e` script)
+- `frontend/e2e/main-flow.spec.ts`, `frontend/e2e/helpers.ts`
+- `frontend/package.json` (`test:e2e` script, if not already added in 22a)
 - `backend/src/main/resources/application-e2e.yml`
 
 **Estimated scope:** M (5-6 files)

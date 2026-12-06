@@ -37,6 +37,8 @@ Build a localhost Kanban app, with a React + TypeScript front end and a Spring B
 10. ✔ Deleting a board or a column **cascades** to its columns and cards, after a UI confirmation that states how many cards will be deleted.
 11. Due date is a calendar date with no time of day. A card is **overdue** when its due date is before today's local date, so a card is not overdue on its due day.
 12. Base package is `com.example.kanban` (rename freely before scaffolding).
+13. ✔ The UI layer uses **shadcn/ui** (Radix primitives vendored into `frontend/src/components/ui/`), `lucide-react` for icons and `tw-animate-css` for motion. Motion is CSS keyframes driven by Radix state; there is no JavaScript animation library.
+14. ✔ The visual direction is recorded in `DESIGN.md` at the repo root (palette, type, spacing, radius, motion and component rules) and fixed in Task 22a before any product UI is built. `PRODUCT.md` points at this spec and does not restate it.
 
 ---
 
@@ -47,7 +49,7 @@ Build a localhost Kanban app, with a React + TypeScript front end and a Spring B
 | Back end | Java 21, Spring Boot (Web, Validation, Data JPA), Flyway, H2 (file mode) |
 | Back-end tests | JUnit 5, Spring Boot Test, MockMvc |
 | Front end | React, TypeScript (`strict: true`), Vite |
-| Front-end libs | `@dnd-kit` (drag and drop, including keyboard sensor), TanStack Query, Tailwind CSS |
+| Front-end libs | `@dnd-kit` (drag and drop, including keyboard sensor), TanStack Query, Tailwind CSS, shadcn/ui on Radix primitives (vendored in `src/components/ui/`), `lucide-react` (icons), `tw-animate-css` (CSS keyframe motion), `sonner` (toasts) |
 | Front-end tests | Vitest + React Testing Library; Playwright for end-to-end |
 | Runtime | Back end on `127.0.0.1:8080`, front end on `localhost:5173` |
 

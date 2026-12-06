@@ -18,7 +18,7 @@ Work in task-number order. Tasks marked `(plan)` in `tasks/plan.md` are proposal
 ## Stack
 
 - **Back end:** Java 21, Maven wrapper, Spring Boot (Web, Validation, Data JPA), Flyway, H2 in file mode. Tests: JUnit 5, Spring Boot Test, MockMvc. Test-scope extras approved: ArchUnit (`archunit-junit5`), JaCoCo.
-- **Front end:** Vite, React, TypeScript (`strict: true`), `@dnd-kit`, TanStack Query, Tailwind CSS. Tests: Vitest + React Testing Library, Playwright. Approved extra: `@vitest/coverage-v8`.
+- **Front end:** Vite, React, TypeScript (`strict: true`), `@dnd-kit`, TanStack Query, Tailwind CSS, shadcn/ui on Radix primitives (vendored in `src/components/ui/`), `lucide-react`, `tw-animate-css`, `sonner`. Tests: Vitest + React Testing Library, Playwright. Approved extra: `@vitest/coverage-v8`.
 - **Runtime:** back end `127.0.0.1:8080`, front end `localhost:5173`. Vite proxies `/api` to the back end (no CORS config).
 - All versions pinned exactly (`pom.xml`, `package.json` + lockfile). Look up the Spring Boot version at scaffold time; do not guess "latest".
 - No front-end router (not in the stack). The selected board lives in React state.
@@ -54,8 +54,19 @@ backend/src/main/resources/db/migration/   Flyway (never edit an applied one)
 backend/src/test/java/…/architecture/      ArchitectureTest
 backend/data/            H2 files, gitignored
 frontend/src/{api,components,features,lib}/   client+hooks, UI, feature code, pure helpers
+frontend/src/components/ui/                   vendored shadcn/ui primitives (generated, edited in place)
 frontend/e2e/            Playwright specs
 ```
+
+## Design system and visual rules
+
+- `DESIGN.md` (repo root) is the visual contract: palette, type, spacing, radius, motion and component rules. `PRODUCT.md` is a pointer to `SPEC.md`, never a second product spec.
+- Tokens live as CSS variables plus `@theme inline` in `frontend/src/index.css`. Components use token names, never raw hex or bare `slate-*` classes.
+- Icons come from `lucide-react`, imported per icon. An icon never carries meaning alone; it sits beside text (keeps `UI-2`, `UI-4` and `UI-5` true).
+- Motion comes from `tw-animate-css` driven by Radix `data-state`, plus `@dnd-kit`'s own drag transforms. No JavaScript animation library. `prefers-reduced-motion` is honoured.
+- Never put `layout`/`layoutId`-style reflow animation on a draggable card: `@dnd-kit` writes `transform` to the same element.
+- The design skill for this project is Impeccable, used in `Operate` mode. `bolder`, `overdrive` and `delight` are out of scope here.
+- Vendored `src/components/ui/` files pass the same `typecheck` and `lint` as hand-written code. A generated file that needs a suppression is a finding, not a reason to add one.
 
 ## The WIP core (read before touching card, column or placement code)
 
