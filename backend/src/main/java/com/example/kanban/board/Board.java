@@ -63,6 +63,10 @@ public class Board {
         return sortMode;
     }
 
+    public void changeSortMode(SortMode sortMode) {
+        this.sortMode = sortMode;
+    }
+
     public List<BoardColumn> getColumns() {
         return List.copyOf(columns);
     }

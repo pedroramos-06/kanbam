@@ -22,8 +22,15 @@ public final class BoardDtos {
         }
     }
 
+    /**
+     * A partial update: each field is optional, and only the fields present are
+     * changed, so a rename in one tab cannot reset a sort mode chosen in
+     * another. At least one field is required. A record cannot tell an absent
+     * field from a null one, so a null field means "leave it alone".
+     */
     public record UpdateBoardRequest(
-            @NotBlank @Size(max = 60, message = "must be between 1 and 60 characters") String name) {
+            @Size(max = 60, message = "must be between 1 and 60 characters") String name,
+            SortMode sortMode) {
 
         public UpdateBoardRequest {
             name = name == null ? null : name.trim();

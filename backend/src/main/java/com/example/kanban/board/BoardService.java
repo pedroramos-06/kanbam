@@ -3,6 +3,7 @@ package com.example.kanban.board;
 import com.example.kanban.board.BoardDtos.BoardResponse;
 import com.example.kanban.board.BoardDtos.BoardSummary;
 import com.example.kanban.board.BoardDtos.ColumnResponse;
+import com.example.kanban.board.BoardDtos.UpdateBoardRequest;
 import com.example.kanban.card.Card;
 import com.example.kanban.card.CardDtos.CardResponse;
 import com.example.kanban.card.CardRepository;
@@ -50,29 +51,46 @@ public class BoardService {
     }
 
     /**
-     * Renames a board. This has no WIP effect, so it does not go through
-     * {@code placement/}; the columns and their cards are untouched. The board
-     * row lock makes a rename racing a delete see a clean 404 instead of
+     * Applies a partial update: only the fields present are changed, so a
+     * rename does not reset a sort mode chosen in another tab, and vice versa.
+     * This has no WIP effect, so it does not go through {@code placement/}; the
+     * columns, their cards and every custom position are untouched. The board
+     * row lock makes an update racing a delete see a clean 404 instead of
      * updating a row another transaction already removed.
      */
     @Transactional
-    public BoardResponse rename(Long id, String name) {
+    public BoardResponse update(Long id, UpdateBoardRequest request) {
+        if (request.name() == null && request.sortMode() == null) {
+            throw new BusinessException(
+                    ErrorCode.VALIDATION_FAILED, "Provide a name or a sortMode");
+        }
+        if (request.name() != null && request.name().isBlank()) {
+            throw new BusinessException(
+                    ErrorCode.VALIDATION_FAILED, "name must be between 1 and 60 characters");
+        }
         Board board = boards.findByIdForUpdate(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Board " + id + " not found"));
-        board.rename(name);
+        if (request.name() != null) {
+            board.rename(request.name());
+        }
+        if (request.sortMode() != null) {
+            board.changeSortMode(request.sortMode());
+        }
         boards.flush();
         return toResponse(board);
     }
 
     private BoardResponse toResponse(Board board) {
+        SortMode sortMode = board.getSortMode();
         List<ColumnResponse> columns = board.getColumns().stream()
-                .map(this::toColumnResponse)
+                .map(column -> toColumnResponse(column, sortMode))
                 .toList();
-        return new BoardResponse(board.getId(), board.getName(), board.getSortMode(), columns);
+        return new BoardResponse(board.getId(), board.getName(), sortMode, columns);
     }
 
-    private ColumnResponse toColumnResponse(BoardColumn column) {
+    private ColumnResponse toColumnResponse(BoardColumn column, SortMode sortMode) {
         List<CardResponse> cardsInColumn = cards.findByColumnIdOrderByPosition(column.getId()).stream()
+                .sorted(CardViewOrder.comparator(sortMode))
                 .map(BoardService::toCardResponse)
                 .toList();
         return new ColumnResponse(column.getId(), column.getName(), column.getWipLimit(), cardsInColumn);

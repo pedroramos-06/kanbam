@@ -482,14 +482,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** Accept `sortMode` in `PATCH /boards/{id}` and return each column's cards already in the active view order, while custom `position` is never modified by sorting.
 
 **Acceptance criteria:**
-- [ ] Unit tests for the comparators: `date` is due date ascending with no-date cards last, `priority` is urgent, high, medium, low, ties by custom `position` in both (SORT-2, SORT-3).
-- [ ] `GET /boards/{id}` returns each column's cards in the active view order, each card still carrying its custom `position`; `sortMode` is stored per board, defaults to `custom` and an invalid value returns 400 (SORT-1).
-- [ ] Switching modes repeatedly leaves every card's custom `position` unchanged in the database (SORT-4).
+- [x] Unit tests for the comparators: `date` is due date ascending with no-date cards last, `priority` is urgent, high, medium, low, ties by custom `position` in both (SORT-2, SORT-3).
+- [x] `GET /boards/{id}` returns each column's cards in the active view order, each card still carrying its custom `position`; `sortMode` is stored per board, defaults to `custom` and an invalid value returns 400 (SORT-1).
+- [x] Switching modes repeatedly leaves every card's custom `position` unchanged in the database (SORT-4).
 
 **Verification:**
-- [ ] Tests pass: BE (`CardViewOrderTest`, `SortModeApiTest`)
-- [ ] Build succeeds: BE
-- [ ] Manual check: `curl` the board in each mode with mixed due dates and priorities
+- [x] Tests pass: BE (`CardViewOrderTest` 5 tests, `SortModeApiTest` 8 tests; full suite 160 tests, 0 failures, 0 skipped; `./mvnw verify` green including all 13 `stress` tests)
+- [x] Build succeeds: BE (includes `ArchitectureTest`)
+- [x] Manual check: `curl` the board in each mode with mixed due dates and priorities (temp file DB): `date` gave earlier/tie/later/no-date with positions 2/3/0/1; `priority` gave urgent/high/low/low with the low tie in position order; `custom` restored 0/1/2/3. Positions never changed.
+- [x] Note: `PATCH /boards/{id}` is a partial update (`name` and/or `sortMode`, at least one required), so a rename in one tab cannot reset a sort mode chosen in another. Rename-only requests from Task 18 keep working unchanged.
 
 **Dependencies:** Tasks 17, 18
 

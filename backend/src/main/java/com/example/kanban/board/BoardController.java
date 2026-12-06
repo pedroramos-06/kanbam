@@ -48,10 +48,10 @@ public class BoardController {
     }
 
     @PatchMapping("/{id}")
-    public BoardResponse rename(
+    public BoardResponse update(
             @PathVariable Long id,
             @Valid @RequestBody UpdateBoardRequest request) {
-        return boards.rename(id, request.name());
+        return boards.update(id, request);
     }
 
     @DeleteMapping("/{id}")
