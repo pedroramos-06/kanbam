@@ -57,4 +57,16 @@ public class BoardColumn {
     public int getWipLimit() {
         return wipLimit;
     }
+
+    public void rename(String name) {
+        this.name = name;
+    }
+
+    /**
+     * Only {@code placement/} may call this: the limit change is checked
+     * against the card count under the column row lock.
+     */
+    public void changeWipLimit(int wipLimit) {
+        this.wipLimit = wipLimit;
+    }
 }

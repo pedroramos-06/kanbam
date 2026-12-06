@@ -388,14 +388,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** `PATCH /columns/{id}` for `name` and `wipLimit`. Limit changes run in `placement/` under the column lock.
 
 **Acceptance criteria:**
-- [ ] `name` is 1-40 trimmed; `wipLimit` is an integer 1-99 (0, 100, 1.5, a string all return 400 `VALIDATION_FAILED`); raising is always allowed; a new limit equal to the count succeeds (WIP-4).
-- [ ] A new limit below the count returns 409 `LIMIT_BELOW_CARD_COUNT` and the old limit remains (WIP-3).
-- [ ] `stress` test with one free slot: exactly one limit-lowering request (to the current count) races N minus 1 creates; either the lowering wins and every create is refused, or one create wins and the lowering is refused; I1 holds (WIP-7). A single lowering is used because several identical lowerings could all validly succeed.
+- [x] `name` is 1-40 trimmed; `wipLimit` is an integer 1-99 (0, 100, 1.5, a string all return 400 `VALIDATION_FAILED`); raising is always allowed; a new limit equal to the count succeeds (WIP-4).
+- [x] A new limit below the count returns 409 `LIMIT_BELOW_CARD_COUNT` and the old limit remains (WIP-3).
+- [x] `stress` test with one free slot: exactly one limit-lowering request (to the current count) races N minus 1 creates; either the lowering wins and every create is refused, or one create wins and the lowering is refused; I1 holds (WIP-7). A single lowering is used because several identical lowerings could all validly succeed.
 
 **Verification:**
-- [ ] Tests pass: BE, then `./mvnw verify`
-- [ ] Build succeeds: BE
-- [ ] Manual check: `curl` a limit below the count and read the 409 body
+- [x] Tests pass: BE, then `./mvnw verify`
+- [x] Build succeeds: BE
+- [x] Manual check: `curl` a limit below the count and read the 409 body
 
 **Dependencies:** Tasks 9, 11
 

@@ -8,6 +8,8 @@ import com.example.kanban.card.CardDtos.CreateCardRequest;
 import com.example.kanban.card.CardDtos.MoveCardRequest;
 import com.example.kanban.card.CardRepository;
 import com.example.kanban.column.BoardColumn;
+import com.example.kanban.column.ColumnDtos.ColumnResponse;
+import com.example.kanban.column.ColumnDtos.UpdateColumnRequest;
 import com.example.kanban.column.ColumnRepository;
 import com.example.kanban.common.error.BusinessException;
 import com.example.kanban.common.error.ErrorCode;
@@ -65,6 +67,32 @@ public class PlacementService {
                 card.getDueDate(),
                 card.getPriority(),
                 card.getPosition());
+    }
+
+    /**
+     * Renames a column and changes its WIP limit under the column row lock, so
+     * the count cannot change between the check and the write. A new limit
+     * equal to the count is allowed; a lower one is refused.
+     */
+    @Transactional
+    public ColumnResponse updateColumn(Long columnId, UpdateColumnRequest request) {
+        BoardColumn column = columns.findByIdForUpdate(columnId)
+                .orElseThrow(() -> new BusinessException(
+                        ErrorCode.NOT_FOUND, "Column " + columnId + " not found"));
+        int count = Math.toIntExact(cards.countByColumnId(columnId));
+        if (request.wipLimit() < count) {
+            throw new BusinessException(
+                    ErrorCode.LIMIT_BELOW_CARD_COUNT,
+                    "Column '" + column.getName() + "' holds " + count
+                            + " cards; the WIP limit cannot be lower than " + count + ".",
+                    column.getId(),
+                    request.wipLimit(),
+                    count);
+        }
+        column.rename(request.name());
+        column.changeWipLimit(request.wipLimit());
+        columns.flush();
+        return new ColumnResponse(column.getId(), column.getName(), column.getWipLimit());
     }
 
     @Transactional

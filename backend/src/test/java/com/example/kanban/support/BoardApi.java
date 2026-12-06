@@ -51,10 +51,14 @@ public final class BoardApi {
     }
 
     public Outcome post(String path, String json) {
+        return send("POST", path, json);
+    }
+
+    private Outcome send(String method, String path, String json) {
         HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
                 .header("Content-Type", "application/json")
                 .timeout(REQUEST_TIMEOUT)
-                .POST(HttpRequest.BodyPublishers.ofString(json))
+                .method(method, HttpRequest.BodyPublishers.ofString(json))
                 .build();
         try {
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
@@ -92,6 +96,11 @@ public final class BoardApi {
                 "{\"targetColumnId\":" + targetColumnId + ",\"targetIndex\":" + targetIndex + "}");
     }
 
+    public Outcome patchColumn(long columnId, String name, int wipLimit) {
+        return send("PATCH", "/api/columns/" + columnId,
+                "{\"name\":\"" + name + "\",\"wipLimit\":" + wipLimit + "}");
+    }
+
     public Board createBoard(String name) throws IOException {
         Outcome created = post("/api/boards", "{\"name\":\"" + name + "\"}");
         assertThat(created.status()).as("board creation, body %s", created.body()).isEqualTo(201);
@@ -111,6 +120,11 @@ public final class BoardApi {
     public int cardCount(long columnId) {
         return jdbc.queryForObject(
                 "select count(*) from cards where column_id = ?", Integer.class, columnId);
+    }
+
+    public int wipLimitInColumn(long columnId) {
+        return jdbc.queryForObject(
+                "select wip_limit from board_columns where id = ?", Integer.class, columnId);
     }
 
     /** Fails the test if the card is gone; returns the column it lives in. */

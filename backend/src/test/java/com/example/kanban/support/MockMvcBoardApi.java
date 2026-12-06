@@ -1,6 +1,7 @@
 package com.example.kanban.support;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -72,6 +73,12 @@ public final class MockMvcBoardApi {
                 .content(json));
     }
 
+    public ResultActions patchColumn(long columnId, String json) throws Exception {
+        return mockMvc.perform(patch("/api/columns/{id}", columnId)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json));
+    }
+
     public int cardCount(long columnId) {
         return jdbc.queryForObject(
                 "select count(*) from cards where column_id = ?", Integer.class, columnId);
@@ -98,6 +105,11 @@ public final class MockMvcBoardApi {
     public int wipLimitInColumn(long columnId) {
         return jdbc.queryForObject(
                 "select wip_limit from board_columns where id = ?", Integer.class, columnId);
+    }
+
+    public String columnName(long columnId) {
+        return jdbc.queryForObject(
+                "select name from board_columns where id = ?", String.class, columnId);
     }
 
     public record BoardFixture(long id, Map<String, Long> columnIds) {
