@@ -40,8 +40,10 @@ class PersistenceTest {
         String databaseUrl = "jdbc:h2:file:" + tempDir.resolve("kanban") + ";LOCK_TIMEOUT=10000";
 
         long boardId;
+        BoardResponse before;
         try (ConfigurableApplicationContext first = start(databaseUrl)) {
             boardId = seed(first);
+            before = first.getBean(BoardService.class).get(boardId);
             InvariantAssertions.assertInvariants(first.getBean(JdbcTemplate.class), boardId);
         }
 
@@ -50,7 +52,7 @@ class PersistenceTest {
                 .isRegularFile();
 
         try (ConfigurableApplicationContext second = start(databaseUrl)) {
-            assertStateAfterRestart(second, boardId);
+            assertStateAfterRestart(second, boardId, before);
             InvariantAssertions.assertInvariants(second.getBean(JdbcTemplate.class), boardId);
         }
     }
@@ -75,10 +77,10 @@ class PersistenceTest {
 
         placement.createCard(toDo, new CreateCardRequest("A", null, null, Priority.low));
         placement.createCard(toDo, new CreateCardRequest("B", null, null, Priority.medium));
-        CardResponse c = placement.createCard(
+        CardResponse cardToMove = placement.createCard(
                 toDo, new CreateCardRequest("C", null, null, Priority.high));
         // Reorder so the stored custom position is not creation order either.
-        placement.moveCard(c.id(), new MoveCardRequest(toDo, 0));
+        placement.moveCard(cardToMove.id(), new MoveCardRequest(toDo, 0));
 
         placement.createCard(
                 inProgress,
@@ -89,7 +91,8 @@ class PersistenceTest {
         return board.id();
     }
 
-    private static void assertStateAfterRestart(ConfigurableApplicationContext context, long boardId) {
+    private static void assertStateAfterRestart(
+            ConfigurableApplicationContext context, long boardId, BoardResponse before) {
         BoardService boards = context.getBean(BoardService.class);
 
         BoardResponse board = boards.get(boardId);
@@ -120,6 +123,13 @@ class PersistenceTest {
         });
 
         assertThat(board.columns().get(2).cards()).isEmpty();
+
+        // The targeted assertions above give readable failures for the key
+        // semantics; the full snapshot then covers every other persisted field,
+        // including ids and fields added to the DTOs later.
+        assertThat(board)
+                .as("the board must come back identical after the restart")
+                .isEqualTo(before);
     }
 
     private static long columnId(BoardResponse board, String name) {
