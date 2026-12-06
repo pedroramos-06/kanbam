@@ -140,6 +140,22 @@ class CardCreateApiTest {
     }
 
     @Test
+    void createCardRejectsAMissingTitle() throws Exception {
+        BoardFixture board = api.createBoard("Sprint");
+        long columnId = board.columnId("In Progress");
+
+        api.postCard(columnId, """
+                {"priority":"medium"}""")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.message").value("title must not be blank"));
+
+        assertThat(api.cardCount(columnId)).isZero();
+        InvariantAssertions.assertInvariants(jdbc, board.id());
+    }
+
+    @Test
     void createCardRejectsATitleLongerThanOneHundredTwentyCharacters() throws Exception {
         BoardFixture board = api.createBoard("Sprint");
         long columnId = board.columnId("In Progress");
