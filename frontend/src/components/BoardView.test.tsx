@@ -1,0 +1,141 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { cleanup, render, screen, within } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { Board } from '../api/types'
+import BoardView from './BoardView'
+
+function jsonResponse(status: number, body: unknown): Response {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => body,
+  } as unknown as Response
+}
+
+function renderBoardView(boardId = 1) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <BoardView boardId={boardId} onBack={vi.fn()} />
+    </QueryClientProvider>,
+  )
+}
+
+const board: Board = {
+  id: 1,
+  name: 'Product',
+  sortMode: 'custom',
+  columns: [
+    {
+      id: 11,
+      name: 'In Progress',
+      wipLimit: 4,
+      // Positions are deliberately out of array order: the view must show the
+      // server's order and never sort on the client.
+      cards: [
+        { id: 1, title: 'Write tests', description: null, dueDate: null, priority: 'medium', position: 2 },
+        { id: 2, title: 'Ship feature', description: null, dueDate: null, priority: 'high', position: 0 },
+        { id: 3, title: 'Review diff', description: null, dueDate: null, priority: 'low', position: 1 },
+      ],
+    },
+    {
+      id: 12,
+      name: 'Done',
+      wipLimit: 2,
+      cards: [
+        { id: 4, title: 'Set up project', description: null, dueDate: null, priority: 'medium', position: 0 },
+        { id: 5, title: 'Design tokens', description: null, dueDate: null, priority: 'medium', position: 1 },
+      ],
+    },
+    { id: 13, name: 'To Do', wipLimit: 10, cards: [] },
+  ],
+}
+
+describe('BoardView', () => {
+  afterEach(() => {
+    cleanup()
+    vi.unstubAllGlobals()
+  })
+
+  it('shows each column fill as count/limit', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, board)))
+
+    renderBoardView()
+
+    expect(await screen.findByText('3/4')).toBeInTheDocument()
+    expect(screen.getByText('2/2')).toBeInTheDocument()
+    expect(screen.getByText('0/10')).toBeInTheDocument()
+  })
+
+  it('marks a column at its limit as full with text and an accessible icon', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, board)))
+
+    renderBoardView()
+
+    expect(await screen.findByText('Full')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Column is full' })).toBeInTheDocument()
+  })
+
+  it('does not mark a column below its limit as full', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, board)))
+
+    renderBoardView()
+
+    const inProgress = await screen.findByRole('region', { name: 'In Progress' })
+    expect(within(inProgress).queryByText('Full')).not.toBeInTheDocument()
+  })
+
+  it('renders columns and cards in exactly the order the server returns', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, board)))
+
+    renderBoardView()
+
+    const inProgress = await screen.findByRole('region', { name: 'In Progress' })
+
+    expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
+      'In Progress',
+      'Done',
+      'To Do',
+    ])
+    expect(
+      within(inProgress)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Write tests', 'Ship feature', 'Review diff'])
+  })
+
+  it('requests the board by id', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, board))
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderBoardView(7)
+
+    await screen.findByText('3/4')
+
+    expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/boards/7')
+  })
+
+  it('shows a loading state while the board is being fetched', () => {
+    vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})))
+
+    renderBoardView()
+
+    expect(screen.getByText('Loading board…')).toBeInTheDocument()
+  })
+
+  it('shows the server message when the board cannot be loaded', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        jsonResponse(404, { status: 404, code: 'NOT_FOUND', message: 'Board 99 not found' }),
+      ),
+    )
+
+    renderBoardView(99)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Board 99 not found')
+  })
+})

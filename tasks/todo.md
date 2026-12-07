@@ -601,16 +601,16 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** Selecting a board opens its view: columns in server order, each header showing `count/limit` and a text-and-icon marker when full, built from the tokens and `ui/` primitives fixed in 22a.
 
 **Acceptance criteria:**
-- [ ] Each column header shows `n/limit` from the server payload (UI-1).
-- [ ] At `count == limit` the column shows a "Full" text marker plus an icon, not color alone (UI-2).
-- [ ] The full marker's icon has an accessible name, so the marker survives a screen reader without the surrounding text.
-- [ ] Columns and cards render in exactly the order the server returns; the client never sorts; loading and error states show the `ApiError` message.
+- [x] Each column header shows `n/limit` from the server payload (UI-1).
+- [x] At `count == limit` the column shows a "Full" text marker plus an icon, not color alone (UI-2).
+- [x] The full marker's icon has an accessible name, so the marker survives a screen reader without the surrounding text.
+- [x] Columns and cards render in exactly the order the server returns; the client never sorts; loading and error states show the `ApiError` message.
 
 **Verification:**
-- [ ] Tests pass: FE (`BoardView.test.tsx`: `3/4`, full marker text, accessible icon name, order as given)
-- [ ] Build succeeds: FE
-- [ ] Manual check: create cards with `curl` up to the limit and see the marker
-- [ ] Manual check: `impeccable shot` at 320, 768, 1024 and 1440 with a full column on screen
+- [x] Tests pass: FE (`BoardView.test.tsx`: `3/4`, full marker text, accessible icon name, order as given; `npm test` 46 tests, 0 failures; coverage 95.37% lines (103/108), up from the 94.2% ratchet)
+- [x] Build succeeds: FE (`npm run typecheck`, `npm run lint`, `npm run build`)
+- [x] Manual check: create cards with `curl` up to the limit and see the marker (temp file DB: `In Progress` showed `3/3` and `Full`, and a fourth create returned 409)
+- [x] Manual check: screenshots at 320, 768, 1024 and 1440 with a full column on screen (Playwright captures in `.impeccable/review/22b/`, light and dark; the installed Impeccable CLI 4.13.2 has no `shot` subcommand, so the equivalent capture used Playwright)
 
 **Dependencies:** Task 22a
 

@@ -5,7 +5,11 @@ import { Button } from '@/components/ui/button'
 import { boardsQueryKey, createBoard, listBoards } from '../api/boards'
 import { ApiError } from '../api/client'
 
-export default function BoardList() {
+interface BoardListProps {
+  onSelectBoard: (boardId: number) => void
+}
+
+export default function BoardList({ onSelectBoard }: BoardListProps) {
   const queryClient = useQueryClient()
   const [name, setName] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
@@ -84,11 +88,14 @@ export default function BoardList() {
         ) : (
           <ul className="mt-4 flex flex-col gap-2">
             {boards.data.map((board) => (
-              <li
-                key={board.id}
-                className="rounded-lg border border-border bg-card px-4 py-2 text-card-foreground shadow-card"
-              >
-                {board.name}
+              <li key={board.id}>
+                <button
+                  type="button"
+                  onClick={() => onSelectBoard(board.id)}
+                  className="w-full rounded-lg border border-border bg-card px-4 py-2 text-left text-card-foreground shadow-card transition-colors duration-fast ease-standard hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  {board.name}
+                </button>
               </li>
             ))}
           </ul>

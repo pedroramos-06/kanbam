@@ -12,7 +12,7 @@ function jsonResponse(status: number, body: unknown): Response {
   } as unknown as Response
 }
 
-function renderBoardList() {
+function renderBoardList(onSelectBoard = vi.fn()) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
@@ -22,7 +22,7 @@ function renderBoardList() {
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <BoardList />
+      <BoardList onSelectBoard={onSelectBoard} />
     </QueryClientProvider>,
   )
 }
@@ -47,6 +47,17 @@ describe('BoardList', () => {
     expect(await screen.findByText('Product')).toBeInTheDocument()
     expect(screen.getByText('Personal')).toBeInTheDocument()
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/boards')
+  })
+
+  it('opens a board when its row is selected', async () => {
+    const onSelectBoard = vi.fn()
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, [productBoard])))
+
+    renderBoardList(onSelectBoard)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Product' }))
+
+    expect(onSelectBoard).toHaveBeenCalledWith(1)
   })
 
   it('creates a board with the trimmed name and shows it in the list', async () => {
