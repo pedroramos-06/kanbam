@@ -35,6 +35,7 @@ describe('ThemeToggle', () => {
 
   afterEach(() => {
     cleanup()
+    vi.restoreAllMocks()
     vi.unstubAllGlobals()
   })
 
@@ -115,6 +116,16 @@ describe('ThemeToggle', () => {
 
     expect(document.documentElement).toHaveClass('dark')
     expect(media.addEventListener).toHaveBeenCalledWith('change', expect.any(Function))
+  })
+
+  it('survives a blocked storage getter and falls back to system', () => {
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new Error('storage disabled')
+    })
+
+    expect(() => render(<ThemeToggle />)).not.toThrow()
+    expect(document.documentElement).not.toHaveClass('dark')
+    expect(screen.getByRole('button', { name: 'Theme' })).toBeInTheDocument()
   })
 
   it('restores a stored preference on mount', () => {

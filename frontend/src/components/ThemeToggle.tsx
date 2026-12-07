@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import {
   applyTheme,
+  getStorage,
   isThemePreference,
   readThemePreference,
   resolveTheme,
@@ -26,7 +27,7 @@ const options = [
 
 export default function ThemeToggle() {
   const [preference, setPreference] = useState<ThemePreference>(() =>
-    readThemePreference(window.localStorage),
+    readThemePreference(getStorage()),
   )
 
   useEffect(() => {
@@ -53,7 +54,7 @@ export default function ThemeToggle() {
     }
 
     setPreference(value)
-    writeThemePreference(window.localStorage, value)
+    writeThemePreference(getStorage(), value)
   }
 
   return (

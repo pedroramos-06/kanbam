@@ -9,7 +9,21 @@ export function isThemePreference(value: unknown): value is ThemePreference {
   return typeof value === 'string' && (preferences as readonly string[]).includes(value)
 }
 
-export function readThemePreference(storage: Pick<Storage, 'getItem'>): ThemePreference {
+export function getStorage(): Storage | null {
+  try {
+    return window.localStorage
+  } catch {
+    return null
+  }
+}
+
+export function readThemePreference(
+  storage: Pick<Storage, 'getItem'> | null,
+): ThemePreference {
+  if (!storage) {
+    return 'system'
+  }
+
   try {
     const stored = storage.getItem(THEME_STORAGE_KEY)
     return isThemePreference(stored) ? stored : 'system'
@@ -19,9 +33,13 @@ export function readThemePreference(storage: Pick<Storage, 'getItem'>): ThemePre
 }
 
 export function writeThemePreference(
-  storage: Pick<Storage, 'setItem'>,
+  storage: Pick<Storage, 'setItem'> | null,
   preference: ThemePreference,
 ): boolean {
+  if (!storage) {
+    return false
+  }
+
   try {
     storage.setItem(THEME_STORAGE_KEY, preference)
     return true

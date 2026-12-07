@@ -35,6 +35,14 @@ describe('theme preference', () => {
     expect(readThemePreference(storage)).toBe('system')
   })
 
+  it('defaults to system when storage is unavailable', () => {
+    expect(readThemePreference(null)).toBe('system')
+  })
+
+  it('reports failure when storage is unavailable', () => {
+    expect(writeThemePreference(null, 'dark')).toBe(false)
+  })
+
   it('writes the preference under the storage key', () => {
     const storage: Pick<Storage, 'setItem'> = { setItem: vi.fn() }
 
