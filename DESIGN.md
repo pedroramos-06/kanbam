@@ -1,0 +1,251 @@
+---
+name: Kanban
+description: A localhost kanban board where the WIP limit is a server-enforced fact.
+colors:
+  ground-light: "#f8fafc"
+  ground-dark: "#0b0f14"
+  surface-light: "#ffffff"
+  surface-dark: "#161c25"
+  hairline-light: "#e2e8f0"
+  hairline-dark: "#232b36"
+  ink-light: "#0f172a"
+  ink-dark: "#e6eaf0"
+  muted-ink-light: "#475569"
+  muted-ink-dark: "#9aa6b6"
+  accent-light: "#2563eb"
+  accent-dark: "#7aa7ff"
+  accent-soft-light: "#eff6ff"
+  accent-soft-dark: "#1b2533"
+  amber-light: "#b45309"
+  amber-dark: "#f0b429"
+  amber-surface-light: "#fef3c7"
+  amber-surface-dark: "#2a2110"
+  red-light: "#dc2626"
+  red-dark: "#f87171"
+typography:
+  heading:
+    fontFamily: "Geist Variable, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 600
+    lineHeight: "2rem"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Geist Variable, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 600
+    lineHeight: "1.75rem"
+  body:
+    fontFamily: "Geist Variable, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: "1.5rem"
+  label:
+    fontFamily: "Geist Variable, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 500
+    lineHeight: "1.25rem"
+rounded:
+  control: "6px"
+  card: "8px"
+  panel: "10px"
+spacing:
+  base: "4px"
+  stack: "8px"
+  inset: "12px"
+  gutter: "16px"
+  section: "24px"
+  page: "32px"
+components:
+  button-primary:
+    backgroundColor: "{colors.accent-light}"
+    textColor: "{colors.surface-light}"
+    rounded: "{rounded.control}"
+    padding: "0 12px"
+    height: "32px"
+  button-ghost:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink-light}"
+    rounded: "{rounded.control}"
+    size: "32px"
+  input:
+    backgroundColor: "{colors.ground-light}"
+    textColor: "{colors.ink-light}"
+    rounded: "{rounded.control}"
+    padding: "6px 12px"
+  board-row:
+    backgroundColor: "{colors.surface-light}"
+    textColor: "{colors.ink-light}"
+    rounded: "{rounded.card}"
+    padding: "8px 16px"
+  menu-item:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink-light}"
+    rounded: "{rounded.control}"
+    padding: "4px 6px"
+---
+
+# Design System: Kanban
+
+## Overview
+
+**Creative North Star: "The Standing Board"**
+
+Kanban is an Operate surface: the user is between builds, glancing at what is in flight, moving a card, and trusting the server's answer. The design is the category standard played straight — the most familiar, best-built version of a kanban board — so the one unusual thing, the hard WIP limit, reads as a fact rather than a feature. Familiarity is not blandness here; it is the point. Every affordance should feel like it has always worked this way.
+
+The system is quiet and precise. One workhorse sans, one accent, one soft shadow, and hairline separation. Light and dark are two complete token sets, not one inverted into the other: semantic colours are chosen per theme and checked for contrast in both. Nothing is decorative for its own sake. The board list inherits the system without being redesigned; the board view (Task 22b) is where the signature capacity meter will land.
+
+**Key Characteristics:**
+- One typeface, Geist, at a small, confident scale.
+- One soft card shadow; depth otherwise comes from hairlines and tonal surfaces.
+- Amber marks full and overdue; red marks errors only.
+- Both themes ship; System, Light and Dark are all first-class.
+- State is never colour alone; every mark carries text or an icon.
+
+## Colors
+
+The palette is a cool, low-noise workspace: paper ground, snow surfaces, ink text, one blue accent, and amber reserved for capacity. Values are defined twice in `frontend/src/index.css`, under `:root` and `.dark`.
+
+### Primary
+- **Signal Blue** (`#2563eb` light / `#7aa7ff` dark): the only accent. Primary buttons, focus rings, selected states, and the future capacity meter's filled segments. On dark, the accent lightens and its foreground flips to ground so text stays legible.
+- **Soft Signal** (`#eff6ff` light / `#1b2533` dark): the accent's tinted hover and menu-highlight surface, never a large background.
+
+### Neutral
+- **Paper Ground** (`#f8fafc` light / `#0b0f14` dark): the page.
+- **Snow Surface** (`#ffffff` light / `#161c25` dark): cards, menus, and inputs' raised surfaces.
+- **Hairline** (`#e2e8f0` light / `#232b36` dark): borders and separators. Decorative only; never the only cue for an input boundary.
+- **Ink** (`#0f172a` light / `#e6eaf0` dark): primary text.
+- **Muted Ink** (`#475569` light / `#9aa6b6` dark): secondary text, labels, empty states.
+- **Input Line** (`#64748b` light / `#7c8a9e` dark): the stronger boundary on form controls, so a field is identifiable without relying on the hairline.
+
+### Semantic
+- **Full Amber** (`#b45309` light / `#f0b429` dark): the full column marker and overdue dates. The light value is dark enough for text on Paper Ground; the dark value is bright enough for text on Ground.
+- **Amber Surface** (`#fef3c7` light / `#2a2110` dark): the tinted pill behind the full marker.
+- **Error Red** (`#dc2626` light / `#f87171` dark): errors only. Never used for WIP or overdue state.
+
+### Named Rules
+**The One Accent Rule.** Signal Blue is the only accent. Its rarity is what makes it read as an action, not decoration.
+**The Amber Means Capacity Rule.** Amber is reserved for full columns and overdue dates. Red never stands in for either.
+
+## Typography
+
+**Display Font:** Geist Variable (with ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif)
+**Body Font:** Geist Variable (same stack)
+**Label/Mono Font:** none; one typeface is the system.
+
+**Character:** Geist is a workhorse: neutral, slightly technical, and precise at small sizes. It carries the category-standard brief without becoming a costume. The font is self-hosted as a committed latin `woff2` (`frontend/public/fonts/geist-latin-wght-normal.woff2`, SIL OFL 1.1) with `font-display: swap`, a preload, and a system fallback stack. There are no third-party font requests.
+
+### Hierarchy
+- **Heading** (600, 1.5rem/2rem, -0.025em): the app title and the board name.
+- **Title** (600, 1.125rem/1.75rem): section headings such as `Boards`.
+- **Body** (400, 1rem/1.5rem): board rows and prose.
+- **Label** (500, 0.875rem/1.25rem): form labels, buttons, menu items, and error messages.
+- **Numeric** (400–600, tabular): column counts, limits, and due dates use `tabular-nums` so digits do not shift.
+
+### Named Rules
+**The One Voice Rule.** One typeface, no display face, no monospace costume. Emphasis comes from weight and size, never from a second family.
+
+## Layout
+
+The shell is a centered column, max-width 80rem, with 2rem (32px) page padding at `sm` and above and 1.5rem (24px) below it. The header holds the title at the left and the theme control at the right. The board list is a single column of full-width rows with an 8px stack gap; the create form uses a 16px gutter.
+
+The board view (Task 22b) will use three equal columns with a 16px gutter and horizontal scroll with snap below 1024px. Columns are never stacked on a phone: a kanban board that becomes a vertical list stops being a board.
+
+**The Page Rhythm Rule.** 32px around the page, 16px between groups, 8px inside a group. Spacing tightens by halving, never by guessing.
+
+## Elevation & Depth
+
+The system is flat with one soft card shadow: `0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08)`. Cards, board rows, and menus use it. Everything else separates with a 1px hairline or a tonal surface change. There are no glows, no coloured halos, and no second shadow vocabulary.
+
+### Shadow Vocabulary
+- **Card** (`0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08)`): board rows, cards, and popover menus.
+
+### Named Rules
+**The One Shadow Rule.** If it is not a raised card or menu, it does not cast a shadow.
+
+## Shapes
+
+Controls are 6px, cards are 8px, panels are 10px. Borders are full, 1px, and drawn on all sides; there are no one-sided bars, inset strips, or decorative rules. No gradients, textures, stamps, or custom scrollbars. The form language is the familiar rounded rectangle, executed precisely.
+
+## Components
+
+### Buttons
+- **Shape:** 6px radius, 32px height, 12px horizontal padding.
+- **Primary:** Signal Blue background, Snow text on light and Ground text on dark, 14px/500 label.
+- **Hover / Focus:** hover at 90% primary; a 3px ring at 50% ring colour on `:focus-visible`; disabled at 60% opacity.
+- **Ghost / Icon:** transparent at rest, Soft Signal or Muted surface on hover, 32px square. The theme trigger is a ghost icon button with `aria-label="Theme"`.
+
+### Inputs / Fields
+- **Style:** Paper Ground background, 1px Input Line, 6px radius, 6px 12px padding, Ink text.
+- **Focus:** border shifts to Signal Blue and a 3px ring at 50% ring colour appears.
+- **Error:** Error Red text; the message is always text, never a red border alone.
+
+### Cards / Containers
+- **Corner Style:** 8px for board rows and cards, 10px for panels.
+- **Background:** Snow Surface.
+- **Shadow Strategy:** the one Card shadow.
+- **Border:** 1px Hairline.
+- **Internal Padding:** 8px 16px for a board row; 16px for a panel.
+
+### Navigation and Menus
+- **Theme menu:** Snow Surface popover, 8px radius, 4px padding, one Card shadow and a 1px `foreground/10` ring. Items are 6px radius, 14px, with a 12px/500 muted `Theme` label. Selected items show a check mark, not colour alone.
+- **Board list:** Title `Boards`, 8px stack, full-width rows. Rows are not links yet; the board view arrives in Task 22b.
+
+### Signature Patterns (board view, Task 22b)
+- **Capacity meter:** the one signature move. Segmented, one segment per slot, filled with Signal Blue; a full column turns the meter and the pill amber and adds the word `Full` plus an icon.
+- **Fill readout:** `count/limit` in tabular numerals, always visible, never hover-only.
+- **Priority badge:** a dot plus the word (`low`, `medium`, `high`, `urgent`), never colour alone.
+- **Overdue date:** amber text plus an icon or the word `Overdue`, never colour alone.
+
+### Motion
+- **Durations:** 120ms for state changes, 180ms for standard transitions, 240ms for panel and menu entrances.
+- **Easing:** `cubic-bezier(0.2, 0, 0, 1)`.
+- **What animates:** CSS keyframes from `tw-animate-css`, driven by Radix `data-state`, answer a user action (menu open/close, dialog enter/exit, toast). There is no ambient or looping motion.
+- **Reduced motion:** `prefers-reduced-motion: reduce` collapses animation and transition durations to 0.01ms and disables smooth scrolling.
+- **Draggable cards:** no layout or reflow animation. `@dnd-kit` writes `transform` to the dragged element; a reflow animation on the same node would fight it. Dragging arrives in Task 28.
+
+### Token map
+
+The CSS variables below are the normative source; the frontmatter records the values. Both `:root` and `.dark` define the full set.
+
+| Token | Role |
+|---|---|
+| `--background` | Page ground |
+| `--foreground` | Primary text |
+| `--card` / `--card-foreground` | Raised card surface and its text |
+| `--popover` / `--popover-foreground` | Menu surface and its text |
+| `--primary` / `--primary-foreground` | Accent action and its text |
+| `--secondary` / `--secondary-foreground` | Secondary surface and its text (reserved for later controls) |
+| `--muted` / `--muted-foreground` | Quiet surface and secondary text |
+| `--accent` / `--accent-foreground` | Hover and selected surface and its text |
+| `--destructive` / `--destructive-foreground` | Error action and its text |
+| `--border` | Hairline separators |
+| `--input` | Form-control boundary |
+| `--ring` | Focus ring |
+| `--full` / `--full-surface` / `--full-foreground` | Full-column marker (board view, Task 22b) |
+| `--overdue` | Overdue date (Task 23) |
+| `--error` | Error text (future error surfaces) |
+| `--radius-control` / `--radius-card` / `--radius-panel` / `--radius` | 6px / 8px / 10px and the shadcn compatibility alias |
+| `--space-1` to `--space-8`, `--space-page` | 4 / 8 / 12 / 16 / 24 / 32px rhythm |
+| `--duration-fast` / `--duration-base` / `--duration-slow` | 120 / 180 / 240ms |
+| `--ease-standard` | Default easing |
+| `--shadow-card` | The one card and menu shadow, exposed as Tailwind `shadow-card` |
+| `--font-sans` | The Geist stack, exposed as Tailwind `font-sans` |
+
+## Do's and Don'ts
+
+### Do:
+- **Do** use semantic tokens from `frontend/src/index.css` in every component; both themes resolve from the same names.
+- **Do** keep the one typeface and use `tabular-nums` for counts, limits, and due dates.
+- **Do** pair every state colour with text or an icon: `Full`, `Overdue`, a priority word, an error message.
+- **Do** keep one shadow and full 1px borders.
+- **Do** make every action reachable by keyboard with a visible focus ring and an accessible name.
+- **Do** self-host assets; first paint makes no third-party requests.
+
+### Don't:
+- **Don't** use raw hex values or bare `slate-*` classes in components; that is what the token layer is for.
+- **Don't** use colour alone for full, overdue, priority, or error state.
+- **Don't** add gradients, textures, stamps, decorative rules, or custom scrollbars.
+- **Don't** add a second typeface, a JavaScript animation library, or ambient motion.
+- **Don't** animate reflow or layout on a draggable card; `@dnd-kit` owns its transform.
+- **Don't** style an over-limit or soft-warning state. It does not exist in this product.
+- **Don't** hide an action behind hover alone; every affordance is labelled and keyboard-reachable.

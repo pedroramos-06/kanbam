@@ -31,18 +31,21 @@ export default function BoardList() {
 
   return (
     <section aria-labelledby="boards-heading" className="mt-8">
-      <h2 id="boards-heading" className="text-lg font-semibold text-slate-900">
+      <h2 id="boards-heading" className="text-lg font-semibold text-foreground">
         Boards
       </h2>
 
-      <form className="mt-4 flex items-end gap-3" onSubmit={handleSubmit}>
-        <div className="flex flex-col gap-1">
-          <label htmlFor="board-name" className="text-sm font-medium text-slate-700">
+      <form
+        className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
+        onSubmit={handleSubmit}
+      >
+        <div className="flex w-full flex-col gap-1 sm:max-w-xs">
+          <label htmlFor="board-name" className="text-sm font-medium text-foreground">
             Board name
           </label>
           <input
             id="board-name"
-            className="rounded border border-slate-300 bg-white px-3 py-1.5 text-slate-900"
+            className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-foreground outline-none transition-colors duration-[var(--duration-fast)] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             value={name}
             onChange={(event) => setName(event.target.value)}
             maxLength={60}
@@ -51,7 +54,7 @@ export default function BoardList() {
         </div>
         <button
           type="submit"
-          className="rounded bg-slate-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+          className="w-full rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition-colors duration-[var(--duration-fast)] hover:bg-primary/90 disabled:opacity-60 sm:w-auto"
           disabled={create.isPending}
         >
           Create board
@@ -59,28 +62,30 @@ export default function BoardList() {
       </form>
 
       {formError ? (
-        <p role="alert" className="mt-3 text-sm text-red-700">
+        <p role="alert" className="mt-3 text-sm text-destructive">
           {formError}
         </p>
       ) : null}
 
-      {boards.isPending ? <p className="mt-4 text-sm text-slate-600">Loading boards…</p> : null}
+      {boards.isPending ? (
+        <p className="mt-4 text-sm text-muted-foreground">Loading boards…</p>
+      ) : null}
 
       {boards.isError ? (
-        <p role="alert" className="mt-4 text-sm text-red-700">
+        <p role="alert" className="mt-4 text-sm text-destructive">
           {boards.error.message}
         </p>
       ) : null}
 
       {boards.data ? (
         boards.data.length === 0 ? (
-          <p className="mt-4 text-sm text-slate-600">No boards yet.</p>
+          <p className="mt-4 text-sm text-muted-foreground">No boards yet.</p>
         ) : (
           <ul className="mt-4 flex flex-col gap-2">
             {boards.data.map((board) => (
               <li
                 key={board.id}
-                className="rounded border border-slate-200 bg-white px-4 py-2 text-slate-900"
+                className="rounded-lg border border-border bg-card px-4 py-2 text-card-foreground shadow-card"
               >
                 {board.name}
               </li>

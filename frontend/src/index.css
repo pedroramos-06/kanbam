@@ -1,1 +1,189 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+@font-face {
+  font-family: 'Geist Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/geist-latin-wght-normal.woff2') format('woff2-variations');
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme inline {
+  --font-sans:
+    'Geist Variable', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-full: var(--full);
+  --color-full-surface: var(--full-surface);
+  --color-full-foreground: var(--full-foreground);
+  --color-overdue: var(--overdue);
+  --color-error: var(--error);
+
+  --radius-xs: calc(var(--radius-control) * 0.66);
+  --radius-sm: var(--radius-control);
+  --radius-md: var(--radius-control);
+  --radius-lg: var(--radius-card);
+  --radius-xl: var(--radius-panel);
+  --radius-2xl: calc(var(--radius-panel) * 1.4);
+  --radius-3xl: calc(var(--radius-panel) * 1.8);
+  --radius-4xl: calc(var(--radius-panel) * 2.2);
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08);
+}
+
+:root {
+  color-scheme: light;
+
+  /* Palette: ground, surfaces, ink, accent. */
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #e2e8f0;
+  --secondary-foreground: #0f172a;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --accent: #eff6ff;
+  --accent-foreground: #1d4ed8;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #e2e8f0;
+  --input: #64748b;
+  --ring: #2563eb;
+
+  /* Semantic state: amber for full/overdue, red for errors only. */
+  --full: #b45309;
+  --full-surface: #fef3c7;
+  --full-foreground: #92400e;
+  --overdue: #b45309;
+  --error: #dc2626;
+
+  /* Shape: 6px controls, 8px cards, 10px panels. */
+  --radius-control: 0.375rem;
+  --radius-card: 0.5rem;
+  --radius-panel: 0.625rem;
+  --radius: var(--radius-control);
+
+  /* Spacing rhythm: 4px base, 8px stack, 16px gutter, 32px page. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-page: var(--space-8);
+
+  /* Motion: one quick state change, one standard, one panel entrance. */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --background: #0b0f14;
+  --foreground: #e6eaf0;
+  --card: #161c25;
+  --card-foreground: #e6eaf0;
+  --popover: #161c25;
+  --popover-foreground: #e6eaf0;
+  --primary: #7aa7ff;
+  --primary-foreground: #0b0f14;
+  --secondary: #232b36;
+  --secondary-foreground: #e6eaf0;
+  --muted: #10161e;
+  --muted-foreground: #9aa6b6;
+  --accent: #1b2533;
+  --accent-foreground: #bfd3ff;
+  --destructive: #f87171;
+  --destructive-foreground: #0b0f14;
+  --border: #232b36;
+  --input: #7c8a9e;
+  --ring: #7aa7ff;
+
+  --full: #f0b429;
+  --full-surface: #2a2110;
+  --full-foreground: #f0b429;
+  --overdue: #f0b429;
+  --error: #f87171;
+
+  /* Repeated so each theme is a self-contained token set. */
+  --radius-control: 0.375rem;
+  --radius-card: 0.5rem;
+  --radius-panel: 0.625rem;
+  --radius: var(--radius-control);
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-page: var(--space-8);
+
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

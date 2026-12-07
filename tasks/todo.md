@@ -562,21 +562,21 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** Fix the front end's visual contract and install the tooling every later UI task builds on: Impeccable context files, shadcn/ui initialised against Tailwind v4, the dual light/dark token sets, the Geist typeface, the theme control, and Playwright so the visual loop works from here on. Build to the direction contract in `.impeccable/surfaces/frontend-src-components-boardview-tsx.md`; read it before choosing any value. No product UI is built in this task.
 
 **Acceptance criteria:**
-- [ ] `PRODUCT.md` records product truth `SPEC.md` does not hold (audiences, positioning, principles, the craft bar) and points at `SPEC.md` for rules instead of restating them. `DESIGN.md` records palette, type, spacing, radius, motion and component rules for both themes, scoped to an `Operate` surface.
-- [ ] shadcn/ui initialised for Vite + Tailwind v4: `components.json`, the `@/*` alias in `tsconfig.json` and `vite.config.ts`, `src/lib/utils.ts`, and `src/index.css` rewritten with `:root`/`.dark` variables, `@theme inline` and the `tw-animate-css` import.
-- [ ] Palette, radius, spacing and motion durations exist as named tokens, defined twice — a `:root` set and a `.dark` set. No component added by later tasks uses raw hex or a bare `slate-*` class, and every colour is legible in both themes.
-- [ ] A theme control offers System, Light and Dark, defaults to System, and persists the choice. The resolved theme is applied before first paint by a small inline script, so there is no flash of the wrong theme.
-- [ ] Semantic colours (full, overdue, error) have per-theme values rather than inversions, and contrast is checked in both themes.
-- [ ] One variable typeface (two only if they have clearly distinct roles) recorded in `DESIGN.md`, self-hosted (a committed `woff2` or a pinned `@fontsource-variable/*` package) with `font-display: swap`, `latin` subset, a preload and a fallback stack. Counts and due dates use `tabular-nums`.
-- [ ] Motion rules recorded: animation only answers a user action, `prefers-reduced-motion` is honoured, and no reflow animation is placed on a draggable card.
-- [ ] Playwright installed and configured, with a smoke spec that loads the app and asserts zero third-party network requests on first paint (this is also the font-hosting check).
-- [ ] `impeccable shot` at 320, 768, 1024 and 1440 renders the existing board list with the token layer applied.
+- [x] `PRODUCT.md` records product truth `SPEC.md` does not hold (audiences, positioning, principles, the craft bar) and points at `SPEC.md` for rules instead of restating them. `DESIGN.md` records palette, type, spacing, radius, motion and component rules for both themes, scoped to an `Operate` surface.
+- [x] shadcn/ui initialised for Vite + Tailwind v4: `components.json`, the `@/*` alias in `tsconfig.json` and `vite.config.ts`, `src/lib/utils.ts`, and `src/index.css` rewritten with `:root`/`.dark` variables, `@theme inline` and the `tw-animate-css` import.
+- [x] Palette, radius, spacing and motion durations exist as named tokens, defined twice — a `:root` set and a `.dark` set. No component added by later tasks uses raw hex or a bare `slate-*` class, and every colour is legible in both themes.
+- [x] A theme control offers System, Light and Dark, defaults to System, and persists the choice. The resolved theme is applied before first paint by a small inline script, so there is no flash of the wrong theme.
+- [x] Semantic colours (full, overdue, error) have per-theme values rather than inversions, and contrast is checked in both themes.
+- [x] One variable typeface (two only if they have clearly distinct roles) recorded in `DESIGN.md`, self-hosted (a committed `woff2` or a pinned `@fontsource-variable/*` package) with `font-display: swap`, `latin` subset, a preload and a fallback stack. Counts and due dates use `tabular-nums`.
+- [x] Motion rules recorded: animation only answers a user action, `prefers-reduced-motion` is honoured, and no reflow animation is placed on a draggable card.
+- [x] Playwright installed and configured, with a smoke spec that loads the app and asserts zero third-party network requests on first paint (this is also the font-hosting check).
+- [x] `impeccable shot` at 320, 768, 1024 and 1440 renders the existing board list with the token layer applied.
 
 **Verification:**
-- [ ] Tests pass: FE (`npm run typecheck`, `npm run lint`, `npm test`, `npm run build`)
-- [ ] E2E passes: `npm run test:e2e` (smoke spec, back end up)
-- [ ] Build succeeds: FE
-- [ ] Manual check: devtools network shows no third-party requests; `DESIGN.md` names every token the existing UI uses
+- [x] Tests pass: FE (`npm run typecheck`, `npm run lint`, `npm test`, `npm run build`): 33 tests, 0 failures; coverage 94.18% lines (81/86), above the 90.2% ratchet
+- [x] E2E passes: `npm run test:e2e` (smoke spec, back end up): 1 passed, zero third-party requests, Geist loaded locally
+- [x] Build succeeds: FE (`vite build`)
+- [x] Manual check: devtools network shows no third-party requests (asserted in the smoke spec); `DESIGN.md` names every token the existing UI uses. Screenshots at 320/768/1024/1440, dark and menu states are in `.impeccable/review/22a/`
 
 **Dependencies:** Tasks 3, 7
 
