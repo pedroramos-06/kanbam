@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { Button } from '@/components/ui/button'
 import { boardsQueryKey, createBoard, listBoards } from '../api/boards'
 import { ApiError } from '../api/client'
 
@@ -45,20 +46,20 @@ export default function BoardList() {
           </label>
           <input
             id="board-name"
-            className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-foreground outline-none transition-colors duration-[var(--duration-fast)] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-foreground outline-none transition-colors duration-fast ease-standard focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring"
             value={name}
             onChange={(event) => setName(event.target.value)}
             maxLength={60}
             required
           />
         </div>
-        <button
+        <Button
           type="submit"
-          className="w-full rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground transition-colors duration-[var(--duration-fast)] hover:bg-primary/90 disabled:opacity-60 sm:w-auto"
+          className="w-full sm:w-auto"
           disabled={create.isPending}
         >
           Create board
-        </button>
+        </Button>
       </form>
 
       {formError ? (

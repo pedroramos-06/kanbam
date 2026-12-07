@@ -44,6 +44,7 @@ describe('ThemeToggle', () => {
 
     openMenu()
 
+    expect(screen.getByRole('group', { name: 'Theme' })).toBeInTheDocument()
     expect(screen.getByRole('menuitemradio', { name: 'System' })).toHaveAttribute(
       'aria-checked',
       'true',

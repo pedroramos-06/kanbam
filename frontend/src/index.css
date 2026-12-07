@@ -56,6 +56,25 @@
   --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08);
 }
 
+@theme {
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@utility duration-fast {
+  --tw-duration: var(--duration-fast);
+  transition-duration: var(--duration-fast);
+}
+
+@utility duration-base {
+  --tw-duration: var(--duration-base);
+  transition-duration: var(--duration-base);
+}
+
+@utility duration-slow {
+  --tw-duration: var(--duration-slow);
+  transition-duration: var(--duration-slow);
+}
+
 :root {
   color-scheme: light;
 
@@ -84,8 +103,8 @@
   --full: #b45309;
   --full-surface: #fef3c7;
   --full-foreground: #92400e;
-  --overdue: #b45309;
-  --error: #dc2626;
+  --overdue: var(--full);
+  --error: var(--destructive);
 
   /* Shape: 6px controls, 8px cards, 10px panels. */
   --radius-control: 0.375rem;
@@ -93,20 +112,10 @@
   --radius-panel: 0.625rem;
   --radius: var(--radius-control);
 
-  /* Spacing rhythm: 4px base, 8px stack, 16px gutter, 32px page. */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-page: var(--space-8);
-
   /* Motion: one quick state change, one standard, one panel entrance. */
   --duration-fast: 120ms;
   --duration-base: 180ms;
   --duration-slow: 240ms;
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 
 .dark {
@@ -135,8 +144,8 @@
   --full: #f0b429;
   --full-surface: #2a2110;
   --full-foreground: #f0b429;
-  --overdue: #f0b429;
-  --error: #f87171;
+  --overdue: var(--full);
+  --error: var(--destructive);
 
   /* Repeated so each theme is a self-contained token set. */
   --radius-control: 0.375rem;
@@ -144,18 +153,9 @@
   --radius-panel: 0.625rem;
   --radius: var(--radius-control);
 
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-page: var(--space-8);
-
   --duration-fast: 120ms;
   --duration-base: 180ms;
   --duration-slow: 240ms;
-  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
 }
 
 @layer base {

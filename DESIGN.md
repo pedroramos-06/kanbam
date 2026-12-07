@@ -150,7 +150,7 @@ The shell is a centered column, max-width 80rem, with 2rem (32px) page padding a
 
 The board view (Task 22b) will use three equal columns with a 16px gutter and horizontal scroll with snap below 1024px. Columns are never stacked on a phone: a kanban board that becomes a vertical list stops being a board.
 
-**The Page Rhythm Rule.** 32px around the page, 16px between groups, 8px inside a group. Spacing tightens by halving, never by guessing.
+**The Page Rhythm Rule.** 32px around the page, 16px between groups, 8px inside a group. Spacing tightens by halving, never by guessing. The scale is Tailwind's default 4px unit (`p-8`, `gap-4`, `gap-2`); there are no custom spacing tokens.
 
 ## Elevation & Depth
 
@@ -171,12 +171,12 @@ Controls are 6px, cards are 8px, panels are 10px. Borders are full, 1px, and dra
 ### Buttons
 - **Shape:** 6px radius, 32px height, 12px horizontal padding.
 - **Primary:** Signal Blue background, Snow text on light and Ground text on dark, 14px/500 label.
-- **Hover / Focus:** hover at 90% primary; a 3px ring at 50% ring colour on `:focus-visible`; disabled at 60% opacity.
+- **Hover / Focus:** hover at 90% primary; a 3px solid ring in the ring colour on `:focus-visible`; disabled at 60% opacity.
 - **Ghost / Icon:** transparent at rest, Soft Signal or Muted surface on hover, 32px square. The theme trigger is a ghost icon button with `aria-label="Theme"`.
 
 ### Inputs / Fields
 - **Style:** Paper Ground background, 1px Input Line, 6px radius, 6px 12px padding, Ink text.
-- **Focus:** border shifts to Signal Blue and a 3px ring at 50% ring colour appears.
+- **Focus:** border shifts to Signal Blue and a 3px solid ring in the ring colour appears.
 - **Error:** Error Red text; the message is always text, never a red border alone.
 
 ### Cards / Containers
@@ -225,9 +225,8 @@ The CSS variables below are the normative source; the frontmatter records the va
 | `--overdue` | Overdue date (Task 23) |
 | `--error` | Error text (future error surfaces) |
 | `--radius-control` / `--radius-card` / `--radius-panel` / `--radius` | 6px / 8px / 10px and the shadcn compatibility alias |
-| `--space-1` to `--space-8`, `--space-page` | 4 / 8 / 12 / 16 / 24 / 32px rhythm |
-| `--duration-fast` / `--duration-base` / `--duration-slow` | 120 / 180 / 240ms |
-| `--ease-standard` | Default easing |
+| `--duration-fast` / `--duration-base` / `--duration-slow` | 120 / 180 / 240ms, exposed as Tailwind `duration-fast` / `duration-base` / `duration-slow` |
+| `--ease-standard` | Default easing, exposed as Tailwind `ease-standard` |
 | `--shadow-card` | The one card and menu shadow, exposed as Tailwind `shadow-card` |
 | `--font-sans` | The Geist stack, exposed as Tailwind `font-sans` |
 

@@ -192,7 +192,7 @@ None. Resolved by Pedro:
 1. **ArchUnit** (`archunit-junit5`, test scope) is approved for Task 10.
 2. **Coverage tooling:** JaCoCo and `@vitest/coverage-v8` are approved now. Task 4 stays in the plan, and coverage numbers are recorded in `CONSTRAINTS.md` at Checkpoint A.
 3. **Single-card delete** keeps the confirmation prompt (Task 25, `UI-8`).
-4. **shadcn/ui on Radix primitives** is approved, vendored into `src/components/ui/`, together with `lucide-react`, `tw-animate-css` and `sonner` (2026-12-06).
+4. **shadcn/ui on Radix primitives** is approved, vendored into `src/components/ui/`, together with `lucide-react`, `tw-animate-css` and `sonner` (2026-12-06). Task 22a adds `class-variance-authority` 0.7.1 (vendored component variants), `cn` 0.5.2 (shadcn's class merge, replacing `clsx` + `tailwind-merge`) and `radix-ui` 1.8.3 (the umbrella package behind those primitives).
 5. **Motion is CSS only.** `tw-animate-css` plus `@dnd-kit` transforms; no `motion`/`framer-motion` (2026-12-06).
 6. **Impeccable replaces `frontend-design`.** `PRODUCT.md` is a pointer to `SPEC.md`, `DESIGN.md` owns the visual contract, `audit` findings are advisory (2026-12-06).
 7. **Playwright moves to Task 22a** so Impeccable's screenshot and audit loop works from the first UI task (2026-12-06).

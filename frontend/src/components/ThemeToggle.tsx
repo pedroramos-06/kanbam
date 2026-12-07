@@ -66,7 +66,11 @@ export default function ThemeToggle() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>Theme</DropdownMenuLabel>
-        <DropdownMenuRadioGroup value={preference} onValueChange={handleChange}>
+        <DropdownMenuRadioGroup
+          value={preference}
+          onValueChange={handleChange}
+          aria-label="Theme"
+        >
           {options.map(({ value, label, Icon }) => (
             <DropdownMenuRadioItem key={value} value={value}>
               <Icon aria-hidden="true" />
