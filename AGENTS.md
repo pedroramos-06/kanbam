@@ -18,7 +18,7 @@ Work in task-number order. Tasks marked `(plan)` in `tasks/plan.md` are proposal
 ## Stack
 
 - **Back end:** Java 21, Maven wrapper, Spring Boot (Web, Validation, Data JPA), Flyway, H2 in file mode. Tests: JUnit 5, Spring Boot Test, MockMvc. Test-scope extras approved: ArchUnit (`archunit-junit5`), JaCoCo.
-- **Front end:** Vite, React, TypeScript (`strict: true`), `@dnd-kit`, TanStack Query, Tailwind CSS, shadcn/ui on Radix primitives (vendored in `src/components/ui/`), `lucide-react`, `tw-animate-css`, `sonner`. Tests: Vitest + React Testing Library, Playwright. Approved extra: `@vitest/coverage-v8`.
+- **Front end:** Vite, React, TypeScript (`strict: true`), `@dnd-kit`, TanStack Query, Tailwind CSS, shadcn/ui on Radix primitives (vendored in `src/components/ui/`), `class-variance-authority`, `cn` (class merging — the approved replacement for `clsx` + `tailwind-merge`), `lucide-react`, `tw-animate-css`, `sonner`. Tests: Vitest + React Testing Library, Playwright. Approved extra: `@vitest/coverage-v8`.
 - **Runtime:** back end `127.0.0.1:8080`, front end `localhost:5173`. Vite proxies `/api` to the back end (no CORS config).
 - All versions pinned exactly (`pom.xml`, `package.json` + lockfile). Look up the Spring Boot version at scaffold time; do not guess "latest".
 - No front-end router (not in the stack). The selected board lives in React state.

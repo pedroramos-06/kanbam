@@ -49,7 +49,7 @@ Build a localhost Kanban app, with a React + TypeScript front end and a Spring B
 | Back end | Java 21, Spring Boot (Web, Validation, Data JPA), Flyway, H2 (file mode) |
 | Back-end tests | JUnit 5, Spring Boot Test, MockMvc |
 | Front end | React, TypeScript (`strict: true`), Vite |
-| Front-end libs | `@dnd-kit` (drag and drop, including keyboard sensor), TanStack Query, Tailwind CSS, shadcn/ui on Radix primitives (vendored in `src/components/ui/`), `lucide-react` (icons), `tw-animate-css` (CSS keyframe motion), `sonner` (toasts) |
+| Front-end libs | `@dnd-kit` (drag and drop, including keyboard sensor), TanStack Query, Tailwind CSS, shadcn/ui on Radix primitives (vendored in `src/components/ui/`), `class-variance-authority` and `cn` (component variants and class merging), `lucide-react` (icons), `tw-animate-css` (CSS keyframe motion), `sonner` (toasts) |
 | Front-end tests | Vitest + React Testing Library; Playwright for end-to-end |
 | Runtime | Back end on `127.0.0.1:8080`, front end on `localhost:5173` |
 
