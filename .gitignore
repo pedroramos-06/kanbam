@@ -7,8 +7,9 @@
 /.opencode/skills/impeccable/
 /.agents/skills/impeccable/
 
-# Impeccable runtime state and per-machine config.
-# PRODUCT.md and DESIGN.md stay committed: they are project artefacts, not tooling.
+# Impeccable runtime state (regenerated, machine-local).
+# PRODUCT.md, DESIGN.md, .impeccable/design.json, surfaces/ and config.json are
+# project artefacts and stay tracked.
 /.impeccable/questions/
 /.impeccable/mocks/
 /.impeccable/build/

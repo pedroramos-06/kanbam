@@ -12,14 +12,22 @@ colors:
   ink-dark: "#e6eaf0"
   muted-ink-light: "#475569"
   muted-ink-dark: "#9aa6b6"
+  muted-surface-light: "#f1f5f9"
+  muted-surface-dark: "#10161e"
+  input-line-light: "#64748b"
+  input-line-dark: "#7c8a9e"
   accent-light: "#2563eb"
   accent-dark: "#7aa7ff"
   accent-soft-light: "#eff6ff"
   accent-soft-dark: "#1b2533"
+  accent-soft-ink-light: "#1d4ed8"
+  accent-soft-ink-dark: "#bfd3ff"
   amber-light: "#b45309"
   amber-dark: "#f0b429"
   amber-surface-light: "#fef3c7"
   amber-surface-dark: "#2a2110"
+  amber-ink-light: "#92400e"
+  amber-ink-dark: "#f0b429"
   red-light: "#dc2626"
   red-dark: "#f87171"
 typography:
@@ -44,6 +52,11 @@ typography:
     fontSize: "0.875rem"
     fontWeight: 500
     lineHeight: "1.25rem"
+  caption:
+    fontFamily: "Geist Variable, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 500
+    lineHeight: "1rem"
 rounded:
   control: "6px"
   card: "8px"
@@ -62,6 +75,12 @@ components:
     rounded: "{rounded.control}"
     padding: "0 12px"
     height: "32px"
+  button-outline:
+    backgroundColor: "{colors.ground-light}"
+    textColor: "{colors.ink-light}"
+    rounded: "{rounded.control}"
+    padding: "0 12px"
+    height: "32px"
   button-ghost:
     backgroundColor: "transparent"
     textColor: "{colors.ink-light}"
@@ -77,11 +96,16 @@ components:
     textColor: "{colors.ink-light}"
     rounded: "{rounded.card}"
     padding: "8px 16px"
+  menu-content:
+    backgroundColor: "{colors.surface-light}"
+    textColor: "{colors.ink-light}"
+    rounded: "{rounded.card}"
+    padding: "4px"
   menu-item:
     backgroundColor: "transparent"
     textColor: "{colors.ink-light}"
     rounded: "{rounded.control}"
-    padding: "4px 6px"
+    padding: "4px 32px 4px 6px"
 ---
 
 # Design System: Kanban
@@ -92,7 +116,7 @@ components:
 
 Kanban is an Operate surface: the user is between builds, glancing at what is in flight, moving a card, and trusting the server's answer. The design is the category standard played straight — the most familiar, best-built version of a kanban board — so the one unusual thing, the hard WIP limit, reads as a fact rather than a feature. Familiarity is not blandness here; it is the point. Every affordance should feel like it has always worked this way.
 
-The system is quiet and precise. One workhorse sans, one accent, one soft shadow, and hairline separation. Light and dark are two complete token sets, not one inverted into the other: semantic colours are chosen per theme and checked for contrast in both. Nothing is decorative for its own sake. The board list inherits the system without being redesigned; the board view (Task 22b) is where the signature capacity meter will land.
+The system is quiet and precise. One workhorse sans, one accent, one soft shadow, and hairline separation. Light and dark are two complete token sets, not one inverted into the other: semantic colours are chosen per theme and checked for contrast in both. Nothing is decorative for its own sake. The shell, the board list, and the theme control already carry this system; the board view (Task 22b, not yet built) inherits it and adds the one signature move, the capacity meter.
 
 **Key Characteristics:**
 - One typeface, Geist, at a small, confident scale.
@@ -100,26 +124,30 @@ The system is quiet and precise. One workhorse sans, one accent, one soft shadow
 - Amber marks full and overdue; red marks errors only.
 - Both themes ship; System, Light and Dark are all first-class.
 - State is never colour alone; every mark carries text or an icon.
+- The capacity meter is the only signature move; it does not grow into decoration.
 
 ## Colors
 
-The palette is a cool, low-noise workspace: paper ground, snow surfaces, ink text, one blue accent, and amber reserved for capacity. Values are defined twice in `frontend/src/index.css`, under `:root` and `.dark`.
+The palette is a cool, low-noise workspace: paper ground, snow surfaces, ink text, one blue accent, and amber reserved for capacity. Values are defined twice in `frontend/src/index.css`, under `:root` and `.dark`, and reach components only through the semantic token names in `@theme inline`.
 
 ### Primary
-- **Signal Blue** (`#2563eb` light / `#7aa7ff` dark): the only accent. Primary buttons, focus rings, selected states, and the future capacity meter's filled segments. On dark, the accent lightens and its foreground flips to ground so text stays legible.
+- **Signal Blue** (`#2563eb` light / `#7aa7ff` dark): the only accent. Primary buttons, focus rings, selected states, and the capacity meter's filled segments. On dark, the accent lightens and its foreground flips to ground so text stays legible.
 - **Soft Signal** (`#eff6ff` light / `#1b2533` dark): the accent's tinted hover and menu-highlight surface, never a large background.
+- **Soft Signal Ink** (`#1d4ed8` light / `#bfd3ff` dark): the text and icon colour that sits on Soft Signal.
 
 ### Neutral
-- **Paper Ground** (`#f8fafc` light / `#0b0f14` dark): the page.
-- **Snow Surface** (`#ffffff` light / `#161c25` dark): cards, menus, and inputs' raised surfaces.
+- **Paper Ground** (`#f8fafc` light / `#0b0f14` dark): the page and form-field fill.
+- **Snow Surface** (`#ffffff` light / `#161c25` dark): cards, menus, and popovers.
+- **Quiet Muted** (`#f1f5f9` light / `#10161e` dark): the ghost-button hover surface and quiet fills.
 - **Hairline** (`#e2e8f0` light / `#232b36` dark): borders and separators. Decorative only; never the only cue for an input boundary.
+- **Input Line** (`#64748b` light / `#7c8a9e` dark): the stronger boundary on form controls, so a field is identifiable without relying on the hairline.
 - **Ink** (`#0f172a` light / `#e6eaf0` dark): primary text.
 - **Muted Ink** (`#475569` light / `#9aa6b6` dark): secondary text, labels, empty states.
-- **Input Line** (`#64748b` light / `#7c8a9e` dark): the stronger boundary on form controls, so a field is identifiable without relying on the hairline.
 
 ### Semantic
 - **Full Amber** (`#b45309` light / `#f0b429` dark): the full column marker and overdue dates. The light value is dark enough for text on Paper Ground; the dark value is bright enough for text on Ground.
 - **Amber Surface** (`#fef3c7` light / `#2a2110` dark): the tinted pill behind the full marker.
+- **Amber Ink** (`#92400e` light / `#f0b429` dark): the text on Amber Surface.
 - **Error Red** (`#dc2626` light / `#f87171` dark): errors only. Never used for WIP or overdue state.
 
 ### Named Rules
@@ -139,6 +167,7 @@ The palette is a cool, low-noise workspace: paper ground, snow surfaces, ink tex
 - **Title** (600, 1.125rem/1.75rem): section headings such as `Boards`.
 - **Body** (400, 1rem/1.5rem): board rows and prose.
 - **Label** (500, 0.875rem/1.25rem): form labels, buttons, menu items, and error messages.
+- **Caption** (500, 0.75rem/1rem): menu group labels such as `Theme`.
 - **Numeric** (400–600, tabular): column counts, limits, and due dates use `tabular-nums` so digits do not shift.
 
 ### Named Rules
@@ -146,15 +175,15 @@ The palette is a cool, low-noise workspace: paper ground, snow surfaces, ink tex
 
 ## Layout
 
-The shell is a centered column, max-width 80rem, with 2rem (32px) page padding at `sm` and above and 1.5rem (24px) below it. The header holds the title at the left and the theme control at the right. The board list is a single column of full-width rows with an 8px stack gap; the create form uses a 16px gutter.
+The shell is a centered column, max-width 80rem, with 2rem (32px) page padding at `sm` and above and 1.5rem (24px) below it. The header holds the title at the left and the theme control at the right, with a 16px gap. The board list sits 32px below the header as a single column of full-width rows with an 8px stack gap; the create form uses a 12px inner gap and switches from stacked to inline at `sm`.
 
-The board view (Task 22b) will use three equal columns with a 16px gutter and horizontal scroll with snap below 1024px. Columns are never stacked on a phone: a kanban board that becomes a vertical list stops being a board.
+The board view (Task 22b) uses three equal columns with a 16px gutter and horizontal scroll with snap below 1024px. Columns are never stacked on a phone: a kanban board that becomes a vertical list stops being a board.
 
 **The Page Rhythm Rule.** 32px around the page, 16px between groups, 8px inside a group. Spacing tightens by halving, never by guessing. The scale is Tailwind's default 4px unit (`p-8`, `gap-4`, `gap-2`); there are no custom spacing tokens.
 
 ## Elevation & Depth
 
-The system is flat with one soft card shadow: `0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08)`. Cards, board rows, and menus use it. Everything else separates with a 1px hairline or a tonal surface change. There are no glows, no coloured halos, and no second shadow vocabulary.
+The system is flat with one soft card shadow: `0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08)`. Cards, board rows, and menus use it. Menus add a 1px `foreground/10` ring on top, which is a boundary, not a second shadow. Everything else separates with a 1px hairline or a tonal surface change. There are no glows, no coloured halos, and no second shadow vocabulary.
 
 ### Shadow Vocabulary
 - **Card** (`0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08)`): board rows, cards, and popover menus.
@@ -164,15 +193,16 @@ The system is flat with one soft card shadow: `0 1px 2px rgb(15 23 42 / 0.06), 0
 
 ## Shapes
 
-Controls are 6px, cards are 8px, panels are 10px. Borders are full, 1px, and drawn on all sides; there are no one-sided bars, inset strips, or decorative rules. No gradients, textures, stamps, or custom scrollbars. The form language is the familiar rounded rectangle, executed precisely.
+Controls are 6px, cards and menus are 8px, panels are 10px. Borders are full, 1px, and drawn on all sides; there are no one-sided bars, inset strips, or decorative rules. No gradients, textures, stamps, or custom scrollbars. The form language is the familiar rounded rectangle, executed precisely.
 
 ## Components
 
 ### Buttons
 - **Shape:** 6px radius, 32px height, 12px horizontal padding.
-- **Primary:** Signal Blue background, Snow text on light and Ground text on dark, 14px/500 label.
-- **Hover / Focus:** hover at 90% primary; a 3px solid ring in the ring colour on `:focus-visible`; disabled at 60% opacity.
-- **Ghost / Icon:** transparent at rest, Soft Signal or Muted surface on hover, 32px square. The theme trigger is a ghost icon button with `aria-label="Theme"`.
+- **Primary:** Signal Blue background, Snow text on light and Ground text on dark, 14px/500 label; hover at 90% primary.
+- **Outline:** Paper Ground background, 1px Hairline border, Ink text; hover fills Quiet Muted.
+- **Ghost / Icon:** transparent at rest, Quiet Muted on hover, 32px square. The theme trigger is a ghost icon button with `aria-label="Theme"`.
+- **Focus:** a 3px solid ring in the ring colour on `:focus-visible`; disabled at 60% opacity.
 
 ### Inputs / Fields
 - **Style:** Paper Ground background, 1px Input Line, 6px radius, 6px 12px padding, Ink text.
@@ -209,7 +239,7 @@ The CSS variables below are the normative source; the frontmatter records the va
 
 | Token | Role |
 |---|---|
-| `--background` | Page ground |
+| `--background` | Page ground and field fill |
 | `--foreground` | Primary text |
 | `--card` / `--card-foreground` | Raised card surface and its text |
 | `--popover` / `--popover-foreground` | Menu surface and its text |
@@ -223,7 +253,7 @@ The CSS variables below are the normative source; the frontmatter records the va
 | `--ring` | Focus ring |
 | `--full` / `--full-surface` / `--full-foreground` | Full-column marker (board view, Task 22b) |
 | `--overdue` | Overdue date (Task 23) |
-| `--error` | Error text (future error surfaces) |
+| `--error` | Error text |
 | `--radius-control` / `--radius-card` / `--radius-panel` / `--radius` | 6px / 8px / 10px and the shadcn compatibility alias |
 | `--duration-fast` / `--duration-base` / `--duration-slow` | 120 / 180 / 240ms, exposed as Tailwind `duration-fast` / `duration-base` / `duration-slow` |
 | `--ease-standard` | Default easing, exposed as Tailwind `ease-standard` |

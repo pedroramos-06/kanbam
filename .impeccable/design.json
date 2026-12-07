@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T22:31:00-03:00",
+  "title": "Design System: Kanban",
+  "extensions": {
+    "colorMeta": {
+      "ground-light": { "role": "neutral", "displayName": "Paper Ground (light)", "canonical": "#f8fafc", "tonalRamp": ["#111212", "#28292a", "#414244", "#5c5e5f", "#797a7c", "#97989a", "#b6b7b9", "#d7d7d8"] },
+      "ground-dark": { "role": "neutral", "displayName": "Paper Ground (dark)", "canonical": "#0b0f14", "tonalRamp": ["#0f1215", "#25292f", "#3e4349", "#595e65", "#757b82", "#9399a0", "#b3b8bd", "#d5d8db"] },
+      "surface-light": { "role": "neutral", "displayName": "Snow Surface (light)", "canonical": "#ffffff", "tonalRamp": ["#121212", "#292929", "#424242", "#5d5d5d", "#7a7a7a", "#989898", "#b7b7b7", "#d7d7d7"] },
+      "surface-dark": { "role": "neutral", "displayName": "Snow Surface (dark)", "canonical": "#161c25", "tonalRamp": ["#0e1217", "#232932", "#3c434d", "#575e69", "#737b86", "#9199a5", "#b2b8c1", "#d4d8dd"] },
+      "hairline-light": { "role": "neutral", "displayName": "Hairline (light)", "canonical": "#e2e8f0", "tonalRamp": ["#0f1215", "#25292f", "#3e4349", "#595e65", "#757b82", "#9399a0", "#b3b8bd", "#d5d8db"] },
+      "hairline-dark": { "role": "neutral", "displayName": "Hairline (dark)", "canonical": "#232b36", "tonalRamp": ["#0e1218", "#222934", "#3a434f", "#555e6b", "#727b88", "#8f99a7", "#b1b8c2", "#d4d8de"] },
+      "ink-light": { "role": "neutral", "displayName": "Ink (light)", "canonical": "#0f172a", "tonalRamp": ["#0d111c", "#20283b", "#384258", "#535d75", "#6f7a93", "#8d98b2", "#afb7cb", "#d2d7e2"] },
+      "ink-dark": { "role": "neutral", "displayName": "Ink (dark)", "canonical": "#e6eaf0", "tonalRamp": ["#101214", "#26292d", "#3f4347", "#5a5e63", "#777b80", "#95989e", "#b5b7bc", "#d6d7da"] },
+      "muted-ink-light": { "role": "neutral", "displayName": "Muted Ink (light)", "canonical": "#475569", "tonalRamp": ["#0b121b", "#1e293a", "#364356", "#505f73", "#6d7b91", "#8a9ab0", "#adb8c9", "#d1d8e2"] },
+      "muted-ink-dark": { "role": "neutral", "displayName": "Muted Ink (dark)", "canonical": "#9aa6b6", "tonalRamp": ["#0d1219", "#212a35", "#394351", "#545f6d", "#707b8b", "#8e99a9", "#afb8c4", "#d3d8df"] },
+      "muted-surface-light": { "role": "neutral", "displayName": "Quiet Muted (light)", "canonical": "#f1f5f9", "tonalRamp": ["#101213", "#26292c", "#404346", "#5b5e61", "#777b7e", "#95999c", "#b5b8ba", "#d6d8d9"] },
+      "muted-surface-dark": { "role": "neutral", "displayName": "Quiet Muted (dark)", "canonical": "#10161e", "tonalRamp": ["#0e1217", "#232932", "#3c434c", "#575e68", "#737b86", "#9199a4", "#b2b8c0", "#d4d8dc"] },
+      "input-line-light": { "role": "neutral", "displayName": "Input Line (light)", "canonical": "#64748b", "tonalRamp": ["#0b121c", "#1d293c", "#354358", "#4f5f75", "#6b7c93", "#899ab2", "#acb8cb", "#d1d8e2"] },
+      "input-line-dark": { "role": "neutral", "displayName": "Input Line (dark)", "canonical": "#7c8a9e", "tonalRamp": ["#0c121b", "#1f2939", "#374355", "#515f71", "#6e7b8f", "#8b99ae", "#adb8c8", "#d2d8e1"] },
+      "accent-light": { "role": "primary", "displayName": "Signal Blue (light)", "canonical": "#2563eb", "tonalRamp": ["#000049", "#000089", "#0029b2", "#104dd4", "#2f6ef7", "#4c8fff", "#81b5ff", "#bad8ff"] },
+      "accent-dark": { "role": "primary", "displayName": "Signal Blue (dark)", "canonical": "#7aa7ff", "tonalRamp": ["#010c35", "#032066", "#173c8a", "#3259aa", "#4d77cb", "#6a96ed", "#95b7f8", "#c5d8fd"] },
+      "accent-soft-light": { "role": "primary", "displayName": "Soft Signal (light)", "canonical": "#eff6ff", "tonalRamp": ["#0f1215", "#25292f", "#3d434a", "#585e66", "#757b83", "#9299a1", "#b3b8be", "#d5d8db"] },
+      "accent-soft-dark": { "role": "primary", "displayName": "Soft Signal (dark)", "canonical": "#1b2533", "tonalRamp": ["#0c121a", "#202937", "#384353", "#535f6f", "#6f7b8c", "#8d99ab", "#afb8c6", "#d2d8e0"] },
+      "accent-soft-ink-light": { "role": "primary", "displayName": "Soft Signal Ink (light)", "canonical": "#1d4ed8", "tonalRamp": ["#010049", "#02008a", "#0427b3", "#1b4bd5", "#366cf8", "#528dff", "#84b4ff", "#bbd7ff"] },
+      "accent-soft-ink-dark": { "role": "primary", "displayName": "Soft Signal Ink (dark)", "canonical": "#bfd3ff", "tonalRamp": ["#091123", "#1a2747", "#324165", "#4c5d83", "#687aa2", "#8598c1", "#a9b7d7", "#cfd8e9"] },
+      "amber-light": { "role": "semantic", "displayName": "Full Amber (light)", "canonical": "#b45309", "tonalRamp": ["#2c0000", "#570000", "#7a1c00", "#9b3c00", "#bc5b18", "#de793d", "#efa379", "#f9cdb6"] },
+      "amber-dark": { "role": "semantic", "displayName": "Full Amber (dark)", "canonical": "#f0b429", "tonalRamp": ["#240800", "#4a1800", "#693300", "#875000", "#a76e00", "#c78d00", "#dbb05c", "#ecd4a9"] },
+      "amber-surface-light": { "role": "semantic", "displayName": "Amber Surface (light)", "canonical": "#fef3c7", "tonalRamp": ["#161101", "#312803", "#4c421b", "#675e36", "#857a52", "#a3996f", "#bfb899", "#dcd8c7"] },
+      "amber-surface-dark": { "role": "semantic", "displayName": "Amber Surface (dark)", "canonical": "#2a2110", "tonalRamp": ["#161108", "#302818", "#4b412f", "#675c49", "#847965", "#a29783", "#bfb6a7", "#dcd7ce"] },
+      "amber-ink-light": { "role": "semantic", "displayName": "Amber Ink (light)", "canonical": "#92400e", "tonalRamp": ["#290200", "#520700", "#742400", "#944211", "#b56034", "#d77e52", "#e9a585", "#f5cebc"] },
+      "amber-ink-dark": { "role": "semantic", "displayName": "Amber Ink (dark)", "canonical": "#f0b429", "tonalRamp": ["#240800", "#4a1800", "#693300", "#875000", "#a76e00", "#c78d00", "#dbb05c", "#ecd4a9"] },
+      "red-light": { "role": "semantic", "displayName": "Error Red (light)", "canonical": "#dc2626", "tonalRamp": ["#390000", "#6d0000", "#950000", "#b90000", "#dd2727", "#ff5047", "#ff8c7f", "#ffc2b9"] },
+      "red-dark": { "role": "semantic", "displayName": "Error Red (dark)", "canonical": "#f87171", "tonalRamp": ["#310000", "#600000", "#850013", "#a7242f", "#ca474b", "#ed6768", "#fc9794", "#ffc7c4"] }
+    },
+    "typographyMeta": {
+      "heading": { "displayName": "Heading", "purpose": "App title and board name." },
+      "title": { "displayName": "Title", "purpose": "Section headings such as Boards." },
+      "body": { "displayName": "Body", "purpose": "Board rows and prose." },
+      "label": { "displayName": "Label", "purpose": "Form labels, buttons, menu items and error messages." },
+      "caption": { "displayName": "Caption", "purpose": "Menu group labels such as Theme." }
+    },
+    "shadows": [
+      { "name": "card", "value": "0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08)", "purpose": "The only shadow: board rows, cards and popover menus." }
+    ],
+    "motion": [
+      { "name": "duration-fast", "value": "120ms", "purpose": "State changes such as hover and focus." },
+      { "name": "duration-base", "value": "180ms", "purpose": "Standard transitions." },
+      { "name": "duration-slow", "value": "240ms", "purpose": "Panel and menu entrances." },
+      { "name": "ease-standard", "value": "cubic-bezier(0.2, 0, 0, 1)", "purpose": "Default easing for every transition." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single accent action, such as Create board. 32px tall, 6px radius.",
+      "html": "<button class=\"ds-btn-primary\">Create board</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid transparent; border-radius: var(--radius-control); background: var(--primary); color: var(--primary-foreground); font-family: var(--font-sans); font-size: 0.875rem; font-weight: 500; line-height: 1.25rem; white-space: nowrap; cursor: pointer; transition: background-color 120ms var(--ease-standard), transform 120ms var(--ease-standard); } .ds-btn-primary:hover { background: color-mix(in oklch, var(--primary) 90%, transparent); } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:disabled { opacity: 0.6; pointer-events: none; }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary action with a full hairline border on the paper ground.",
+      "html": "<button class=\"ds-btn-outline\">Cancel</button>",
+      "css": ".ds-btn-outline { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 0.875rem; font-weight: 500; line-height: 1.25rem; white-space: nowrap; cursor: pointer; transition: background-color 120ms var(--ease-standard); } .ds-btn-outline:hover { background: var(--muted); } .ds-btn-outline:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); } .ds-btn-outline:active { transform: translateY(1px); }"
+    },
+    {
+      "name": "Ghost Icon Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "The theme trigger: a 32px square icon button with an accessible name.",
+      "html": "<button class=\"ds-btn-ghost\" aria-label=\"Theme\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/></svg></button>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid transparent; border-radius: var(--radius-control); background: transparent; color: var(--foreground); cursor: pointer; transition: background-color 120ms var(--ease-standard); } .ds-btn-ghost:hover { background: var(--muted); } .ds-btn-ghost:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Board name field: paper fill, input-line boundary, blue focus ring.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Board name</span><input class=\"ds-input\" value=\"Product launch\" /></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 4px; font-family: var(--font-sans); } .ds-field-label { font-size: 0.875rem; font-weight: 500; line-height: 1.25rem; color: var(--foreground); } .ds-input { width: 100%; box-sizing: border-box; border: 1px solid var(--input); border-radius: var(--radius-control); background: var(--background); color: var(--foreground); padding: 6px 12px; font-family: var(--font-sans); font-size: 1rem; line-height: 1.5rem; outline: none; transition: border-color 120ms var(--ease-standard), box-shadow 120ms var(--ease-standard); } .ds-input:focus-visible { border-color: var(--ring); box-shadow: 0 0 0 3px var(--ring); }"
+    },
+    {
+      "name": "Board Row",
+      "kind": "card",
+      "refersTo": "board-row",
+      "description": "A full-width board entry on the list: snow surface, hairline border, one card shadow.",
+      "html": "<div class=\"ds-board-row\">Product launch</div>",
+      "css": ".ds-board-row { display: flex; align-items: center; justify-content: space-between; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--card); color: var(--card-foreground); padding: 8px 16px; box-shadow: var(--shadow-card); font-family: var(--font-sans); font-size: 1rem; line-height: 1.5rem; }"
+    },
+    {
+      "name": "Theme Menu",
+      "kind": "nav",
+      "refersTo": "menu-content",
+      "description": "The theme popover: snow surface, 8px radius, one card shadow plus a 1px foreground/10 ring, with radio items and a check mark.",
+      "html": "<div class=\"ds-menu\" role=\"menu\" aria-label=\"Theme\"><div class=\"ds-menu-label\">Theme</div><button class=\"ds-menu-item\" role=\"menuitemradio\" aria-checked=\"true\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/></svg><span>System</span><svg class=\"ds-menu-check\" xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 6 9 17l-5-5\"/></svg></button><button class=\"ds-menu-item\" role=\"menuitemradio\" aria-checked=\"false\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2\"/><path d=\"M12 20v2\"/><path d=\"m4.93 4.93 1.41 1.41\"/><path d=\"m17.66 17.66 1.41 1.41\"/><path d=\"M2 12h2\"/><path d=\"M20 12h2\"/><path d=\"m6.34 17.66-1.41 1.41\"/><path d=\"m19.07 4.93-1.41 1.41\"/></svg><span>Light</span></button><button class=\"ds-menu-item\" role=\"menuitemradio\" aria-checked=\"false\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z\"/></svg><span>Dark</span></button></div>",
+      "css": ".ds-menu { width: 176px; box-sizing: border-box; padding: 4px; border-radius: var(--radius-card); background: var(--popover); color: var(--popover-foreground); font-family: var(--font-sans); box-shadow: var(--shadow-card), 0 0 0 1px color-mix(in oklch, var(--foreground) 10%, transparent); } .ds-menu-label { padding: 4px 6px; font-size: 0.75rem; font-weight: 500; line-height: 1rem; color: var(--muted-foreground); } .ds-menu-item { position: relative; display: flex; align-items: center; gap: 6px; width: 100%; box-sizing: border-box; padding: 4px 32px 4px 6px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--foreground); font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.25rem; text-align: left; cursor: default; outline: none; } .ds-menu-item:hover, .ds-menu-item:focus-visible { background: var(--accent); color: var(--accent-foreground); } .ds-menu-item svg { flex: none; } .ds-menu-check { position: absolute; right: 8px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Standing Board",
+    "overview": "Kanban is an Operate surface: the user is between builds, glancing at what is in flight, moving a card, and trusting the server's answer. The design is the category standard played straight — the most familiar, best-built version of a kanban board — so the one unusual thing, the hard WIP limit, reads as a fact rather than a feature. Familiarity is not blandness here; it is the point. Every affordance should feel like it has always worked this way.\n\nThe system is quiet and precise. One workhorse sans, one accent, one soft shadow, and hairline separation. Light and dark are two complete token sets, not one inverted into the other: semantic colours are chosen per theme and checked for contrast in both. Nothing is decorative for its own sake. The shell, the board list, and the theme control already carry this system; the board view (Task 22b, not yet built) inherits it and adds the one signature move, the capacity meter.",
+    "keyCharacteristics": [
+      "One typeface, Geist, at a small, confident scale.",
+      "One soft card shadow; depth otherwise comes from hairlines and tonal surfaces.",
+      "Amber marks full and overdue; red marks errors only.",
+      "Both themes ship; System, Light and Dark are all first-class.",
+      "State is never colour alone; every mark carries text or an icon.",
+      "The capacity meter is the only signature move; it does not grow into decoration."
+    ],
+    "rules": [
+      { "name": "The One Accent Rule", "body": "Signal Blue is the only accent. Its rarity is what makes it read as an action, not decoration.", "section": "colors" },
+      { "name": "The Amber Means Capacity Rule", "body": "Amber is reserved for full columns and overdue dates. Red never stands in for either.", "section": "colors" },
+      { "name": "The One Voice Rule", "body": "One typeface, no display face, no monospace costume. Emphasis comes from weight and size, never from a second family.", "section": "typography" },
+      { "name": "The Page Rhythm Rule", "body": "32px around the page, 16px between groups, 8px inside a group. Spacing tightens by halving, never by guessing.", "section": "layout" },
+      { "name": "The One Shadow Rule", "body": "If it is not a raised card or menu, it does not cast a shadow.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do use semantic tokens from `frontend/src/index.css` in every component; both themes resolve from the same names.",
+      "Do keep the one typeface and use `tabular-nums` for counts, limits, and due dates.",
+      "Do pair every state colour with text or an icon: `Full`, `Overdue`, a priority word, an error message.",
+      "Do keep one shadow and full 1px borders.",
+      "Do make every action reachable by keyboard with a visible focus ring and an accessible name.",
+      "Do self-host assets; first paint makes no third-party requests."
+    ],
+    "donts": [
+      "Don't use raw hex values or bare `slate-*` classes in components; that is what the token layer is for.",
+      "Don't use colour alone for full, overdue, priority, or error state.",
+      "Don't add gradients, textures, stamps, decorative rules, or custom scrollbars.",
+      "Don't add a second typeface, a JavaScript animation library, or ambient motion.",
+      "Don't animate reflow or layout on a draggable card; `@dnd-kit` owns its transform.",
+      "Don't style an over-limit or soft-warning state. It does not exist in this product.",
+      "Don't hide an action behind hover alone; every affordance is labelled and keyboard-reachable."
+    ]
+  }
+}
