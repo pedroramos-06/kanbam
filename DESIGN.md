@@ -116,7 +116,7 @@ components:
 
 Kanban is an Operate surface: the user is between builds, glancing at what is in flight, moving a card, and trusting the server's answer. The design is the category standard played straight — the most familiar, best-built version of a kanban board — so the one unusual thing, the hard WIP limit, reads as a fact rather than a feature. Familiarity is not blandness here; it is the point. Every affordance should feel like it has always worked this way.
 
-The system is quiet and precise. One workhorse sans, one accent, one soft shadow, and hairline separation. Light and dark are two complete token sets, not one inverted into the other: semantic colours are chosen per theme and checked for contrast in both. Nothing is decorative for its own sake. The shell, the board list, and the theme control already carry this system; the board view (Task 22b, not yet built) inherits it and adds the one signature move, the capacity meter.
+The system is quiet and precise. One workhorse sans, one accent, one soft shadow, and hairline separation. Light and dark are two complete token sets, not one inverted into the other: semantic colours are chosen per theme and checked for contrast in both. Nothing is decorative for its own sake. The shell, the board list, and the theme control already carry this system; the board view (Task 22b) inherits it and adds the one signature move, the capacity meter.
 
 **Key Characteristics:**
 - One typeface, Geist, at a small, confident scale.
@@ -177,7 +177,7 @@ The palette is a cool, low-noise workspace: paper ground, snow surfaces, ink tex
 
 The shell is a centered column, max-width 80rem, with 2rem (32px) page padding at `sm` and above and 1.5rem (24px) below it. The header holds the title at the left and the theme control at the right, with a 16px gap. The board list sits 32px below the header as a single column of full-width rows with an 8px stack gap; the create form uses a 12px inner gap and switches from stacked to inline at `sm`.
 
-The board view (Task 22b) uses three equal columns with a 16px gutter and horizontal scroll with snap below 1024px. Columns are never stacked on a phone: a kanban board that becomes a vertical list stops being a board.
+The board view (Task 22b) uses three equal columns with a 16px gutter and horizontal scroll with snap below 1024px. The scroller is keyboard-focusable with a visible focus ring, so columns beyond the first stay reachable without a pointer. Columns are never stacked on a phone: a kanban board that becomes a vertical list stops being a board.
 
 **The Page Rhythm Rule.** 32px around the page, 16px between groups, 8px inside a group. Spacing tightens by halving, never by guessing. The scale is Tailwind's default 4px unit (`p-8`, `gap-4`, `gap-2`); there are no custom spacing tokens.
 
@@ -218,7 +218,7 @@ Controls are 6px, cards and menus are 8px, panels are 10px. Borders are full, 1p
 
 ### Navigation and Menus
 - **Theme menu:** Snow Surface popover, 8px radius, 4px padding, one Card shadow and a 1px `foreground/10` ring. Items are 6px radius, 14px, with a 12px/500 muted `Theme` label. Selected items show a check mark, not colour alone.
-- **Board list:** Title `Boards`, 8px stack, full-width rows. Rows are not links yet; the board view arrives in Task 22b.
+- **Board list:** Title `Boards`, 8px stack, full-width rows. Each row is a button that opens the board view (Task 22b).
 
 ### Signature Patterns (board view, Task 22b)
 - **Capacity meter:** the one signature move. Segmented, one segment per slot, filled with Signal Blue; a full column turns the meter and the pill amber and adds the word `Full` plus an icon.

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { boardQueryKey, getBoard } from '../api/boards'
+import { ApiError } from '../api/client'
 import Column from './Column'
 
 interface BoardViewProps {
@@ -13,6 +14,9 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
   const board = useQuery({
     queryKey: boardQueryKey(boardId),
     queryFn: () => getBoard(boardId),
+    // A 4xx will not succeed on retry; only transient server/network failures are retried.
+    retry: (failureCount, error) =>
+      !(error instanceof ApiError && error.status < 500) && failureCount < 2,
   })
 
   return (
@@ -45,7 +49,12 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
       ) : null}
 
       {board.data ? (
-        <div className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 lg:overflow-visible">
+        <div
+          role="region"
+          aria-label="Board columns"
+          tabIndex={0}
+          className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none lg:overflow-visible"
+        >
           {board.data.columns.map((column) => (
             <Column key={column.id} column={column} />
           ))}

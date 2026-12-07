@@ -14,7 +14,7 @@ function jsonResponse(status: number, body: unknown): Response {
 
 function renderBoardView(boardId = 1) {
   const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
+    defaultOptions: { queries: { retry: false, retryDelay: 0 } },
   })
 
   return render(
@@ -68,6 +68,19 @@ describe('BoardView', () => {
     expect(await screen.findByText('3/4')).toBeInTheDocument()
     expect(screen.getByText('2/2')).toBeInTheDocument()
     expect(screen.getByText('0/10')).toBeInTheDocument()
+  })
+
+  it('fills one meter segment per card and never more', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, board)))
+
+    renderBoardView()
+
+    const inProgress = await screen.findByRole('region', { name: 'In Progress' })
+    const segments = Array.from(inProgress.querySelectorAll('[data-filled]'))
+
+    expect(segments).toHaveLength(4)
+    const filled = segments.filter((segment) => segment.getAttribute('data-filled') === 'true')
+    expect(filled).toHaveLength(3)
   })
 
   it('marks a column at its limit as full with text and an accessible icon', async () => {
@@ -126,16 +139,32 @@ describe('BoardView', () => {
     expect(screen.getByText('Loading board…')).toBeInTheDocument()
   })
 
-  it('shows the server message when the board cannot be loaded', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue(
+  it('shows the server message when the board cannot be loaded, without retrying a 4xx', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
         jsonResponse(404, { status: 404, code: 'NOT_FOUND', message: 'Board 99 not found' }),
-      ),
-    )
+      )
+    vi.stubGlobal('fetch', fetchMock)
 
     renderBoardView(99)
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Board 99 not found')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('retries a transient server error before showing it', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse(500, { status: 500, code: 'INTERNAL_ERROR', message: 'Boom' }),
+      )
+      .mockResolvedValueOnce(jsonResponse(200, board))
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderBoardView()
+
+    expect(await screen.findByText('3/4')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 })

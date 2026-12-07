@@ -607,7 +607,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [x] Columns and cards render in exactly the order the server returns; the client never sorts; loading and error states show the `ApiError` message.
 
 **Verification:**
-- [x] Tests pass: FE (`BoardView.test.tsx`: `3/4`, full marker text, accessible icon name, order as given; `npm test` 46 tests, 0 failures; coverage 95.37% lines (103/108), up from the 94.2% ratchet)
+- [x] Tests pass: FE (`BoardView.test.tsx`: `3/4`, full marker text, accessible icon name, order as given, meter fill, 4xx not retried; `npm test` 48 tests, 0 failures; coverage 95.41% lines (104/109), up from the 94.2% ratchet)
 - [x] Build succeeds: FE (`npm run typecheck`, `npm run lint`, `npm run build`)
 - [x] Manual check: create cards with `curl` up to the limit and see the marker (temp file DB: `In Progress` showed `3/3` and `Full`, and a fourth create returned 409)
 - [x] Manual check: screenshots at 320, 768, 1024 and 1440 with a full column on screen (Playwright captures in `.impeccable/review/22b/`, light and dark; the installed Impeccable CLI 4.13.2 has no `shot` subcommand, so the equivalent capture used Playwright)

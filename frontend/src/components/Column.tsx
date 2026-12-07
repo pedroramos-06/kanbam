@@ -8,7 +8,7 @@ interface ColumnProps {
 
 export default function Column({ column }: ColumnProps) {
   const count = column.cards.length
-  const isFull = count === column.wipLimit
+  const isFull = count >= column.wipLimit
   const headingId = `column-${column.id}-heading`
 
   return (
@@ -31,6 +31,7 @@ export default function Column({ column }: ColumnProps) {
             {Array.from({ length: column.wipLimit }, (_, index) => (
               <span
                 key={index}
+                data-filled={index < count}
                 className={cn(
                   'h-1.5 flex-1 rounded-full',
                   index < count ? (isFull ? 'bg-full' : 'bg-primary') : 'bg-border',
