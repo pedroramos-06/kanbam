@@ -228,7 +228,7 @@ Controls are 6px, cards and menus are 8px, panels are 10px. Borders are full, 1p
 ### Signature Patterns (board view, Task 22b)
 - **Capacity meter:** the one signature move. Segmented, one segment per slot: a filled slot is solid Signal Blue, an unfilled slot is a 1px Capacity Empty outline, so the limit is countable in both states. Past 16 slots a segment stands for a group of slots and the fill becomes proportional, because a segment narrower than about 6px stops reading as one and would force the lane wider than its share. A full column turns the meter and the pill amber and adds the word `Full` plus an icon. The `Full` pill sits in the header text row, beside the count, so it never changes the meter's width.
 - **Fill readout:** `count/limit` in tabular numerals, always visible, never hover-only. The visual fraction is hidden from assistive tech and replaced by `N of M cards`.
-- **Priority badge:** a dot plus the word (`low`, `medium`, `high`, `urgent`), never colour alone.
+- **Priority badge:** a dot plus the word (`low`, `medium`, `high`, `urgent`), never colour alone. The dot escalates from muted ink at half strength, through muted ink and Signal Blue, to Ink, so quiet-to-strong reads at a glance; amber and red stay reserved for capacity and errors.
 - **Overdue date:** amber text plus an icon or the word `Overdue`, never colour alone.
 
 ### Motion

@@ -159,7 +159,7 @@ describe('BoardView', () => {
     expect(
       within(inProgress)
         .getAllByRole('listitem')
-        .map((item) => item.textContent),
+        .map((item) => within(item).getByText(/^(Write tests|Ship feature|Review diff)$/).textContent),
     ).toEqual(['Write tests', 'Ship feature', 'Review diff'])
   })
 
