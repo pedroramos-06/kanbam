@@ -1,0 +1,35 @@
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Card as CardData } from '../../api/types'
+import CardDragPreview from './CardDragPreview'
+
+const card: CardData = {
+  id: 1,
+  title: 'Write tests',
+  description: null,
+  dueDate: '2026-12-07',
+  priority: 'urgent',
+  position: 0,
+}
+
+describe('CardDragPreview', () => {
+  beforeEach(() => {
+    // 9am on 8 December 2026, local time.
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date(2026, 11, 8, 9, 0))
+  })
+
+  afterEach(() => {
+    cleanup()
+    vi.useRealTimers()
+  })
+
+  it('shows the card face while it is being dragged', () => {
+    render(<CardDragPreview card={card} />)
+
+    expect(screen.getByText('Write tests')).toBeInTheDocument()
+    expect(screen.getByText('urgent')).toBeInTheDocument()
+    expect(screen.getByText(/overdue/i)).toBeInTheDocument()
+    expect(screen.getByText(/2026-12-07/)).toBeInTheDocument()
+  })
+})

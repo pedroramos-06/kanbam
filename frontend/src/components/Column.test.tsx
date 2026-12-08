@@ -1,3 +1,4 @@
+import { DndContext } from '@dnd-kit/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -23,7 +24,9 @@ function renderColumn(column: BoardColumn) {
 
   render(
     <QueryClientProvider client={queryClient}>
-      <Column boardId={1} column={column} />
+      <DndContext>
+        <Column boardId={1} column={column} />
+      </DndContext>
       <Toaster />
     </QueryClientProvider>,
   )

@@ -1,13 +1,17 @@
+import { useSortable } from '@dnd-kit/sortable'
+import { CSS } from '@dnd-kit/utilities'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { Pencil, Trash2 } from 'lucide-react'
+import { GripVertical, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import type { Card as CardData } from '../api/types'
 import { boardQueryKey } from '../api/boards'
 import { deleteCard } from '../api/cards'
 import { ApiError } from '../api/client'
 import CardFormDialog from '../features/card/CardFormDialog'
+import { cardDropId } from '../lib/dropTarget'
 import { isOverdue } from '../lib/overdue'
 import ConfirmDialog from './ConfirmDialog'
 import DueDate from './DueDate'
@@ -25,6 +29,15 @@ export default function Card({ card, boardId, columnId }: CardProps) {
   const [deleteOpen, setDeleteOpen] = useState(false)
   const titleId = `card-${card.id}-title`
   const overdue = isOverdue(card.dueDate, new Date())
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: cardDropId(card.id) })
 
   const deleteMutation = useMutation({
     mutationFn: () => deleteCard(card.id),
@@ -43,8 +56,13 @@ export default function Card({ card, boardId, columnId }: CardProps) {
 
   return (
     <article
+      ref={setNodeRef}
+      style={{ transform: CSS.Transform.toString(transform), transition }}
       aria-labelledby={titleId}
-      className="rounded-lg border border-border bg-card px-4 py-2 text-card-foreground shadow-card"
+      className={cn(
+        'rounded-lg border border-border bg-card px-4 py-2 text-card-foreground shadow-card',
+        isDragging && 'opacity-40',
+      )}
     >
       <p id={titleId} className="text-sm font-medium break-words">
         {card.title}
@@ -54,6 +72,18 @@ export default function Card({ card, boardId, columnId }: CardProps) {
         <PriorityBadge priority={card.priority} />
         {card.dueDate ? <DueDate date={card.dueDate} overdue={overdue} /> : null}
         <div className="ml-auto flex items-center gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="cursor-grab touch-none active:cursor-grabbing"
+            aria-label={`Drag ${card.title}`}
+            ref={setActivatorNodeRef}
+            {...attributes}
+            {...listeners}
+          >
+            <GripVertical aria-hidden="true" />
+          </Button>
           <Button
             type="button"
             variant="ghost"

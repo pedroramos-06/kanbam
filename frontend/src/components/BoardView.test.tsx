@@ -170,6 +170,18 @@ describe('BoardView', () => {
     })
   })
 
+  it('offers a keyboard-reachable drag handle and instructions for every card', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, board)))
+
+    renderBoardView()
+
+    expect(await screen.findByRole('button', { name: 'Drag Write tests' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Drag Set up project' })).toBeInTheDocument()
+    expect(
+      await screen.findByText(/press space or enter/i),
+    ).toBeInTheDocument()
+  })
+
   it('opens the new card dialog from a column action', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, board)))
 

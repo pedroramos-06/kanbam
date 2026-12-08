@@ -751,15 +751,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** `@dnd-kit` drag and drop in custom mode with pointer and keyboard sensors. The drop target (column and index) is computed by a pure function; the client always sends the move and shows the board the server returns. Adds `@dnd-kit` (approved in the spec).
 
 **Acceptance criteria:**
-- [ ] Dragging across columns and within a column sends `targetColumnId` and `targetIndex`; the board shown afterwards is the server's returned board.
-- [ ] The keyboard sensor can pick up, move and drop a card (UI-7); drag announcements are configured.
-- [ ] The client never refuses a drop because a column looks full: a component test shows the request is sent for a full column.
+- [x] Dragging across columns and within a column sends `targetColumnId` and `targetIndex`; the board shown afterwards is the server's returned board. (`dropTarget.test.ts` covers cross-column, same-column, empty-column and geometry cases; `useBoardDrag.test.tsx` sends the plan; `useMoveCard.test.tsx` proves the cached board becomes the server's response.)
+- [x] The keyboard sensor can pick up, move and drop a card (UI-7); drag announcements are configured. (Pointer and Keyboard sensors in `BoardView`; `dragAnnouncements.ts` names the card and target column, with its own test; Playwright lifted with Space and dropped into another column with Space/ArrowRight/Space.)
+- [x] The client never refuses a drop because a column looks full: a component test shows the request is sent for a full column. (`handleDrop` test: a full `Done` column still produces the move plan; `Column` renders a droppable even when full.)
 
 **Verification:**
-- [ ] Tests pass: FE (`dropTarget.test.ts`, drag-end handler test; real dragging is proven in Tasks 31-32)
-- [ ] Build succeeds: FE
-- [ ] Manual check: drag by mouse and by keyboard in the browser
-- [ ] Screenshots: a card lifted by the keyboard sensor with its drag announcement, a pointer drag over a target column and the board after the drop at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/28/` with a short README naming each file
+- [x] Tests pass: FE (`dropTarget.test.ts` 16 tests, `dragAnnouncements.test.ts` 7, `useBoardDrag.test.tsx` 4, `useMoveCard.test.tsx` 1, `CardDragPreview.test.tsx` 1; full suite 152 tests, 0 failures; coverage 97.54% lines (398/408), up from the 97.1% ratchet; BE `./mvnw test` 175 tests, 0 failures, unchanged)
+- [x] Build succeeds: FE (`npm run typecheck`, `npm run lint`, `npm run build`; the bundle-size warning is a warning, not a failure)
+- [x] Manual check: drag by mouse and by keyboard in the browser (Playwright against a real back end on a throwaway file DB: mouse moved `Mouse drag me` from `To Do` to `In Progress`; keyboard moved `Keyboard drag me` with Space, ArrowRight, Space and the live region announced `Card Keyboard drag me is over In Progress.`; `GET /api/boards/1` matched both times)
+- [x] Screenshots: a card lifted by the keyboard sensor with its drag announcement, a pointer drag over a target column and the board after the drop at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/28/` with a short README naming each file (24 captures; the announcement text is recorded in the README)
 
 **Dependencies:** Tasks 12, 13, 22b, 23
 

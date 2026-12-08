@@ -1,9 +1,24 @@
+import {
+  closestCorners,
+  DndContext,
+  DragOverlay,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core'
+import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowLeft, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { boardQueryKey, getBoard } from '../api/boards'
 import { ApiError } from '../api/client'
+import type { Card } from '../api/types'
+import CardDragPreview from '../features/card/CardDragPreview'
+import { useBoardDrag } from '../features/card/useBoardDrag'
+import { useMoveCard } from '../features/card/useMoveCard'
+import { buildAnnouncements } from '../lib/dragAnnouncements'
 import BoardHeader from './BoardHeader'
 import Column from './Column'
 import ColumnFormDialog from '../features/column/ColumnFormDialog'
@@ -11,6 +26,11 @@ import ColumnFormDialog from '../features/column/ColumnFormDialog'
 interface BoardViewProps {
   boardId: number
   onBack: () => void
+}
+
+const screenReaderInstructions = {
+  draggable:
+    'To pick up a card, press space or enter. Use the arrow keys to move it between cards and columns, press space or enter again to drop it, or escape to cancel.',
 }
 
 export default function BoardView({ boardId, onBack }: BoardViewProps) {
@@ -22,6 +42,22 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
     retry: (failureCount, error) =>
       !(error instanceof ApiError && error.status < 500) && failureCount < 2,
   })
+  const { move } = useMoveCard(boardId)
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  )
+
+  const columns = board.data?.columns ?? []
+  const { activeCardId, onDragStart, onDragEnd, onDragCancel } = useBoardDrag(columns, move)
+  const cardsById = new Map<number, Card>()
+  for (const column of columns) {
+    for (const card of column.cards) {
+      cardsById.set(card.id, card)
+    }
+  }
+  const activeCard = activeCardId === null ? null : cardsById.get(activeCardId) ?? null
+  const announcements = buildAnnouncements(columns)
 
   return (
     <div className="mt-8 flex flex-col lg:min-h-0 lg:flex-1">
@@ -51,27 +87,40 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
       ) : null}
 
       {board.data ? (
-        <div
-          role="region"
-          aria-label="Board columns"
-          tabIndex={0}
-          className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none lg:min-h-0 lg:flex-1 lg:snap-none"
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCorners}
+          accessibility={{ announcements, screenReaderInstructions }}
+          onDragStart={onDragStart}
+          onDragEnd={onDragEnd}
+          onDragCancel={onDragCancel}
         >
-          {board.data.columns.map((column) => (
-            <Column key={column.id} boardId={boardId} column={column} />
-          ))}
-          <div className="flex w-[min(20rem,calc(100vw-3rem))] shrink-0 snap-start items-start lg:w-auto lg:min-w-[16rem] lg:flex-1">
-            <Button
-              type="button"
-              variant="outline"
-              className="h-12 w-full border-dashed"
-              onClick={() => setCreateColumnOpen(true)}
-            >
-              <Plus aria-hidden="true" />
-              New column
-            </Button>
+          <div
+            role="region"
+            aria-label="Board columns"
+            tabIndex={0}
+            className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none lg:min-h-0 lg:flex-1 lg:snap-none"
+          >
+            {columns.map((column) => (
+              <Column key={column.id} boardId={boardId} column={column} />
+            ))}
+            <div className="flex w-[min(20rem,calc(100vw-3rem))] shrink-0 snap-start items-start lg:w-auto lg:min-w-[16rem] lg:flex-1">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-12 w-full border-dashed"
+                onClick={() => setCreateColumnOpen(true)}
+              >
+                <Plus aria-hidden="true" />
+                New column
+              </Button>
+            </div>
           </div>
-        </div>
+
+          <DragOverlay>
+            {activeCard ? <CardDragPreview card={activeCard} /> : null}
+          </DragOverlay>
+        </DndContext>
       ) : null}
 
       <ColumnFormDialog

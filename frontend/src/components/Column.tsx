@@ -1,3 +1,5 @@
+import { useDroppable } from '@dnd-kit/core'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { CircleAlert, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
@@ -9,6 +11,7 @@ import { ApiError } from '../api/client'
 import { deleteColumn } from '../api/columns'
 import type { BoardColumn } from '../api/types'
 import { cardCountLabel } from '../lib/cards'
+import { cardDropId, columnDropId } from '../lib/dropTarget'
 import Card from './Card'
 import CardFormDialog from '../features/card/CardFormDialog'
 import ColumnFormDialog from '../features/column/ColumnFormDialog'
@@ -37,6 +40,7 @@ export default function Column({ boardId, column }: ColumnProps) {
   const count = column.cards.length
   const isFull = count >= column.wipLimit
   const headingId = `column-${column.id}-heading`
+  const { setNodeRef: setCardsRef, isOver } = useDroppable({ id: columnDropId(column.id) })
 
   const deleteMutation = useMutation({
     mutationFn: () => deleteColumn(column.id),
@@ -158,17 +162,31 @@ export default function Column({ boardId, column }: ColumnProps) {
         pending={deleteMutation.isPending}
       />
 
-      {column.cards.length === 0 ? (
-        <p className="mt-3 text-sm text-muted-foreground">No cards yet.</p>
-      ) : (
-        <ul className="mt-3 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
-          {column.cards.map((card) => (
-            <li key={card.id}>
-              <Card card={card} boardId={boardId} columnId={column.id} />
-            </li>
-          ))}
-        </ul>
-      )}
+      <div
+        ref={setCardsRef}
+        data-over={isOver}
+        className={cn(
+          'mt-3 flex min-h-24 flex-1 flex-col rounded-lg transition-colors duration-fast',
+          isOver && 'bg-accent/60',
+        )}
+      >
+        {column.cards.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No cards yet.</p>
+        ) : (
+          <SortableContext
+            items={column.cards.map((card) => cardDropId(card.id))}
+            strategy={verticalListSortingStrategy}
+          >
+            <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+              {column.cards.map((card) => (
+                <li key={card.id}>
+                  <Card card={card} boardId={boardId} columnId={column.id} />
+                </li>
+              ))}
+            </ul>
+          </SortableContext>
+        )}
+      </div>
     </section>
   )
 }

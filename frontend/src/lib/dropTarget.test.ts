@@ -1,0 +1,180 @@
+import { describe, expect, it, vi } from 'vitest'
+import type { BoardColumn, Card } from '../api/types'
+import { cardDropId, cardIdFromDropId, columnDropId, handleDrop, planMove, toDropEvent } from './dropTarget'
+
+function card(id: number, position: number): Card {
+  return {
+    id,
+    title: `Card ${id}`,
+    description: null,
+    dueDate: null,
+    priority: 'medium',
+    position,
+  }
+}
+
+// Both card columns sit at their limit on purpose: the client must still plan
+// and send the move, because only the server decides whether it is allowed.
+const columns: BoardColumn[] = [
+  {
+    id: 11,
+    name: 'In Progress',
+    wipLimit: 3,
+    cards: [card(1, 0), card(2, 1), card(3, 2)],
+  },
+  {
+    id: 12,
+    name: 'Done',
+    wipLimit: 2,
+    cards: [card(4, 0), card(5, 1)],
+  },
+  { id: 13, name: 'To Do', wipLimit: 10, cards: [] },
+]
+
+describe('planMove', () => {
+  it('moves a card into another column at the hovered card index', () => {
+    expect(planMove(columns, 1, cardDropId(5))).toEqual({
+      cardId: 1,
+      targetColumnId: 12,
+      targetIndex: 1,
+    })
+  })
+
+  it('inserts before the hovered card when the dragged card is above it', () => {
+    expect(
+      planMove(columns, 1, cardDropId(4), { activeCenterY: 10, overCenterY: 50 }),
+    ).toEqual({ cardId: 1, targetColumnId: 12, targetIndex: 0 })
+  })
+
+  it('inserts after the hovered card when the dragged card is below it', () => {
+    expect(
+      planMove(columns, 1, cardDropId(4), { activeCenterY: 100, overCenterY: 50 }),
+    ).toEqual({ cardId: 1, targetColumnId: 12, targetIndex: 1 })
+  })
+
+  it('drops into an empty column at the bottom', () => {
+    expect(planMove(columns, 1, columnDropId(13))).toEqual({
+      cardId: 1,
+      targetColumnId: 13,
+      targetIndex: 0,
+    })
+  })
+
+  it('plans a move into a full column instead of refusing it', () => {
+    // Done holds 2 of 2 cards. The plan must still exist; the server answers.
+    expect(planMove(columns, 1, cardDropId(4))).not.toBeNull()
+  })
+
+  it('reorders within a column to the hovered index', () => {
+    expect(planMove(columns, 1, cardDropId(3))).toEqual({
+      cardId: 1,
+      targetColumnId: 11,
+      targetIndex: 2,
+    })
+  })
+
+  it('reorders up to the hovered index', () => {
+    expect(planMove(columns, 3, cardDropId(1))).toEqual({
+      cardId: 3,
+      targetColumnId: 11,
+      targetIndex: 0,
+    })
+  })
+
+  it('drops a card on its own column container at the bottom', () => {
+    expect(planMove(columns, 1, columnDropId(11))).toEqual({
+      cardId: 1,
+      targetColumnId: 11,
+      targetIndex: 2,
+    })
+  })
+
+  it('returns nothing when the card is already at the bottom of its column', () => {
+    expect(planMove(columns, 3, columnDropId(11))).toBeNull()
+  })
+
+  it('returns nothing when a card is dropped on itself', () => {
+    expect(planMove(columns, 1, cardDropId(1))).toBeNull()
+  })
+
+  it('returns nothing when there is no drop target', () => {
+    expect(planMove(columns, 1, null)).toBeNull()
+  })
+
+  it('returns nothing for ids that are not on the board', () => {
+    expect(planMove(columns, 99, cardDropId(1))).toBeNull()
+    expect(planMove(columns, 1, cardDropId(99))).toBeNull()
+    expect(planMove(columns, 1, 'nonsense')).toBeNull()
+  })
+})
+
+describe('handleDrop', () => {
+  it('sends the move even when the target column is full', () => {
+    const move = vi.fn()
+
+    handleDrop(columns, { activeCardId: 1, overId: cardDropId(4) }, move)
+
+    expect(move).toHaveBeenCalledWith({
+      cardId: 1,
+      targetColumnId: 12,
+      targetIndex: 0,
+    })
+  })
+
+  it('sends nothing when there is no drop target', () => {
+    const move = vi.fn()
+
+    handleDrop(columns, { activeCardId: 1, overId: null }, move)
+
+    expect(move).not.toHaveBeenCalled()
+  })
+})
+
+describe('toDropEvent', () => {
+  it('maps the dragged and hovered rects to centre points', () => {
+    expect(
+      toDropEvent({
+        activeId: cardDropId(1),
+        translated: { top: 10, height: 20 },
+        over: { id: cardDropId(4), rect: { top: 50, height: 20 } },
+      }),
+    ).toEqual({
+      activeCardId: 1,
+      overId: cardDropId(4),
+      geometry: { activeCenterY: 20, overCenterY: 60 },
+    })
+  })
+
+  it('has no geometry when the drag has no translated rect', () => {
+    expect(
+      toDropEvent({
+        activeId: cardDropId(1),
+        translated: null,
+        over: { id: cardDropId(4), rect: { top: 50, height: 20 } },
+      }),
+    ).toEqual({ activeCardId: 1, overId: cardDropId(4), geometry: undefined })
+  })
+
+  it('has no over id when the drop is outside every target', () => {
+    expect(
+      toDropEvent({
+        activeId: cardDropId(1),
+        translated: { top: 10, height: 20 },
+        over: null,
+      }),
+    ).toEqual({ activeCardId: 1, overId: null, geometry: undefined })
+  })
+
+  it('reads the card id only from a card activator', () => {
+    expect(cardIdFromDropId(cardDropId(7))).toBe(7)
+    expect(cardIdFromDropId(columnDropId(11))).toBeNull()
+    expect(cardIdFromDropId('nonsense')).toBeNull()
+    expect(
+      toDropEvent({
+        activeId: columnDropId(11),
+        translated: null,
+        over: null,
+      }).activeCardId,
+    ).toBe(-1)
+  })
+})

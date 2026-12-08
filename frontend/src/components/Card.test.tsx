@@ -1,7 +1,10 @@
+import { DndContext } from '@dnd-kit/core'
+import { SortableContext } from '@dnd-kit/sortable'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Card as CardData } from '../api/types'
+import { cardDropId } from '../lib/dropTarget'
 import { PRIORITY_DOT_CLASS } from '../lib/priority'
 import Card from './Card'
 
@@ -24,7 +27,11 @@ function renderCard(data: CardData) {
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <Card card={data} boardId={1} columnId={11} />
+      <DndContext>
+        <SortableContext items={[cardDropId(data.id)]}>
+          <Card card={data} boardId={1} columnId={11} />
+        </SortableContext>
+      </DndContext>
     </QueryClientProvider>,
   )
 }

@@ -1,5 +1,5 @@
 import { apiRequest } from './client'
-import type { Card, Priority } from './types'
+import type { Board, Card, Priority } from './types'
 
 export interface CardInput {
   title: string
@@ -24,4 +24,15 @@ export function updateCard(cardId: number, input: CardInput): Promise<Card> {
 
 export function deleteCard(cardId: number): Promise<void> {
   return apiRequest<void>(`/api/cards/${cardId}`, { method: 'DELETE' })
+}
+
+export function moveCard(
+  cardId: number,
+  targetColumnId: number,
+  targetIndex: number,
+): Promise<Board> {
+  return apiRequest<Board>(`/api/cards/${cardId}/move`, {
+    method: 'POST',
+    body: JSON.stringify({ targetColumnId, targetIndex }),
+  })
 }
