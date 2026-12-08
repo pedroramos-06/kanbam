@@ -30,7 +30,7 @@ const active = (id: string) => ({ id }) as unknown as Active
 const over = (id: string) => ({ id }) as unknown as Over
 
 describe('buildAnnouncements', () => {
-  const announcements = buildAnnouncements(columns)
+  const announcements = buildAnnouncements(columns, 'custom')
 
   it('names the picked-up card', () => {
     expect(announcements.onDragStart({ active: active(cardDropId(1)) })).toBe(
@@ -88,5 +88,56 @@ describe('buildAnnouncements', () => {
     expect(
       announcements.onDragOver({ active: active('nonsense'), over: over('nonsense') }),
     ).toBe('Card card is over the board.')
+  })
+})
+
+describe('buildAnnouncements in a sorted mode', () => {
+  const date = buildAnnouncements(columns, 'date')
+  const priority = buildAnnouncements(columns, 'priority')
+
+  it('says a within-column hover cannot reorder in date mode', () => {
+    expect(date.onDragOver({ active: active(cardDropId(1)), over: over(cardDropId(2)) })).toBe(
+      'Card Card 1 is over In Progress; reordering is unavailable while sorted by date.',
+    )
+  })
+
+  it('says a within-column hover on its own column cannot reorder in priority mode', () => {
+    expect(
+      priority.onDragOver({ active: active(cardDropId(1)), over: over(columnDropId(11)) }),
+    ).toBe(
+      'Card Card 1 is over In Progress; reordering is unavailable while sorted by priority.',
+    )
+  })
+
+  it('says a within-column drop stayed put in date mode', () => {
+    expect(date.onDragEnd({ active: active(cardDropId(1)), over: over(cardDropId(2)) })).toBe(
+      'Card Card 1 stayed in In Progress; reordering is unavailable while sorted by date.',
+    )
+  })
+
+  it('says a within-column drop on its own column stayed put in priority mode', () => {
+    expect(
+      priority.onDragEnd({ active: active(cardDropId(1)), over: over(columnDropId(11)) }),
+    ).toBe(
+      'Card Card 1 stayed in In Progress; reordering is unavailable while sorted by priority.',
+    )
+  })
+
+  it('keeps the normal cross-column announcements', () => {
+    expect(date.onDragOver({ active: active(cardDropId(1)), over: over(cardDropId(4)) })).toBe(
+      'Card Card 1 is over Done, position 1 of 1.',
+    )
+    expect(date.onDragEnd({ active: active(cardDropId(1)), over: over(cardDropId(4)) })).toBe(
+      'Card Card 1 dropped into Done, position 1 of 1.',
+    )
+  })
+
+  it('keeps the neutral fallback for ids that are not on the board', () => {
+    expect(date.onDragEnd({ active: active(cardDropId(1)), over: over('nonsense') })).toBe(
+      'Card Card 1 dropped into the board.',
+    )
+    expect(date.onDragEnd({ active: active('nonsense'), over: over('nonsense') })).toBe(
+      'Card card dropped into the board.',
+    )
   })
 })

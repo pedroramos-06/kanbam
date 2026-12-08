@@ -5,14 +5,14 @@ import { cardIdFromDropId, handleDrop, toDropEvent, type MovePlan } from '../../
 
 /**
  * Owns the drag state the board view needs: which card is lifted and what a
- * drop turns into. The drop itself is always sent; only the server decides.
- * A sorted view blocks within-column drops because custom order is not on
- * screen, but a cross-column drop is still sent.
+ * drop turns into. In custom mode the drop is always sent and only the server
+ * decides. A sorted view blocks within-column drops because custom order is not
+ * on screen, but a cross-column drop is still sent.
  */
 export function useBoardDrag(
   columns: BoardColumn[],
   move: (plan: MovePlan) => void,
-  sortMode: SortMode = 'custom',
+  sortMode: SortMode,
 ) {
   const [activeCardId, setActiveCardId] = useState<number | null>(null)
 

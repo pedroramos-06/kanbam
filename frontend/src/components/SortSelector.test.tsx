@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { boardQueryKey, getBoard } from '../api/boards'
-import type { Board } from '../api/types'
+import { boardQueryKey, boardsQueryKey, getBoard } from '../api/boards'
+import type { Board, BoardSummary } from '../api/types'
 import SortSelector from './SortSelector'
 import { Toaster } from './ui/sonner'
 
@@ -108,6 +108,54 @@ describe('SortSelector', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Custom' }))
 
     expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('sends one request when another mode is clicked while the first is in flight', async () => {
+    let resolveFirst: (response: Response) => void = () => {}
+    const first = new Promise<Response>((resolve) => {
+      resolveFirst = resolve
+    })
+    const saved: Board = { ...board, sortMode: 'date' }
+    const fetchMock = vi
+      .fn()
+      .mockReturnValueOnce(first)
+      .mockResolvedValue(jsonResponse(200, saved))
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderSelector()
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Date' }))
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Priority' }))
+    // Let a would-be second mutation start before asserting it never did.
+    await new Promise((resolve) => {
+      setTimeout(resolve, 0)
+    })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    resolveFirst(jsonResponse(200, saved))
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Date' })).toBeChecked())
+  })
+
+  it('updates the cached board summary without a second request', async () => {
+    const saved: Board = { ...board, sortMode: 'date' }
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, saved))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { queryClient } = renderSelector()
+    queryClient.setQueryData<BoardSummary[]>(boardsQueryKey, [
+      { id: 1, name: 'Product', sortMode: 'custom' },
+    ])
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Date' }))
+
+    await waitFor(() =>
+      expect(queryClient.getQueryData<BoardSummary[]>(boardsQueryKey)).toEqual([
+        { id: 1, name: 'Product', sortMode: 'date' },
+      ]),
+    )
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
   it('shows the server message and re-syncs when the mode is rejected', async () => {

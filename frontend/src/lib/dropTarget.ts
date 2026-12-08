@@ -102,8 +102,8 @@ export function planMove(
   columns: BoardColumn[],
   activeCardId: number,
   overId: string | null,
-  geometry?: DropGeometry,
-  sortMode: SortMode = 'custom',
+  geometry: DropGeometry | undefined,
+  sortMode: SortMode,
 ): MovePlan | null {
   if (overId === null) {
     return null
@@ -168,7 +168,7 @@ export function handleDrop(
   columns: BoardColumn[],
   event: DropEventInput,
   move: (plan: MovePlan) => void,
-  sortMode: SortMode = 'custom',
+  sortMode: SortMode,
 ): void {
   const plan = planMove(columns, event.activeCardId, event.overId, event.geometry, sortMode)
   if (plan) {

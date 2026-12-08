@@ -32,9 +32,9 @@ interface BoardHeaderProps {
 }
 
 /**
- * The board title and its rename/delete actions. Renaming re-syncs the board
- * and the board list; deleting leaves the view through `onBack`, because the
- * board no longer exists to show.
+ * The board title, its sort selector and its rename/delete actions. Renaming
+ * re-syncs the board and the board list; deleting leaves the view through
+ * `onBack`, because the board no longer exists to show.
  */
 export default function BoardHeader({ board, onBack }: BoardHeaderProps) {
   const queryClient = useQueryClient()

@@ -33,7 +33,7 @@ const columns: BoardColumn[] = [
 
 describe('planMove', () => {
   it('moves a card into another column at the hovered card index', () => {
-    expect(planMove(columns, 1, cardDropId(5))).toEqual({
+    expect(planMove(columns, 1, cardDropId(5), undefined, 'custom')).toEqual({
       cardId: 1,
       targetColumnId: 12,
       targetIndex: 1,
@@ -42,18 +42,30 @@ describe('planMove', () => {
 
   it('inserts before the hovered card when the dragged card is above it', () => {
     expect(
-      planMove(columns, 1, cardDropId(4), { activeCenterY: 10, overCenterY: 50 }),
+      planMove(
+        columns,
+        1,
+        cardDropId(4),
+        { activeCenterY: 10, overCenterY: 50 },
+        'custom',
+      ),
     ).toEqual({ cardId: 1, targetColumnId: 12, targetIndex: 0 })
   })
 
   it('inserts after the hovered card when the dragged card is below it', () => {
     expect(
-      planMove(columns, 1, cardDropId(4), { activeCenterY: 100, overCenterY: 50 }),
+      planMove(
+        columns,
+        1,
+        cardDropId(4),
+        { activeCenterY: 100, overCenterY: 50 },
+        'custom',
+      ),
     ).toEqual({ cardId: 1, targetColumnId: 12, targetIndex: 1 })
   })
 
   it('drops into an empty column at the bottom', () => {
-    expect(planMove(columns, 1, columnDropId(13))).toEqual({
+    expect(planMove(columns, 1, columnDropId(13), undefined, 'custom')).toEqual({
       cardId: 1,
       targetColumnId: 13,
       targetIndex: 0,
@@ -62,11 +74,11 @@ describe('planMove', () => {
 
   it('plans a move into a full column instead of refusing it', () => {
     // Done holds 2 of 2 cards. The plan must still exist; the server answers.
-    expect(planMove(columns, 1, cardDropId(4))).not.toBeNull()
+    expect(planMove(columns, 1, cardDropId(4), undefined, 'custom')).not.toBeNull()
   })
 
   it('reorders within a column to the hovered index', () => {
-    expect(planMove(columns, 1, cardDropId(3))).toEqual({
+    expect(planMove(columns, 1, cardDropId(3), undefined, 'custom')).toEqual({
       cardId: 1,
       targetColumnId: 11,
       targetIndex: 2,
@@ -74,7 +86,7 @@ describe('planMove', () => {
   })
 
   it('reorders up to the hovered index', () => {
-    expect(planMove(columns, 3, cardDropId(1))).toEqual({
+    expect(planMove(columns, 3, cardDropId(1), undefined, 'custom')).toEqual({
       cardId: 3,
       targetColumnId: 11,
       targetIndex: 0,
@@ -82,7 +94,7 @@ describe('planMove', () => {
   })
 
   it('drops a card on its own column container at the bottom', () => {
-    expect(planMove(columns, 1, columnDropId(11))).toEqual({
+    expect(planMove(columns, 1, columnDropId(11), undefined, 'custom')).toEqual({
       cardId: 1,
       targetColumnId: 11,
       targetIndex: 2,
@@ -90,21 +102,21 @@ describe('planMove', () => {
   })
 
   it('returns nothing when the card is already at the bottom of its column', () => {
-    expect(planMove(columns, 3, columnDropId(11))).toBeNull()
+    expect(planMove(columns, 3, columnDropId(11), undefined, 'custom')).toBeNull()
   })
 
   it('returns nothing when a card is dropped on itself', () => {
-    expect(planMove(columns, 1, cardDropId(1))).toBeNull()
+    expect(planMove(columns, 1, cardDropId(1), undefined, 'custom')).toBeNull()
   })
 
   it('returns nothing when there is no drop target', () => {
-    expect(planMove(columns, 1, null)).toBeNull()
+    expect(planMove(columns, 1, null, undefined, 'custom')).toBeNull()
   })
 
   it('returns nothing for ids that are not on the board', () => {
-    expect(planMove(columns, 99, cardDropId(1))).toBeNull()
-    expect(planMove(columns, 1, cardDropId(99))).toBeNull()
-    expect(planMove(columns, 1, 'nonsense')).toBeNull()
+    expect(planMove(columns, 99, cardDropId(1), undefined, 'custom')).toBeNull()
+    expect(planMove(columns, 1, cardDropId(99), undefined, 'custom')).toBeNull()
+    expect(planMove(columns, 1, 'nonsense', undefined, 'custom')).toBeNull()
   })
 })
 
@@ -128,7 +140,7 @@ describe('handleDrop', () => {
   it('sends the move even when the target column is full', () => {
     const move = vi.fn()
 
-    handleDrop(columns, { activeCardId: 1, overId: cardDropId(4) }, move)
+    handleDrop(columns, { activeCardId: 1, overId: cardDropId(4) }, move, 'custom')
 
     expect(move).toHaveBeenCalledWith({
       cardId: 1,
@@ -140,7 +152,7 @@ describe('handleDrop', () => {
   it('sends nothing when there is no drop target', () => {
     const move = vi.fn()
 
-    handleDrop(columns, { activeCardId: 1, overId: null }, move)
+    handleDrop(columns, { activeCardId: 1, overId: null }, move, 'custom')
 
     expect(move).not.toHaveBeenCalled()
   })

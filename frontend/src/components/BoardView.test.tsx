@@ -507,11 +507,14 @@ describe('BoardView', () => {
     const sorted: Board = {
       ...board,
       sortMode: 'priority',
-      columns: board.columns.map((column) =>
-        column.id === 11
-          ? { ...column, cards: [column.cards[1], column.cards[2], column.cards[0]] }
-          : column,
-      ),
+      columns: board.columns.map((column) => {
+        if (column.id !== 11) {
+          return column
+        }
+        // high, medium, low: a valid priority order that also differs from the
+        // stored array order and from the position/date order.
+        return { ...column, cards: [column.cards[1], column.cards[0], column.cards[2]] }
+      }),
     }
     const fetchMock = vi
       .fn()
@@ -530,7 +533,7 @@ describe('BoardView', () => {
     const titles = within(inProgress)
       .getAllByRole('article')
       .map((article) => article.querySelector('p')?.textContent)
-    expect(titles).toEqual(['Ship feature', 'Review diff', 'Write tests'])
+    expect(titles).toEqual(['Ship feature', 'Write tests', 'Review diff'])
 
     const patchCall = fetchMock.mock.calls.find(
       ([, init]) => (init as RequestInit | undefined)?.method === 'PATCH',

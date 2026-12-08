@@ -40,7 +40,7 @@ function dragEnd(cardId: number, overId: string | null): DragEndEvent {
 describe('useBoardDrag', () => {
   it('lifts a card, sends its drop and clears the lift', () => {
     const move = vi.fn()
-    const { result } = renderHook(() => useBoardDrag(columns, move))
+    const { result } = renderHook(() => useBoardDrag(columns, move, 'custom'))
 
     act(() => result.current.onDragStart(dragStart(1)))
     expect(result.current.activeCardId).toBe(1)
@@ -57,7 +57,7 @@ describe('useBoardDrag', () => {
 
   it('sends nothing when the card is dropped outside every column', () => {
     const move = vi.fn()
-    const { result } = renderHook(() => useBoardDrag(columns, move))
+    const { result } = renderHook(() => useBoardDrag(columns, move, 'custom'))
 
     act(() => result.current.onDragStart(dragStart(1)))
     act(() => result.current.onDragEnd(dragEnd(1, null)))
@@ -85,7 +85,7 @@ describe('useBoardDrag', () => {
 
   it('clears the lift when the drag is cancelled', () => {
     const move = vi.fn()
-    const { result } = renderHook(() => useBoardDrag(columns, move))
+    const { result } = renderHook(() => useBoardDrag(columns, move, 'custom'))
 
     act(() => result.current.onDragStart(dragStart(1)))
     act(() => result.current.onDragCancel())
@@ -95,7 +95,7 @@ describe('useBoardDrag', () => {
   })
 
   it('treats a column as the lifted id only when it is a card', () => {
-    const { result } = renderHook(() => useBoardDrag(columns, vi.fn()))
+    const { result } = renderHook(() => useBoardDrag(columns, vi.fn(), 'custom'))
 
     act(() =>
       result.current.onDragStart({

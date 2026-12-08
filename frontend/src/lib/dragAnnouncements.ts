@@ -1,9 +1,10 @@
 import type { Announcements, UniqueIdentifier } from '@dnd-kit/core'
-import type { BoardColumn } from '../api/types'
+import type { BoardColumn, SortMode } from '../api/types'
 import { parseDropId } from './dropTarget'
 
 interface CardAnnouncement {
   title: string
+  columnId: number
   columnName: string
   position: number
   count: number
@@ -19,9 +20,14 @@ interface TargetAnnouncement {
 /**
  * Screen-reader announcements for a keyboard drag. They name the card, the
  * column it is over and its position in that column, because a column name
- * alone does not tell the user where the card will land.
+ * alone does not tell the user where the card will land. In a sorted view a
+ * within-column drop is blocked, so those announcements say so instead of
+ * claiming a move that will not happen.
  */
-export function buildAnnouncements(columns: BoardColumn[]): Announcements {
+export function buildAnnouncements(
+  columns: BoardColumn[],
+  sortMode: SortMode,
+): Announcements {
   const cards = new Map<number, CardAnnouncement>()
   const columnNames = new Map<number, string>()
 
@@ -30,6 +36,7 @@ export function buildAnnouncements(columns: BoardColumn[]): Announcements {
     column.cards.forEach((card, index) => {
       cards.set(card.id, {
         title: card.title,
+        columnId: column.id,
         columnName: column.name,
         position: index + 1,
         count: column.cards.length,
@@ -64,17 +71,39 @@ export function buildAnnouncements(columns: BoardColumn[]): Announcements {
       ? `${found.columnName}, at the end`
       : `${found.columnName}, position ${found.position} of ${found.count}`
   }
+  /** The source card when the target sits in the source card's own column. */
+  const sameColumnCard = (activeId: UniqueIdentifier, overId: UniqueIdentifier) => {
+    const parsedActive = parseDropId(activeId)
+    const source = parsedActive?.type === 'card' ? cards.get(parsedActive.id) : undefined
+    const parsedOver = parseDropId(overId)
+    if (!source || !parsedOver) {
+      return null
+    }
+    const targetColumnId =
+      parsedOver.type === 'column' ? parsedOver.id : cards.get(parsedOver.id)?.columnId
+    return targetColumnId === source.columnId ? source : null
+  }
+
+  const sortedBy = sortMode === 'custom' ? null : sortMode
 
   return {
     onDragStart({ active }) {
       return `Picked up card ${cardTitle(active.id)}.`
     },
     onDragOver({ active, over }) {
+      const sameColumn = over ? sameColumnCard(active.id, over.id) : null
+      if (sameColumn && sortedBy) {
+        return `Card ${cardTitle(active.id)} is over ${sameColumn.columnName}; reordering is unavailable while sorted by ${sortedBy}.`
+      }
       return over
         ? `Card ${cardTitle(active.id)} is over ${describeTarget(over.id)}.`
         : `Card ${cardTitle(active.id)} is no longer over a column.`
     },
     onDragEnd({ active, over }) {
+      const sameColumn = over ? sameColumnCard(active.id, over.id) : null
+      if (sameColumn && sortedBy) {
+        return `Card ${cardTitle(active.id)} stayed in ${sameColumn.columnName}; reordering is unavailable while sorted by ${sortedBy}.`
+      }
       return over
         ? `Card ${cardTitle(active.id)} dropped into ${describeTarget(over.id)}.`
         : `Card ${cardTitle(active.id)} dropped.`

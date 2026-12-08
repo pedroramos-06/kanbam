@@ -61,11 +61,11 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
     }
   }
   const activeCard = activeCardId === null ? null : cardsById.get(activeCardId) ?? null
-  const announcements = buildAnnouncements(columns)
+  const announcements = buildAnnouncements(columns, board.data?.sortMode ?? 'custom')
 
   return (
     <div className="mt-8 flex flex-col lg:min-h-0 lg:flex-1">
-      <div className="flex shrink-0 items-center gap-3">
+      <div className="flex shrink-0 items-start gap-3">
         <Button
           type="button"
           variant="ghost"
