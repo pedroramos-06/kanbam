@@ -41,6 +41,7 @@
   --color-full: var(--full);
   --color-full-surface: var(--full-surface);
   --color-full-foreground: var(--full-foreground);
+  --color-capacity-empty: var(--capacity-empty);
   --color-overdue: var(--overdue);
   --color-error: var(--error);
 
@@ -103,6 +104,8 @@
   --full: #b45309;
   --full-surface: #fef3c7;
   --full-foreground: #92400e;
+  /* Unfilled capacity slots are information, so they clear 3:1 on --muted. */
+  --capacity-empty: #7b8695;
   --overdue: var(--full);
   --error: var(--destructive);
 
@@ -144,6 +147,7 @@
   --full: #f0b429;
   --full-surface: #2a2110;
   --full-foreground: #f0b429;
+  --capacity-empty: #5f6a79;
   --overdue: var(--full);
   --error: var(--destructive);
 

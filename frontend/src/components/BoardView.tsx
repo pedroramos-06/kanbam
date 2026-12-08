@@ -20,8 +20,8 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
   })
 
   return (
-    <div className="mt-8">
-      <div className="flex items-center gap-3">
+    <div className="mt-8 flex flex-col lg:min-h-0 lg:flex-1">
+      <div className="flex shrink-0 items-center gap-3">
         <Button
           type="button"
           variant="ghost"
@@ -32,7 +32,7 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
           <ArrowLeft aria-hidden="true" />
         </Button>
         {board.data ? (
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground">
             {board.data.name}
           </h2>
         ) : null}
@@ -53,7 +53,7 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
           role="region"
           aria-label="Board columns"
           tabIndex={0}
-          className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none lg:overflow-visible"
+          className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none lg:min-h-0 lg:flex-1 lg:snap-none"
         >
           {board.data.columns.map((column) => (
             <Column key={column.id} column={column} />

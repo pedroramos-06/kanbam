@@ -16,6 +16,8 @@ colors:
   muted-surface-dark: "#10161e"
   input-line-light: "#64748b"
   input-line-dark: "#7c8a9e"
+  capacity-empty-light: "#7b8695"
+  capacity-empty-dark: "#5f6a79"
   accent-light: "#2563eb"
   accent-dark: "#7aa7ff"
   accent-soft-light: "#eff6ff"
@@ -140,6 +142,7 @@ The palette is a cool, low-noise workspace: paper ground, snow surfaces, ink tex
 - **Snow Surface** (`#ffffff` light / `#161c25` dark): cards, menus, and popovers.
 - **Quiet Muted** (`#f1f5f9` light / `#10161e` dark): the ghost-button hover surface and quiet fills.
 - **Hairline** (`#e2e8f0` light / `#232b36` dark): borders and separators. Decorative only; never the only cue for an input boundary.
+- **Capacity Empty** (`#7b8695` light / `#5f6a79` dark): the unfilled slots of the capacity meter. It encodes the limit, so it is information rather than decoration and clears 3:1 on Quiet Muted where Hairline does not.
 - **Input Line** (`#64748b` light / `#7c8a9e` dark): the stronger boundary on form controls, so a field is identifiable without relying on the hairline.
 - **Ink** (`#0f172a` light / `#e6eaf0` dark): primary text.
 - **Muted Ink** (`#475569` light / `#9aa6b6` dark): secondary text, labels, empty states.
@@ -177,7 +180,9 @@ The palette is a cool, low-noise workspace: paper ground, snow surfaces, ink tex
 
 The shell is a centered column, max-width 80rem, with 2rem (32px) page padding at `sm` and above and 1.5rem (24px) below it. The header holds the title at the left and the theme control at the right, with a 16px gap. The board list sits 32px below the header as a single column of full-width rows with an 8px stack gap; the create form uses a 12px inner gap and switches from stacked to inline at `sm`.
 
-The board view (Task 22b) uses three equal columns with a 16px gutter and horizontal scroll with snap below 1024px. The scroller is keyboard-focusable with a visible focus ring, so columns beyond the first stay reachable without a pointer. Columns are never stacked on a phone: a kanban board that becomes a vertical list stops being a board.
+The board view (Task 22b) uses equal columns with a 16px gutter. A lane never narrows below 16rem, so adding a column never squeezes the ones already there: the lanes grow to fill the space while they fit, and the board scrolls horizontally once they do not, at every width. Below 1024px the scroller snaps lane to lane; above it, scrolling is continuous. The scroller is keyboard-focusable with a visible focus ring, so columns beyond the first stay reachable without a pointer. Columns are never stacked on a phone: a kanban board that becomes a vertical list stops being a board.
+
+From 1024px up the board owns the viewport: the shell becomes a fixed-height column, each lane fills the height left below the header, and a lane's card list scrolls inside its own column, so a long lane never grows the page. Below 1024px the page scrolls normally and the lanes size to their content. Lane width never depends on its name: a long column name truncates instead of widening the column.
 
 **The Page Rhythm Rule.** 32px around the page, 16px between groups, 8px inside a group. Spacing tightens by halving, never by guessing. The scale is Tailwind's default 4px unit (`p-8`, `gap-4`, `gap-2`); there are no custom spacing tokens.
 
@@ -214,15 +219,15 @@ Controls are 6px, cards and menus are 8px, panels are 10px. Borders are full, 1p
 - **Background:** Snow Surface.
 - **Shadow Strategy:** the one Card shadow.
 - **Border:** 1px Hairline.
-- **Internal Padding:** 8px 16px for a board row; 16px for a panel.
+- **Internal Padding:** 8px 16px for a board row and for a card in a lane; 16px for a panel.
 
 ### Navigation and Menus
 - **Theme menu:** Snow Surface popover, 8px radius, 4px padding, one Card shadow and a 1px `foreground/10` ring. Items are 6px radius, 14px, with a 12px/500 muted `Theme` label. Selected items show a check mark, not colour alone.
 - **Board list:** Title `Boards`, 8px stack, full-width rows. Each row is a button that opens the board view (Task 22b).
 
 ### Signature Patterns (board view, Task 22b)
-- **Capacity meter:** the one signature move. Segmented, one segment per slot, filled with Signal Blue; a full column turns the meter and the pill amber and adds the word `Full` plus an icon.
-- **Fill readout:** `count/limit` in tabular numerals, always visible, never hover-only.
+- **Capacity meter:** the one signature move. Segmented, one segment per slot: a filled slot is solid Signal Blue, an unfilled slot is a 1px Capacity Empty outline, so the limit is countable in both states. Past 16 slots a segment stands for a group of slots and the fill becomes proportional, because a segment narrower than about 6px stops reading as one and would force the lane wider than its share. A full column turns the meter and the pill amber and adds the word `Full` plus an icon. The `Full` pill sits in the header text row, beside the count, so it never changes the meter's width.
+- **Fill readout:** `count/limit` in tabular numerals, always visible, never hover-only. The visual fraction is hidden from assistive tech and replaced by `N of M cards`.
 - **Priority badge:** a dot plus the word (`low`, `medium`, `high`, `urgent`), never colour alone.
 - **Overdue date:** amber text plus an icon or the word `Overdue`, never colour alone.
 
@@ -252,6 +257,7 @@ The CSS variables below are the normative source; the frontmatter records the va
 | `--input` | Form-control boundary |
 | `--ring` | Focus ring |
 | `--full` / `--full-surface` / `--full-foreground` | Full-column marker (board view, Task 22b) |
+| `--capacity-empty` | Unfilled capacity-meter slots; clears 3:1 on `--muted` |
 | `--overdue` | Overdue date (Task 23) |
 | `--error` | Error text |
 | `--radius-control` / `--radius-card` / `--radius-panel` / `--radius` | 6px / 8px / 10px and the shadcn compatibility alias |

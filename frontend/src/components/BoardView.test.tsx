@@ -83,6 +83,49 @@ describe('BoardView', () => {
     expect(filled).toHaveLength(3)
   })
 
+  it('caps the meter at sixteen segments and keeps the fill proportional', async () => {
+    const cards = (n: number): Board['columns'][number]['cards'] =>
+      Array.from({ length: n }, (_, index) => ({
+        id: 100 + index,
+        title: `Card ${index + 1}`,
+        description: null,
+        dueDate: null,
+        priority: 'medium',
+        position: index,
+      }))
+
+    const wideBoard: Board = {
+      id: 2,
+      name: 'Wide limits',
+      sortMode: 'custom',
+      columns: [
+        { id: 21, name: 'Empty', wipLimit: 99, cards: [] },
+        { id: 22, name: 'Single', wipLimit: 99, cards: cards(1) },
+        { id: 23, name: 'Packed', wipLimit: 99, cards: cards(99) },
+      ],
+    }
+
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, wideBoard)))
+
+    renderBoardView(2)
+
+    await screen.findByText('0/99')
+
+    const segmentsOf = (name: string) =>
+      Array.from(screen.getByRole('region', { name }).querySelectorAll('[data-filled]'))
+    const filledOf = (name: string) =>
+      segmentsOf(name).filter((segment) => segment.getAttribute('data-filled') === 'true')
+
+    // 99 slots in one lane would be sub-pixel and would force the lane wider
+    // than its share, so the meter draws at most sixteen.
+    expect(segmentsOf('Empty')).toHaveLength(16)
+    expect(filledOf('Empty')).toHaveLength(0)
+    // One card out of 99 rounds to nothing, but a lane holding a card is never
+    // drawn as empty.
+    expect(filledOf('Single')).toHaveLength(1)
+    expect(filledOf('Packed')).toHaveLength(16)
+  })
+
   it('marks a column at its limit as full with text and an accessible icon', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, board)))
 

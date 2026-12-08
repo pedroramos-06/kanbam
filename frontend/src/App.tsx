@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
+import { cn } from '@/lib/utils'
 import BoardList from './components/BoardList'
 import BoardView from './components/BoardView'
 import ThemeToggle from './components/ThemeToggle'
@@ -11,12 +12,19 @@ export default function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <main className="min-h-screen bg-background px-6 py-8 text-foreground sm:px-8">
-        <header className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4">
+      <main
+        className={cn(
+          'flex min-h-screen flex-col bg-background px-6 py-8 text-foreground sm:px-8',
+          // The board owns the viewport from 1024px up, so its lanes scroll
+          // internally instead of growing the page. Below that the page scrolls.
+          selectedBoardId !== null && 'lg:h-dvh lg:overflow-hidden',
+        )}
+      >
+        <header className="mx-auto flex w-full max-w-7xl shrink-0 items-center justify-between gap-4">
           <h1 className="text-2xl font-semibold tracking-tight">Kanban</h1>
           <ThemeToggle />
         </header>
-        <div className="mx-auto w-full max-w-7xl">
+        <div className="mx-auto flex w-full max-w-7xl flex-col lg:min-h-0 lg:flex-1">
           {selectedBoardId === null ? (
             <BoardList onSelectBoard={setSelectedBoardId} />
           ) : (
