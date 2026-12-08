@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { boardQueryKey } from '../api/boards'
 import type { Board } from '../api/types'
 import BoardView from './BoardView'
 import { Toaster } from './ui/sonner'
@@ -25,7 +26,7 @@ function renderBoardView(boardId = 1, onBack = vi.fn()) {
     </QueryClientProvider>,
   )
 
-  return onBack
+  return { onBack, queryClient }
 }
 
 const board: Board = {
@@ -469,7 +470,7 @@ describe('BoardView', () => {
       .mockResolvedValueOnce(jsonResponse(204, undefined))
     vi.stubGlobal('fetch', fetchMock)
 
-    const onBack = renderBoardView()
+    const { onBack, queryClient } = renderBoardView()
 
     await screen.findByText('3/4')
     fireEvent.click(screen.getByRole('button', { name: 'Delete board' }))
@@ -485,5 +486,8 @@ describe('BoardView', () => {
       ([, init]) => (init as RequestInit | undefined)?.method === 'DELETE',
     )
     expect(deleteCall?.[0]).toBe('/api/boards/1')
+    // The deleted board leaves the cache, so a stale list entry cannot flash it
+    // back before the server's 404.
+    expect(queryClient.getQueryData(boardQueryKey(1))).toBeUndefined()
   })
 })

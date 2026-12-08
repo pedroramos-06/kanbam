@@ -8,6 +8,7 @@ import { boardQueryKey } from '../api/boards'
 import { ApiError } from '../api/client'
 import { deleteColumn } from '../api/columns'
 import type { BoardColumn } from '../api/types'
+import { cardCountLabel } from '../lib/cards'
 import Card from './Card'
 import CardFormDialog from '../features/card/CardFormDialog'
 import ColumnFormDialog from '../features/column/ColumnFormDialog'
@@ -22,13 +23,6 @@ import ConfirmDialog from './ConfirmDialog'
  * collapses into a dotted rule nor forces the lane wider than its share.
  */
 const MAX_METER_SEGMENTS = 16
-
-function cardCountLabel(count: number): string {
-  if (count === 0) {
-    return 'no cards'
-  }
-  return count === 1 ? '1 card' : `${count} cards`
-}
 
 interface ColumnProps {
   boardId: number

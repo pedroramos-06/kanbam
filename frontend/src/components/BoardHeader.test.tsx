@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { boardQueryKey } from '../api/boards'
 import type { Board } from '../api/types'
 import BoardHeader from './BoardHeader'
 import { Toaster } from './ui/sonner'
@@ -53,7 +54,7 @@ function renderHeader(onBack = vi.fn()) {
     </QueryClientProvider>,
   )
 
-  return onBack
+  return { onBack, queryClient }
 }
 
 describe('BoardHeader', () => {
@@ -94,6 +95,23 @@ describe('BoardHeader', () => {
     )
     expect(patchCall?.[0]).toBe('/api/boards/1')
     expect(JSON.parse((patchCall?.[1] as RequestInit).body as string)).toEqual({ name: 'Roadmap' })
+  })
+
+  it('closes without renaming when cancelled', async () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderHeader()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Rename board' }))
+    const dialog = await screen.findByRole('dialog', { name: 'Rename board' })
+    fireEvent.change(within(dialog).getByLabelText('Board name'), {
+      target: { value: 'Roadmap' },
+    })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(fetchMock).not.toHaveBeenCalled()
   })
 
   it('shows the server message and keeps the dialog open when the rename is rejected', async () => {
@@ -141,7 +159,7 @@ describe('BoardHeader', () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(204, undefined))
     vi.stubGlobal('fetch', fetchMock)
 
-    const onBack = renderHeader()
+    const { onBack } = renderHeader()
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete board' }))
 
@@ -157,6 +175,56 @@ describe('BoardHeader', () => {
     expect(deleteCall?.[0]).toBe('/api/boards/1')
   })
 
+  it('drops the deleted board from the query cache', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(204, undefined))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { onBack, queryClient } = renderHeader()
+    queryClient.setQueryData(boardQueryKey(board.id), board)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete board' }))
+
+    const dialog = await screen.findByRole('alertdialog', { name: 'Delete board?' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete board' }))
+
+    await waitFor(() => expect(onBack).toHaveBeenCalledTimes(1))
+    expect(queryClient.getQueryData(boardQueryKey(board.id))).toBeUndefined()
+  })
+
+  it('stays open with its actions disabled while the rename is in flight', async () => {
+    let settleRename: ((response: Response) => void) | undefined
+    const fetchMock = vi.fn().mockReturnValue(
+      new Promise<Response>((resolve) => {
+        settleRename = resolve
+      }),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderHeader()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Rename board' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'Rename board' })
+    fireEvent.change(within(dialog).getByLabelText('Board name'), {
+      target: { value: 'Roadmap' },
+    })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }))
+
+    await waitFor(() =>
+      expect(within(dialog).getByRole('button', { name: 'Save changes' })).toBeDisabled(),
+    )
+
+    fireEvent.keyDown(document, { key: 'Escape', code: 'Escape' })
+
+    expect(screen.getByRole('dialog', { name: 'Rename board' })).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeDisabled()
+    expect(within(dialog).queryByRole('button', { name: 'Close' })).not.toBeInTheDocument()
+
+    settleRename?.(jsonResponse(200, { ...board, name: 'Roadmap' }))
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  })
+
   it('shows the server message and stays on the board when the delete is rejected', async () => {
     const message = 'Board 1 not found'
     const fetchMock = vi
@@ -166,7 +234,7 @@ describe('BoardHeader', () => {
       )
     vi.stubGlobal('fetch', fetchMock)
 
-    const onBack = renderHeader()
+    const { onBack } = renderHeader()
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete board' }))
 

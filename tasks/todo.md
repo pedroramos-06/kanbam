@@ -726,10 +726,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [x] Delete asks for confirmation stating the total card count (UI-8); on confirm the app returns to the board list and the board is gone. (`BoardHeader.test.tsx`: the `Delete board?` alertdialog states the board name and `5 cards`, Cancel sends nothing, confirm sends `DELETE /api/boards/1` and calls `onBack`; a 404 shows the server message and stays. `App.test.tsx`: after confirming, the list is refetched and reads `No boards yet.`)
 
 **Verification:**
-- [x] Tests pass: FE (`BoardHeader.test.tsx` 6 tests, `BoardView.test.tsx` 16, `App.test.tsx` 4; full suite 114 tests, 0 failures; coverage 97.13% lines (305/314), up from the 96.7% ratchet; BE 175 tests, 0 failures, unchanged)
+- [x] Tests pass: FE (`BoardHeader.test.tsx` 9 tests, `BoardView.test.tsx` 20, `App.test.tsx` 4, `lib/cards.test.ts` 3; full suite 120 tests, 0 failures; coverage 97.14% lines (306/315), up from the 96.7% ratchet; BE 175 tests, 0 failures, unchanged)
 - [x] Build succeeds: FE (`npm run typecheck`, `npm run lint`, `npm run build`)
 - [x] Manual check: delete a board that has cards, reload the list (Playwright against a real back end on a throwaway file DB: `Product Roadmap` with 6 cards; the confirmation stated `6 cards`, confirming returned to the list and a reload still showed `No boards yet.`)
 - [x] Screenshots: the rename form, its 400 message, the delete confirmation with the total card count and the board list after deletion at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/27/` with a short README naming each file (32 captures)
+
+**Review follow-up (code review of `13db643`):**
+- `cardCountLabel` moved to `frontend/src/lib/cards.ts`, shared with `Column`; the copy in the new component had untested `0`/`1` branches, so it now has its own three-case unit test.
+- Deleting a board drops its cached detail (`removeQueries`), so a stale list entry cannot flash the deleted board before the server's 404.
+- The rename dialog refuses dismissal (Escape, outside click, close button) and disables Cancel while the request is in flight, matching `ConfirmDialog`'s pending behavior.
 
 **Dependencies:** Tasks 18, 25
 
@@ -737,6 +742,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - `frontend/src/api/boards.ts`
 - `frontend/src/components/BoardHeader.tsx`, `frontend/src/components/BoardHeader.test.tsx`
 - `frontend/src/components/BoardView.tsx`
+- `frontend/src/lib/cards.ts`, `frontend/src/lib/cards.test.ts` (review follow-up)
 
 **Estimated scope:** M (4 files)
 

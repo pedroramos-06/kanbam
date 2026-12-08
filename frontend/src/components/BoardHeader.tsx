@@ -21,14 +21,8 @@ import {
 } from '../api/boards'
 import { ApiError } from '../api/client'
 import type { Board } from '../api/types'
+import { cardCountLabel } from '../lib/cards'
 import ConfirmDialog from './ConfirmDialog'
-
-function cardCountLabel(count: number): string {
-  if (count === 0) {
-    return 'no cards'
-  }
-  return count === 1 ? '1 card' : `${count} cards`
-}
 
 interface BoardHeaderProps {
   board: Board
@@ -76,6 +70,9 @@ export default function BoardHeader({ board, onBack }: BoardHeaderProps) {
       await queryClient.invalidateQueries({ queryKey: boardsQueryKey, exact: true })
       setDeleteOpen(false)
       onBack()
+      // The board is gone; drop its cached detail so a stale list entry cannot
+      // flash it back before the next request returns 404.
+      queryClient.removeQueries({ queryKey: boardQueryKey(board.id) })
     },
     onError: (error) => {
       // A stale tab can ask for a board that is already gone; show the
@@ -127,8 +124,19 @@ export default function BoardHeader({ board, onBack }: BoardHeaderProps) {
         </Button>
       </div>
 
-      <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
-        <DialogContent>
+      <Dialog
+        open={renameOpen}
+        onOpenChange={(open) => {
+          // Dismissal (Escape, outside click, the close button) is refused
+          // while the request is in flight; the success path closes the dialog
+          // itself.
+          if (!open && rename.isPending) {
+            return
+          }
+          setRenameOpen(open)
+        }}
+      >
+        <DialogContent showCloseButton={!rename.isPending}>
           <form className="grid gap-4" onSubmit={handleRename} noValidate>
             <DialogHeader>
               <DialogTitle>Rename board</DialogTitle>
@@ -156,7 +164,7 @@ export default function BoardHeader({ board, onBack }: BoardHeaderProps) {
 
             <DialogFooter>
               <DialogClose asChild>
-                <Button type="button" variant="outline">
+                <Button type="button" variant="outline" disabled={rename.isPending}>
                   Cancel
                 </Button>
               </DialogClose>
