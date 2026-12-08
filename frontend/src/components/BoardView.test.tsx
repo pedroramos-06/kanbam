@@ -502,4 +502,42 @@ describe('BoardView', () => {
     // back before the server's 404.
     expect(queryClient.getQueryData(boardQueryKey(1))).toBeUndefined()
   })
+
+  it('saves the chosen sort mode and renders the order the server returns', async () => {
+    const sorted: Board = {
+      ...board,
+      sortMode: 'priority',
+      columns: board.columns.map((column) =>
+        column.id === 11
+          ? { ...column, cards: [column.cards[1], column.cards[2], column.cards[0]] }
+          : column,
+      ),
+    }
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(200, board))
+      .mockResolvedValueOnce(jsonResponse(200, sorted))
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderBoardView()
+
+    await screen.findByText('3/4')
+    fireEvent.click(screen.getByRole('radio', { name: 'Priority' }))
+
+    await waitFor(() => expect(screen.getByRole('radio', { name: 'Priority' })).toBeChecked())
+
+    const inProgress = screen.getByRole('region', { name: 'In Progress' })
+    const titles = within(inProgress)
+      .getAllByRole('article')
+      .map((article) => article.querySelector('p')?.textContent)
+    expect(titles).toEqual(['Ship feature', 'Review diff', 'Write tests'])
+
+    const patchCall = fetchMock.mock.calls.find(
+      ([, init]) => (init as RequestInit | undefined)?.method === 'PATCH',
+    )
+    expect(patchCall?.[0]).toBe('/api/boards/1')
+    expect(JSON.parse((patchCall?.[1] as RequestInit).body as string)).toEqual({
+      sortMode: 'priority',
+    })
+  })
 })

@@ -66,6 +66,23 @@ describe('useBoardDrag', () => {
     expect(move).not.toHaveBeenCalled()
   })
 
+  it('blocks a within-column drop in a sorted mode but still sends a cross-column drop', () => {
+    const move = vi.fn()
+    const { result } = renderHook(() => useBoardDrag(columns, move, 'date'))
+
+    act(() => result.current.onDragStart(dragStart(1)))
+    act(() => result.current.onDragEnd(dragEnd(1, cardDropId(2))))
+    expect(move).not.toHaveBeenCalled()
+
+    act(() => result.current.onDragStart(dragStart(1)))
+    act(() => result.current.onDragEnd(dragEnd(1, cardDropId(4))))
+    expect(move).toHaveBeenCalledWith({
+      cardId: 1,
+      targetColumnId: 12,
+      targetIndex: 0,
+    })
+  })
+
   it('clears the lift when the drag is cancelled', () => {
     const move = vi.fn()
     const { result } = renderHook(() => useBoardDrag(columns, move))

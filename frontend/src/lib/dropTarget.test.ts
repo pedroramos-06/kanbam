@@ -108,6 +108,22 @@ describe('planMove', () => {
   })
 })
 
+describe('planMove in a sorted mode', () => {
+  it('blocks a within-column reorder in date mode', () => {
+    expect(planMove(columns, 1, cardDropId(3), undefined, 'date')).toBeNull()
+  })
+
+  it('blocks dropping a card on its own column container in priority mode', () => {
+    expect(planMove(columns, 1, columnDropId(11), undefined, 'priority')).toBeNull()
+  })
+
+  it('still plans a cross-column move in date mode', () => {
+    expect(
+      planMove(columns, 1, cardDropId(4), { activeCenterY: 10, overCenterY: 50 }, 'date'),
+    ).toEqual({ cardId: 1, targetColumnId: 12, targetIndex: 0 })
+  })
+})
+
 describe('handleDrop', () => {
   it('sends the move even when the target column is full', () => {
     const move = vi.fn()
@@ -127,6 +143,20 @@ describe('handleDrop', () => {
     handleDrop(columns, { activeCardId: 1, overId: null }, move)
 
     expect(move).not.toHaveBeenCalled()
+  })
+
+  it('sends a cross-column drop but nothing for a within-column drop in a sorted mode', () => {
+    const move = vi.fn()
+
+    handleDrop(columns, { activeCardId: 1, overId: cardDropId(3) }, move, 'priority')
+    expect(move).not.toHaveBeenCalled()
+
+    handleDrop(columns, { activeCardId: 1, overId: cardDropId(4) }, move, 'priority')
+    expect(move).toHaveBeenCalledWith({
+      cardId: 1,
+      targetColumnId: 12,
+      targetIndex: 0,
+    })
   })
 })
 

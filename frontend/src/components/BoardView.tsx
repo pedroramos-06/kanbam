@@ -49,7 +49,11 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
   )
 
   const columns = board.data?.columns ?? []
-  const { activeCardId, onDragStart, onDragEnd, onDragCancel } = useBoardDrag(columns, move)
+  const { activeCardId, onDragStart, onDragEnd, onDragCancel } = useBoardDrag(
+    columns,
+    move,
+    board.data?.sortMode ?? 'custom',
+  )
   const cardsById = new Map<number, Card>()
   for (const column of columns) {
     for (const card of column.cards) {

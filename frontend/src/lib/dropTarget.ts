@@ -1,4 +1,4 @@
-import type { BoardColumn } from '../api/types'
+import type { BoardColumn, SortMode } from '../api/types'
 
 export interface MovePlan {
   cardId: number
@@ -94,13 +94,16 @@ function locateCard(
 /**
  * Turns a drop on the board into the request the server expects. It never
  * consults the target's limit or free slots: the client does not decide
- * whether a move is allowed, it only says where the card was dropped.
+ * whether a move is allowed, it only says where the card was dropped. In
+ * `date` and `priority` modes the view is sorted, so a within-column drop has
+ * no meaning and sends nothing; a cross-column drop is still sent.
  */
 export function planMove(
   columns: BoardColumn[],
   activeCardId: number,
   overId: string | null,
   geometry?: DropGeometry,
+  sortMode: SortMode = 'custom',
 ): MovePlan | null {
   if (overId === null) {
     return null
@@ -119,6 +122,9 @@ export function planMove(
     }
 
     if (column.id === source.column.id) {
+      if (sortMode !== 'custom') {
+        return null
+      }
       const bottom = column.cards.length - 1
       return bottom === source.index
         ? null
@@ -138,6 +144,9 @@ export function planMove(
   }
 
   if (over.column.id === source.column.id) {
+    if (sortMode !== 'custom') {
+      return null
+    }
     // Sortable semantics: the card takes the hovered card's index.
     return over.index === source.index
       ? null
@@ -159,8 +168,9 @@ export function handleDrop(
   columns: BoardColumn[],
   event: DropEventInput,
   move: (plan: MovePlan) => void,
+  sortMode: SortMode = 'custom',
 ): void {
-  const plan = planMove(columns, event.activeCardId, event.overId, event.geometry)
+  const plan = planMove(columns, event.activeCardId, event.overId, event.geometry, sortMode)
   if (plan) {
     move(plan)
   }

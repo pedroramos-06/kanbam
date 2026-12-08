@@ -24,6 +24,7 @@ import { apiErrorMessage } from '../api/client'
 import type { Board } from '../api/types'
 import { cardCountLabel } from '../lib/cards'
 import ConfirmDialog from './ConfirmDialog'
+import SortSelector from './SortSelector'
 
 interface BoardHeaderProps {
   board: Board
@@ -102,10 +103,12 @@ export default function BoardHeader({ board, onBack }: BoardHeaderProps) {
   }
 
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-3">
-      <h2 className="min-w-0 flex-1 truncate text-2xl font-semibold tracking-tight text-foreground">
+    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+      <h2 className="min-w-0 flex-1 basis-full truncate text-2xl font-semibold tracking-tight text-foreground sm:basis-0">
         {board.name}
       </h2>
+
+      <SortSelector board={board} />
 
       <div className="flex shrink-0 items-center gap-1">
         <Button

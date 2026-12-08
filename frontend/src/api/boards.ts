@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import { apiRequest } from './client'
-import type { Board, BoardSummary } from './types'
+import type { Board, BoardSummary, SortMode } from './types'
 
 export const boardsQueryKey = ['boards']
 
@@ -38,6 +38,13 @@ export function renameBoard(boardId: number, name: string): Promise<Board> {
   return apiRequest<Board>(`/api/boards/${boardId}`, {
     method: 'PATCH',
     body: JSON.stringify({ name }),
+  })
+}
+
+export function setSortMode(boardId: number, sortMode: SortMode): Promise<Board> {
+  return apiRequest<Board>(`/api/boards/${boardId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ sortMode }),
   })
 }
 

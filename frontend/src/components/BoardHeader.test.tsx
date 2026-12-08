@@ -71,6 +71,16 @@ describe('BoardHeader', () => {
     expect(screen.getByRole('button', { name: 'Delete board' })).toBeInTheDocument()
   })
 
+  it('offers the board sort selector', () => {
+    renderHeader()
+
+    const group = screen.getByRole('radiogroup', { name: 'Sort cards' })
+
+    expect(within(group).getByRole('radio', { name: 'Custom' })).toBeChecked()
+    expect(within(group).getByRole('radio', { name: 'Date' })).toBeInTheDocument()
+    expect(within(group).getByRole('radio', { name: 'Priority' })).toBeInTheDocument()
+  })
+
   it('renames the board through the API and closes the dialog', async () => {
     const fetchMock = vi
       .fn()
