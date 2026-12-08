@@ -783,15 +783,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** Handle a refused move: show the server's message, put the card back where it started, and re-sync the board from the server.
 
 **Acceptance criteria:**
-- [ ] On 409 `WIP_LIMIT_EXCEEDED`, a toast shows the server's message naming the column and its limit, and the card is displayed at its original column and position (UI-3).
-- [ ] Every failed move (409, 404, 400 or network error) ends with a board refetch; no optimistic state is left behind.
-- [ ] `REORDER_NOT_ALLOWED_WHILE_SORTED` and `NOT_FOUND` from a stale tab show their message and re-sync.
+- [x] On 409 `WIP_LIMIT_EXCEEDED`, a toast shows the server's message naming the column and its limit, and the card is displayed at its original column and position (UI-3). (`useMoveCard.test.tsx`: the toast reads `Column 'Done' is full (2/2).`, and the re-synced board still holds the card in its source column at position 0.)
+- [x] Every failed move (409, 404, 400 or network error) ends with a board refetch; no optimistic state is left behind. (`useMoveCard.test.tsx`: each error case ends with `GET /api/boards/1` and the cache equal to the refetched board; the board is only ever replaced by a server response, so there is nothing optimistic to undo.)
+- [x] `REORDER_NOT_ALLOWED_WHILE_SORTED` and `NOT_FOUND` from a stale tab show their message and re-sync. (`useMoveCard.test.tsx`: both show the server's message and refetch; the stale-tab case re-syncs to a board where the card is already gone.)
 
 **Verification:**
-- [ ] Tests pass: FE (`useMoveCard.test.tsx`: rollback and refetch for each error)
-- [ ] Build succeeds: FE
-- [ ] Manual check: drop into a full column and watch the card return
-- [ ] Screenshots: the rejected-drop toast with the card back in its original column, and the re-synced board, at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/29/` with a short README naming each file
+- [x] Tests pass: FE (`useMoveCard.test.tsx` 6 tests: the original success case plus the five failure paths; proven able to fail by replacing the error handler with a no-op and watching all five fail. Full suite 163 tests, 0 failures; coverage 97.63% lines (413/423), up from the 97.62% ratchet)
+- [x] Build succeeds: FE (`npm run typecheck`, `npm run lint`, `npm run build`; the bundle-size warning is a warning, not a failure)
+- [x] Manual check: drop into a full column and watch the card return (Playwright against a real back end on a throwaway file DB: eight drops at 320/768/1024/1440, light and dark; every one logged `POST /api/cards/9/move 409` then `GET /api/boards/2 200`, the toast showed `Column 'In Progress' is full (3/3).`, the card was back in `To Do`, and the server still held `In Progress` at 3/3)
+- [x] Screenshots: the rejected-drop toast with the card back in its original column, and the re-synced board, at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/29/` with a short README naming each file (16 captures; the 320 captures use the keyboard path because the target column is off-screen at that width)
 
 **Dependencies:** Tasks 24, 28
 
