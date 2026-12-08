@@ -1,0 +1,23 @@
+import { apiRequest } from './client'
+import type { Card, Priority } from './types'
+
+export interface CardInput {
+  title: string
+  description: string | null
+  dueDate: string | null // yyyy-MM-dd
+  priority: Priority
+}
+
+export function createCard(columnId: number, input: CardInput): Promise<Card> {
+  return apiRequest<Card>(`/api/columns/${columnId}/cards`, {
+    method: 'POST',
+    body: JSON.stringify(input),
+  })
+}
+
+export function updateCard(cardId: number, input: CardInput): Promise<Card> {
+  return apiRequest<Card>(`/api/cards/${cardId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  })
+}

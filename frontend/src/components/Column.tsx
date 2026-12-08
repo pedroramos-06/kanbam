@@ -1,7 +1,10 @@
-import { CircleAlert } from 'lucide-react'
+import { CircleAlert, Plus } from 'lucide-react'
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { BoardColumn } from '../api/types'
 import Card from './Card'
+import CardFormDialog from '../features/card/CardFormDialog'
 
 /**
  * The meter draws one segment per slot so the limit stays countable, but a
@@ -14,10 +17,12 @@ import Card from './Card'
 const MAX_METER_SEGMENTS = 16
 
 interface ColumnProps {
+  boardId: number
   column: BoardColumn
 }
 
-export default function Column({ column }: ColumnProps) {
+export default function Column({ boardId, column }: ColumnProps) {
+  const [createOpen, setCreateOpen] = useState(false)
   const count = column.cards.length
   const isFull = count >= column.wipLimit
   const headingId = `column-${column.id}-heading`
@@ -70,7 +75,25 @@ export default function Column({ column }: ColumnProps) {
             />
           ))}
         </div>
+
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="mt-2"
+          onClick={() => setCreateOpen(true)}
+        >
+          <Plus aria-hidden="true" />
+          New card
+        </Button>
       </header>
+
+      <CardFormDialog
+        boardId={boardId}
+        columnId={column.id}
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+      />
 
       {column.cards.length === 0 ? (
         <p className="mt-3 text-sm text-muted-foreground">No cards yet.</p>
@@ -78,7 +101,7 @@ export default function Column({ column }: ColumnProps) {
         <ul className="mt-3 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
           {column.cards.map((card) => (
             <li key={card.id}>
-              <Card card={card} />
+              <Card card={card} boardId={boardId} columnId={column.id} />
             </li>
           ))}
         </ul>

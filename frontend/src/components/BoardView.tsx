@@ -56,7 +56,7 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
           className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none lg:min-h-0 lg:flex-1 lg:snap-none"
         >
           {board.data.columns.map((column) => (
-            <Column key={column.id} column={column} />
+            <Column key={column.id} boardId={boardId} column={column} />
           ))}
         </div>
       ) : null}

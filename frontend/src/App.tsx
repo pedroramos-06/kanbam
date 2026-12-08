@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useState } from 'react'
+import { Toaster } from '@/components/ui/sonner'
 import { cn } from '@/lib/utils'
 import BoardList from './components/BoardList'
 import BoardView from './components/BoardView'
@@ -32,6 +33,7 @@ export default function App() {
           )}
         </div>
       </main>
+      <Toaster />
     </QueryClientProvider>
   )
 }

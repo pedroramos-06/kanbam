@@ -1,4 +1,5 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Card as CardData } from '../api/types'
 import { PRIORITY_DOT_CLASS } from '../lib/priority'
@@ -16,6 +17,18 @@ function card(overrides: Partial<CardData> = {}): CardData {
   }
 }
 
+function renderCard(data: CardData) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+  })
+
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <Card card={data} boardId={1} columnId={11} />
+    </QueryClientProvider>,
+  )
+}
+
 describe('Card', () => {
   beforeEach(() => {
     // 9am on 8 December 2026, local time.
@@ -29,13 +42,13 @@ describe('Card', () => {
   })
 
   it('renders the title', () => {
-    render(<Card card={card()} />)
+    renderCard(card())
 
     expect(screen.getByText('Write tests')).toBeInTheDocument()
   })
 
   it('names the card after its title for assistive tech', () => {
-    render(<Card card={card()} />)
+    renderCard(card())
 
     expect(screen.getByRole('article', { name: 'Write tests' })).toBeInTheDocument()
   })
@@ -43,7 +56,7 @@ describe('Card', () => {
   it.each(['low', 'medium', 'high', 'urgent'] as const)(
     'renders the %s priority as a badge with its own dot colour',
     (priority) => {
-      render(<Card card={card({ priority })} />)
+      renderCard(card({ priority }))
 
       const badge = screen.getByText(priority)
 
@@ -53,28 +66,39 @@ describe('Card', () => {
   )
 
   it('marks a card due yesterday as overdue with text, not colour alone', () => {
-    render(<Card card={card({ dueDate: '2026-12-07' })} />)
+    renderCard(card({ dueDate: '2026-12-07' }))
 
     expect(screen.getByText(/overdue/i)).toBeInTheDocument()
     expect(screen.getByText(/2026-12-07/)).toBeInTheDocument()
   })
 
   it('does not mark a card due today as overdue', () => {
-    render(<Card card={card({ dueDate: '2026-12-08' })} />)
+    renderCard(card({ dueDate: '2026-12-08' }))
 
     expect(screen.queryByText(/overdue/i)).not.toBeInTheDocument()
     expect(screen.getByText(/2026-12-08/)).toBeInTheDocument()
   })
 
   it('does not mark a card due tomorrow as overdue', () => {
-    render(<Card card={card({ dueDate: '2026-12-09' })} />)
+    renderCard(card({ dueDate: '2026-12-09' }))
 
     expect(screen.queryByText(/overdue/i)).not.toBeInTheDocument()
   })
 
   it('shows no due date when the card has none', () => {
-    render(<Card card={card()} />)
+    renderCard(card())
 
     expect(screen.queryByText(/2026-/)).not.toBeInTheDocument()
+  })
+
+  it('opens the edit dialog from the card action', () => {
+    // Radix schedules focus work on timers, which the overdue tests freeze.
+    vi.useRealTimers()
+    renderCard(card({ title: 'Edit me' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+
+    expect(screen.getByRole('dialog', { name: 'Edit card' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Title')).toHaveValue('Edit me')
   })
 })

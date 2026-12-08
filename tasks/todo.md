@@ -650,14 +650,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** Add the shadcn/ui primitives this flow needs (dialog, input, textarea, select, sonner) to `ui/`, then build the card create and edit forms on top of them. Radix supplies focus trapping, Esc handling and ARIA; the task proves it rather than reimplementing it.
 
 **Acceptance criteria:**
-- [ ] Create and edit dialogs work against the API (title 1-120, description up to 2000, due date, priority defaulting to `medium`); the client mirrors the limits but shows the server's 400 message when it disagrees.
-- [ ] Creating into a full column shows a toast with the server's `message` (it names the column and limit) and no card appears (UI-3, create path).
-- [ ] The dialog traps focus and closes on Esc; the toast is announced to assistive tech.
+- [x] Create and edit dialogs work against the API (title 1-120, description up to 2000, due date, priority defaulting to `medium`); the client mirrors the limits but shows the server's 400 message when it disagrees.
+- [x] Creating into a full column shows a toast with the server's `message` (it names the column and limit) and no card appears (UI-3, create path).
+- [x] The dialog traps focus and closes on Esc; the toast is announced to assistive tech.
 
 **Verification:**
-- [ ] Tests pass: FE (`CardFormDialog.test.tsx`: success, 400, 409 cases)
-- [ ] Build succeeds: FE
-- [ ] Manual check: create a fourth card in `In Progress` and read the toast
+- [x] Tests pass: FE (`CardFormDialog.test.tsx`: success, 400, 409, priority selection, edit prefill, focus and Esc; full suite 78 tests, 0 failures; coverage 96.01% lines (193/201), within the 96.3% ratchet tolerance)
+- [x] Build succeeds: FE (`npm run typecheck`, `npm run lint`, `npm run build`)
+- [x] Manual check: create a fourth card in `In Progress` and read the toast (Playwright against a real back end: three cards created, the fourth returned 409 and the toast showed `Column 'In Progress' is full (3/3).`, the card did not appear and the header stayed `3/3`)
 
 **Dependencies:** Tasks 17, 23
 

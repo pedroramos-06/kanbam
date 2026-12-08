@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Board } from '../api/types'
 import BoardView from './BoardView'
@@ -163,6 +163,17 @@ describe('BoardView', () => {
     titles.forEach((title, index) => {
       expect(within(inProgress).getByRole('article', { name: title })).toBe(articles[index])
     })
+  })
+
+  it('opens the new card dialog from a column action', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, board)))
+
+    renderBoardView()
+
+    const inProgress = await screen.findByRole('region', { name: 'In Progress' })
+    fireEvent.click(within(inProgress).getByRole('button', { name: 'New card' }))
+
+    expect(await screen.findByRole('dialog', { name: 'New card' })).toBeInTheDocument()
   })
 
   it('requests the board by id', async () => {
