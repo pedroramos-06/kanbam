@@ -36,11 +36,27 @@ describe('ConfirmDialog', () => {
   })
 
   it('runs the action when the confirm button is pressed', async () => {
-    const { onConfirm } = renderConfirmDialog()
+    const { onConfirm, onOpenChange } = renderConfirmDialog()
 
     fireEvent.click(await screen.findByRole('button', { name: 'Delete card' }))
 
     expect(onConfirm).toHaveBeenCalledTimes(1)
+    // The parent closes the dialog when the action settles, not the button.
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('stays open with both actions disabled while the work is pending', async () => {
+    const { onConfirm, onOpenChange } = renderConfirmDialog({ pending: true })
+
+    const action = await screen.findByRole('button', { name: 'Delete card' })
+    expect(action).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled()
+
+    fireEvent.click(action)
+    fireEvent.keyDown(document, { key: 'Escape', code: 'Escape' })
+
+    expect(onConfirm).not.toHaveBeenCalled()
+    expect(onOpenChange).not.toHaveBeenCalled()
   })
 
   it('closes without running the action when cancelled', async () => {

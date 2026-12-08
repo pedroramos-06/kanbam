@@ -22,8 +22,9 @@ interface ConfirmDialogProps {
 
 /**
  * One confirmation dialog for every destructive action. Radix AlertDialog owns
- * focus trapping, Escape handling and the alertdialog role; this component only
- * supplies the copy and the destructive action button.
+ * focus trapping, Escape handling and the alertdialog role. The action does not
+ * close the dialog itself: the parent closes it when the work settles, so the
+ * pending state stays visible while the request is in flight.
  */
 export default function ConfirmDialog({
   open,
@@ -36,24 +37,33 @@ export default function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent
+        onEscapeKeyDown={(event) => {
+          if (pending) {
+            event.preventDefault()
+          }
+        }}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel asChild>
-            <Button type="button" variant="outline">
+            <Button type="button" variant="outline" disabled={pending}>
               Cancel
             </Button>
           </AlertDialogCancel>
-          <AlertDialogAction asChild>
-            <Button
-              type="button"
-              variant="destructive"
-              disabled={pending}
-              onClick={onConfirm}
-            >
+          <AlertDialogAction
+            asChild
+            onClick={(event) => {
+              // Keep the dialog open until the parent closes it on settle, so
+              // the disabled state below is a real pending affordance.
+              event.preventDefault()
+              onConfirm()
+            }}
+          >
+            <Button type="button" variant="destructive" disabled={pending}>
               {confirmLabel}
             </Button>
           </AlertDialogAction>

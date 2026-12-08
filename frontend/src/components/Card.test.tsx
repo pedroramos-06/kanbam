@@ -130,4 +130,30 @@ describe('Card', () => {
     expect(fetchMock).not.toHaveBeenCalled()
     expect(screen.getByText('Keep me')).toBeInTheDocument()
   })
+
+  it('keeps the dialog open while the delete request is in flight', async () => {
+    vi.useRealTimers()
+    let resolveDelete!: (response: Response) => void
+    const deleteResponse = new Promise<Response>((resolve) => {
+      resolveDelete = resolve
+    })
+    const fetchMock = vi.fn().mockReturnValue(deleteResponse)
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderCard(card({ title: 'Delete me' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    const dialog = screen.getByRole('alertdialog', { name: 'Delete card?' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete card' }))
+
+    await waitFor(() =>
+      expect(within(dialog).getByRole('button', { name: 'Delete card' })).toBeDisabled(),
+    )
+    expect(screen.getByRole('alertdialog', { name: 'Delete card?' })).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    resolveDelete({ ok: true, status: 204 } as unknown as Response)
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+  })
 })

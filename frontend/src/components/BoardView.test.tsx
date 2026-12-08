@@ -13,14 +13,6 @@ function jsonResponse(status: number, body: unknown): Response {
   } as unknown as Response
 }
 
-function noContentResponse(): Response {
-  return {
-    ok: true,
-    status: 204,
-    json: async () => undefined,
-  } as unknown as Response
-}
-
 function renderBoardView(boardId = 1) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, retryDelay: 0 } },
@@ -246,7 +238,7 @@ describe('BoardView', () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(jsonResponse(200, board))
-      .mockResolvedValueOnce(noContentResponse())
+      .mockResolvedValueOnce(jsonResponse(204, undefined))
       .mockResolvedValueOnce(jsonResponse(200, boardAfterDelete))
     vi.stubGlobal('fetch', fetchMock)
 
@@ -295,5 +287,34 @@ describe('BoardView', () => {
     expect(screen.getByText('Write tests')).toBeInTheDocument()
     const boardCalls = fetchMock.mock.calls.filter(([path]) => path === '/api/boards/1')
     expect(boardCalls).toHaveLength(2)
+  })
+
+  it('shows the fallback message and re-syncs when the delete request fails', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(200, board))
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockResolvedValueOnce(jsonResponse(200, board))
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderBoardView()
+
+    const inProgress = await screen.findByRole('region', { name: 'In Progress' })
+    fireEvent.click(within(inProgress).getAllByRole('button', { name: 'Delete' })[0])
+
+    const dialog = await screen.findByRole('alertdialog', { name: 'Delete card?' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete card' }))
+
+    const notifications = await screen.findByRole('region', { name: /Notifications/ })
+    expect(
+      await within(notifications).findByText('Could not delete the card.'),
+    ).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(screen.getByText('Write tests')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(
+        fetchMock.mock.calls.filter(([path]) => path === '/api/boards/1'),
+      ).toHaveLength(2),
+    )
   })
 })
