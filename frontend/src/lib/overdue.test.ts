@@ -29,6 +29,11 @@ describe('isOverdue', () => {
 
   it('treats an unparseable due date as not overdue', () => {
     expect(isOverdue('not-a-date', at(2026, 12, 8))).toBe(false)
+    expect(isOverdue(' - - ', at(2026, 12, 8))).toBe(false)
+  })
+
+  it('treats a date that does not exist as not overdue', () => {
+    expect(isOverdue('2026-02-31', at(2026, 12, 8))).toBe(false)
   })
 
   it('compares local calendar days, not UTC ones, around local midnight', () => {

@@ -156,11 +156,13 @@ describe('BoardView', () => {
       'Done',
       'To Do',
     ])
-    expect(
-      within(inProgress)
-        .getAllByRole('listitem')
-        .map((item) => within(item).getByText(/^(Write tests|Ship feature|Review diff)$/).textContent),
-    ).toEqual(['Write tests', 'Ship feature', 'Review diff'])
+    const titles = ['Write tests', 'Ship feature', 'Review diff']
+    const articles = within(inProgress).getAllByRole('article')
+
+    expect(articles).toHaveLength(titles.length)
+    titles.forEach((title, index) => {
+      expect(within(inProgress).getByRole('article', { name: title })).toBe(articles[index])
+    })
   })
 
   it('requests the board by id', async () => {

@@ -1,8 +1,8 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Card as CardData } from '../api/types'
+import { PRIORITY_DOT_CLASS } from '../lib/priority'
 import Card from './Card'
-import { PRIORITY_DOT_CLASS } from './PriorityBadge'
 
 function card(overrides: Partial<CardData> = {}): CardData {
   return {
@@ -34,23 +34,23 @@ describe('Card', () => {
     expect(screen.getByText('Write tests')).toBeInTheDocument()
   })
 
+  it('names the card after its title for assistive tech', () => {
+    render(<Card card={card()} />)
+
+    expect(screen.getByRole('article', { name: 'Write tests' })).toBeInTheDocument()
+  })
+
   it.each(['low', 'medium', 'high', 'urgent'] as const)(
-    'renders the %s priority as a badge that carries its word',
+    'renders the %s priority as a badge with its own dot colour',
     (priority) => {
       render(<Card card={card({ priority })} />)
 
-      expect(screen.getByText(priority)).toBeInTheDocument()
+      const badge = screen.getByText(priority)
+
+      expect(badge).toBeInTheDocument()
+      expect(badge.querySelector('span')).toHaveClass(PRIORITY_DOT_CLASS[priority])
     },
   )
-
-  it('gives every priority its own colour token', () => {
-    const classes = Object.values(PRIORITY_DOT_CLASS)
-
-    expect(new Set(classes).size).toBe(classes.length)
-    for (const className of classes) {
-      expect(className).toMatch(/^bg-/)
-    }
-  })
 
   it('marks a card due yesterday as overdue with text, not colour alone', () => {
     render(<Card card={card({ dueDate: '2026-12-07' })} />)

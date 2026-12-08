@@ -628,11 +628,11 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 
 **Acceptance criteria:**
 - [x] `isOverdue(dueDate, today)`: true when the due date is before today's local date, false on the due day, false when later or absent; tested around midnight with an injected date (local date, not UTC). (`overdue.test.ts`, 8 tests, including a local-midnight case and month/year boundaries.)
-- [x] Each priority renders a colored badge that also carries a text label (UI-4). (`Card.test.tsx`: all four words render; the dot map gives each priority a distinct token colour.)
+- [x] Each priority renders a colored badge that also carries a text label (UI-4). (`Card.test.tsx`: all four words render and each rendered dot carries its own token colour; `priority.test.ts`: the four tokens are distinct.)
 - [x] An overdue due date is highlighted with text or an icon in addition to color (UI-5). (`Overdue · yyyy-MM-dd` in amber with an alert icon; a due date on the day is not marked.)
 
 **Verification:**
-- [x] Tests pass: FE (`overdue.test.ts` 8 tests, `Card.test.tsx` 10 tests; full suite 67 tests, 0 failures; coverage 96.0% lines (119/124), up from the 95.4% ratchet)
+- [x] Tests pass: FE (`overdue.test.ts` 9 tests, `Card.test.tsx` 10 tests; full suite 69 tests, 0 failures; coverage 96.3% lines (130/135), up from the 95.4% ratchet)
 - [x] Build succeeds: FE (`npm run typecheck`, `npm run lint`, `npm run build`)
 - [x] Manual check: cards with yesterday, today and tomorrow due dates (real back end with a temp file DB, Playwright at 1280px: yesterday showed `Overdue · 2026-12-07`, today and tomorrow showed their dates with no marker, the no-date card showed none, and all four priority words rendered)
 
