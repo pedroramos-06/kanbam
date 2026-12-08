@@ -1,14 +1,23 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Board } from '../api/types'
 import BoardView from './BoardView'
+import { Toaster } from './ui/sonner'
 
 function jsonResponse(status: number, body: unknown): Response {
   return {
     ok: status >= 200 && status < 300,
     status,
     json: async () => body,
+  } as unknown as Response
+}
+
+function noContentResponse(): Response {
+  return {
+    ok: true,
+    status: 204,
+    json: async () => undefined,
   } as unknown as Response
 }
 
@@ -20,6 +29,7 @@ function renderBoardView(boardId = 1) {
   return render(
     <QueryClientProvider client={queryClient}>
       <BoardView boardId={boardId} onBack={vi.fn()} />
+      <Toaster />
     </QueryClientProvider>,
   )
 }
@@ -222,5 +232,68 @@ describe('BoardView', () => {
 
     expect(await screen.findByText('3/4')).toBeInTheDocument()
     expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('deletes a card after confirmation and updates the fill from the refetched board', async () => {
+    const boardAfterDelete: Board = {
+      ...board,
+      columns: board.columns.map((column) =>
+        column.id === 11
+          ? { ...column, cards: column.cards.filter((card) => card.id !== 1) }
+          : column,
+      ),
+    }
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(200, board))
+      .mockResolvedValueOnce(noContentResponse())
+      .mockResolvedValueOnce(jsonResponse(200, boardAfterDelete))
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderBoardView()
+
+    const inProgress = await screen.findByRole('region', { name: 'In Progress' })
+    fireEvent.click(within(inProgress).getAllByRole('button', { name: 'Delete' })[0])
+
+    const dialog = await screen.findByRole('alertdialog', { name: 'Delete card?' })
+    expect(within(dialog).getByText(/Write tests/)).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete card' }))
+
+    await waitFor(() => expect(screen.getByText('2/4')).toBeInTheDocument())
+    expect(screen.queryByText('Write tests')).not.toBeInTheDocument()
+
+    const deleteCall = fetchMock.mock.calls.find(
+      ([, init]) => (init as RequestInit | undefined)?.method === 'DELETE',
+    )
+    expect(deleteCall?.[0]).toBe('/api/cards/1')
+    const boardCalls = fetchMock.mock.calls.filter(([path]) => path === '/api/boards/1')
+    expect(boardCalls).toHaveLength(2)
+  })
+
+  it('shows the server message and re-syncs when the card is already gone', async () => {
+    const message = 'Card 1 not found'
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(200, board))
+      .mockResolvedValueOnce(
+        jsonResponse(404, { status: 404, code: 'NOT_FOUND', message }),
+      )
+      .mockResolvedValueOnce(jsonResponse(200, board))
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderBoardView()
+
+    const inProgress = await screen.findByRole('region', { name: 'In Progress' })
+    fireEvent.click(within(inProgress).getAllByRole('button', { name: 'Delete' })[0])
+
+    const dialog = await screen.findByRole('alertdialog', { name: 'Delete card?' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete card' }))
+
+    const notifications = await screen.findByRole('region', { name: /Notifications/ })
+    expect(await within(notifications).findByText(message)).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(screen.getByText('Write tests')).toBeInTheDocument()
+    const boardCalls = fetchMock.mock.calls.filter(([path]) => path === '/api/boards/1')
+    expect(boardCalls).toHaveLength(2)
   })
 })

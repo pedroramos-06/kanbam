@@ -21,3 +21,7 @@ export function updateCard(cardId: number, input: CardInput): Promise<Card> {
     body: JSON.stringify(input),
   })
 }
+
+export function deleteCard(cardId: number): Promise<void> {
+  return apiRequest<void>(`/api/cards/${cardId}`, { method: 'DELETE' })
+}

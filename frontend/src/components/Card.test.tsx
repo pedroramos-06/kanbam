@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Card as CardData } from '../api/types'
 import { PRIORITY_DOT_CLASS } from '../lib/priority'
@@ -39,6 +39,7 @@ describe('Card', () => {
   afterEach(() => {
     cleanup()
     vi.useRealTimers()
+    vi.unstubAllGlobals()
   })
 
   it('renders the title', () => {
@@ -100,5 +101,33 @@ describe('Card', () => {
 
     expect(screen.getByRole('dialog', { name: 'Edit card' })).toBeInTheDocument()
     expect(screen.getByLabelText('Title')).toHaveValue('Edit me')
+  })
+
+  it('asks for confirmation before deleting a card', () => {
+    vi.useRealTimers()
+    vi.stubGlobal('fetch', vi.fn())
+
+    renderCard(card({ title: 'Delete me' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+
+    const dialog = screen.getByRole('alertdialog', { name: 'Delete card?' })
+    expect(within(dialog).getByText(/Delete me/)).toBeInTheDocument()
+    expect(within(dialog).getByText(/cannot be undone/i)).toBeInTheDocument()
+  })
+
+  it('does not delete the card when the confirmation is cancelled', async () => {
+    vi.useRealTimers()
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderCard(card({ title: 'Keep me' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(fetchMock).not.toHaveBeenCalled()
+    expect(screen.getByText('Keep me')).toBeInTheDocument()
   })
 })
