@@ -7,9 +7,9 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { Card as CardData } from '../api/types'
-import { boardQueryKey } from '../api/boards'
+import { boardQueryKey, resyncBoard } from '../api/boards'
 import { deleteCard } from '../api/cards'
-import { ApiError } from '../api/client'
+import { apiErrorMessage } from '../api/client'
 import CardFormDialog from '../features/card/CardFormDialog'
 import { cardDropId } from '../lib/dropTarget'
 import { isOverdue } from '../lib/overdue'
@@ -48,8 +48,8 @@ export default function Card({ card, boardId, columnId }: CardProps) {
     onError: (error) => {
       // A stale tab can ask for a card that is already gone; show the server's
       // message and re-sync the board instead of leaving the UI behind.
-      toast.error(error instanceof ApiError ? error.message : 'Could not delete the card.')
-      void queryClient.invalidateQueries({ queryKey: boardQueryKey(boardId) })
+      toast.error(apiErrorMessage(error, 'Could not delete the card.'))
+      void resyncBoard(queryClient, boardId)
       setDeleteOpen(false)
     },
   })

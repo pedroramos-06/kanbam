@@ -788,10 +788,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [x] `REORDER_NOT_ALLOWED_WHILE_SORTED` and `NOT_FOUND` from a stale tab show their message and re-sync. (`useMoveCard.test.tsx`: both show the server's message and refetch; the stale-tab case re-syncs to a board where the card is already gone.)
 
 **Verification:**
-- [x] Tests pass: FE (`useMoveCard.test.tsx` 6 tests: the original success case plus the five failure paths; proven able to fail by replacing the error handler with a no-op and watching all five fail. Full suite 163 tests, 0 failures; coverage 97.63% lines (413/423), up from the 97.62% ratchet)
+- [x] Tests pass: FE (`useMoveCard.test.tsx` 6 tests: the original success case plus the five failure paths; proven able to fail by replacing the error handler with a no-op and watching all five fail. Full suite 163 tests, 0 failures; coverage 97.64% lines (415/425), up from the 97.62% ratchet)
 - [x] Build succeeds: FE (`npm run typecheck`, `npm run lint`, `npm run build`; the bundle-size warning is a warning, not a failure)
 - [x] Manual check: drop into a full column and watch the card return (Playwright against a real back end on a throwaway file DB: eight drops at 320/768/1024/1440, light and dark; every one logged `POST /api/cards/9/move 409` then `GET /api/boards/2 200`, the toast showed `Column 'In Progress' is full (3/3).`, the card was back in `To Do`, and the server still held `In Progress` at 3/3)
 - [x] Screenshots: the rejected-drop toast with the card back in its original column, and the re-synced board, at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/29/` with a short README naming each file (16 captures; the 320 captures use the keyboard path because the target column is off-screen at that width)
+
+**Review follow-up (code review of `6007ed3`):**
+- `apiErrorMessage(error, fallback)` in `frontend/src/api/client.ts` replaces the `error instanceof ApiError ? error.message : fallback` expression at all eight call sites, so the next refusal message has one place to change.
+- `resyncBoard(queryClient, boardId)` in `frontend/src/api/boards.ts` owns the `refetchType: 'all'` re-sync. Card, column and board delete failures and both form refusals now share it, so a mutation that fails after navigating away cannot leave a stale cache; only the move path had the option before.
+- `useMoveCard.test.tsx` asserts the toast is `data-type="error"` (turning it into a success toast now fails all five refusal cases) and the success case returns a `movedBoard` fixture where the card actually lands in `Done`.
 
 **Dependencies:** Tasks 24, 28
 

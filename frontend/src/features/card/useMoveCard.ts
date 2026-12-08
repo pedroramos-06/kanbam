@@ -1,8 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { boardQueryKey } from '../../api/boards'
+import { boardQueryKey, resyncBoard } from '../../api/boards'
 import { moveCard } from '../../api/cards'
-import { ApiError } from '../../api/client'
+import { apiErrorMessage } from '../../api/client'
 import type { MovePlan } from '../../lib/dropTarget'
 
 export function useMoveCard(boardId: number) {
@@ -19,13 +19,8 @@ export function useMoveCard(boardId: number) {
       // server response, so nothing optimistic needs undoing. The message is
       // the server's (it names the column and limit) and the refetch re-syncs a
       // stale tab that dropped into a column another tab had already filled.
-      toast.error(error instanceof ApiError ? error.message : 'Could not move the card.')
-      void queryClient.invalidateQueries({
-        queryKey: boardQueryKey(boardId),
-        // Also refetch when no observer is mounted, so the cache cannot stay
-        // stale behind the scenes.
-        refetchType: 'all',
-      })
+      toast.error(apiErrorMessage(error, 'Could not move the card.'))
+      void resyncBoard(queryClient, boardId)
     },
   })
 

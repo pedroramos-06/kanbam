@@ -6,8 +6,8 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { boardQueryKey } from '../api/boards'
-import { ApiError } from '../api/client'
+import { boardQueryKey, resyncBoard } from '../api/boards'
+import { apiErrorMessage } from '../api/client'
 import { deleteColumn } from '../api/columns'
 import type { BoardColumn } from '../api/types'
 import { cardCountLabel } from '../lib/cards'
@@ -51,8 +51,8 @@ export default function Column({ boardId, column }: ColumnProps) {
     onError: (error) => {
       // A stale tab can ask for a column that is already gone; show the
       // server's message and re-sync instead of leaving the UI behind.
-      toast.error(error instanceof ApiError ? error.message : 'Could not delete the column.')
-      void queryClient.invalidateQueries({ queryKey: boardQueryKey(boardId) })
+      toast.error(apiErrorMessage(error, 'Could not delete the column.'))
+      void resyncBoard(queryClient, boardId)
       setDeleteOpen(false)
     },
   })

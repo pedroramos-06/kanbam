@@ -40,6 +40,24 @@ const board: Board = {
   ],
 }
 
+// What the server holds after a successful move: card 1 lands in Done at the
+// requested index.
+const movedBoard: Board = {
+  ...board,
+  columns: board.columns.map((column) =>
+    column.id === 11
+      ? { ...column, cards: [] }
+      : {
+          ...column,
+          cards: [
+            { id: 4, title: 'Set up project', description: null, dueDate: null, priority: 'medium', position: 0 },
+            { id: 1, title: 'Write tests', description: null, dueDate: null, priority: 'medium', position: 1 },
+            { id: 2, title: 'Ship feature', description: null, dueDate: null, priority: 'high', position: 2 },
+          ],
+        },
+  ),
+}
+
 // What the server holds after a failed move: the card is still in its source
 // column, and another tab has changed the board in the meantime.
 const resyncedBoard: Board = {
@@ -80,7 +98,11 @@ function setup(seed?: Board) {
 
 async function expectToast(message: string) {
   const notifications = await screen.findByRole('region', { name: /Notifications/ })
-  expect(await within(notifications).findByText(message)).toBeInTheDocument()
+  const text = await within(notifications).findByText(message)
+  expect(text).toBeInTheDocument()
+  // The refusal must read as an error, not a success: the icon is the
+  // non-text signal that the move did not happen.
+  expect(text.closest('[data-sonner-toast]')).toHaveAttribute('data-type', 'error')
 }
 
 function boardFetches(fetchMock: ReturnType<typeof vi.fn>) {
@@ -94,7 +116,7 @@ describe('useMoveCard', () => {
   })
 
   it('posts the move and shows the board the server returns', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, resyncedBoard))
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, movedBoard))
     vi.stubGlobal('fetch', fetchMock)
 
     const { queryClient, result } = setup()
@@ -104,7 +126,7 @@ describe('useMoveCard', () => {
     })
 
     await waitFor(() =>
-      expect(queryClient.getQueryData(boardQueryKey(1))).toEqual(resyncedBoard),
+      expect(queryClient.getQueryData(boardQueryKey(1))).toEqual(movedBoard),
     )
 
     const [path, init] = fetchMock.mock.calls[0] as [string, RequestInit]

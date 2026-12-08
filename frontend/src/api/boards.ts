@@ -1,3 +1,4 @@
+import type { QueryClient } from '@tanstack/react-query'
 import { apiRequest } from './client'
 import type { Board, BoardSummary } from './types'
 
@@ -5,6 +6,17 @@ export const boardsQueryKey = ['boards']
 
 export function boardQueryKey(boardId: number) {
   return ['boards', boardId]
+}
+
+/**
+ * Refetch the board even when no view is mounted, so a failed mutation that
+ * happened after navigating away cannot leave a stale cache behind.
+ */
+export function resyncBoard(queryClient: QueryClient, boardId: number): Promise<void> {
+  return queryClient.invalidateQueries({
+    queryKey: boardQueryKey(boardId),
+    refetchType: 'all',
+  })
 }
 
 export function listBoards(): Promise<BoardSummary[]> {

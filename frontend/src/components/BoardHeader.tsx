@@ -18,8 +18,9 @@ import {
   boardsQueryKey,
   deleteBoard,
   renameBoard,
+  resyncBoard,
 } from '../api/boards'
-import { ApiError } from '../api/client'
+import { apiErrorMessage } from '../api/client'
 import type { Board } from '../api/types'
 import { cardCountLabel } from '../lib/cards'
 import ConfirmDialog from './ConfirmDialog'
@@ -60,7 +61,7 @@ export default function BoardHeader({ board, onBack }: BoardHeaderProps) {
       setRenameOpen(false)
     },
     onError: (error) => {
-      setFormError(error instanceof ApiError ? error.message : 'Could not rename the board.')
+      setFormError(apiErrorMessage(error, 'Could not rename the board.'))
     },
   })
 
@@ -77,9 +78,13 @@ export default function BoardHeader({ board, onBack }: BoardHeaderProps) {
     onError: (error) => {
       // A stale tab can ask for a board that is already gone; show the
       // server's message and re-sync instead of leaving the UI behind.
-      toast.error(error instanceof ApiError ? error.message : 'Could not delete the board.')
-      void queryClient.invalidateQueries({ queryKey: boardsQueryKey, exact: true })
-      void queryClient.invalidateQueries({ queryKey: boardQueryKey(board.id) })
+      toast.error(apiErrorMessage(error, 'Could not delete the board.'))
+      void queryClient.invalidateQueries({
+        queryKey: boardsQueryKey,
+        exact: true,
+        refetchType: 'all',
+      })
+      void resyncBoard(queryClient, board.id)
       setDeleteOpen(false)
     },
   })

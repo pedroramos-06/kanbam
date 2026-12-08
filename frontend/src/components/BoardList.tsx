@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { boardsQueryKey, createBoard, listBoards } from '../api/boards'
-import { ApiError } from '../api/client'
+import { apiErrorMessage } from '../api/client'
 
 interface BoardListProps {
   onSelectBoard: (boardId: number) => void
@@ -24,7 +24,7 @@ export default function BoardList({ onSelectBoard }: BoardListProps) {
       return queryClient.invalidateQueries({ queryKey: boardsQueryKey })
     },
     onError: (error) => {
-      setFormError(error instanceof ApiError ? error.message : 'Could not create the board.')
+      setFormError(apiErrorMessage(error, 'Could not create the board.'))
     },
   })
 

@@ -25,6 +25,14 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * The message to show a user for a failed request: the server's own when it
+ * sent the standard error body, otherwise the caller's fallback.
+ */
+export function apiErrorMessage(error: unknown, fallback: string): string {
+  return error instanceof ApiError ? error.message : fallback
+}
+
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     ...init,

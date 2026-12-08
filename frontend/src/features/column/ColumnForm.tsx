@@ -9,8 +9,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { boardQueryKey } from '../../api/boards'
-import { ApiError } from '../../api/client'
+import { boardQueryKey, resyncBoard } from '../../api/boards'
+import { ApiError, apiErrorMessage } from '../../api/client'
 import { createColumn, updateColumn, type ColumnInput } from '../../api/columns'
 import type { BoardColumn } from '../../api/types'
 
@@ -43,11 +43,11 @@ export default function ColumnForm({ boardId, column, onDone }: ColumnFormProps)
       onDone()
     },
     onError: (error) => {
-      setFormError(error instanceof ApiError ? error.message : 'Could not save the column.')
+      setFormError(apiErrorMessage(error, 'Could not save the column.'))
       if (error instanceof ApiError && error.code === 'LIMIT_BELOW_CARD_COUNT') {
         // The old limit stays on the server; re-sync so the board behind the
         // dialog shows the count the refusal was based on.
-        void queryClient.invalidateQueries({ queryKey: boardQueryKey(boardId) })
+        void resyncBoard(queryClient, boardId)
       }
     },
   })

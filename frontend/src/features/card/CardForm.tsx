@@ -18,9 +18,9 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
-import { boardQueryKey } from '../../api/boards'
+import { boardQueryKey, resyncBoard } from '../../api/boards'
 import { createCard, updateCard, type CardInput } from '../../api/cards'
-import { ApiError } from '../../api/client'
+import { ApiError, apiErrorMessage } from '../../api/client'
 import type { Card, Priority } from '../../api/types'
 
 const priorities: readonly Priority[] = ['low', 'medium', 'high', 'urgent']
@@ -66,12 +66,12 @@ export default function CardForm({ boardId, columnId, card, onDone }: CardFormPr
         // The column filled up while the form was open: the server's message
         // names the column and its limit, and the board must be re-synced.
         toast.error(error.message)
-        void queryClient.invalidateQueries({ queryKey: boardQueryKey(boardId) })
+        void resyncBoard(queryClient, boardId)
         onDone()
         return
       }
 
-      setFormError(error instanceof ApiError ? error.message : 'Could not save the card.')
+      setFormError(apiErrorMessage(error, 'Could not save the card.'))
     },
   })
 
