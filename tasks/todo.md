@@ -655,7 +655,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [x] The dialog traps focus and closes on Esc; the toast is announced to assistive tech.
 
 **Verification:**
-- [x] Tests pass: FE (`CardFormDialog.test.tsx`: success, 400, 409, priority selection, edit prefill, focus and Esc; full suite 78 tests, 0 failures; coverage 96.01% lines (193/201), within the 96.3% ratchet tolerance)
+- [x] Tests pass: FE (`CardFormDialog.test.tsx`: success, 400, 409, priority selection, edit prefill, focus trap and Esc; full suite 79 tests, 0 failures; coverage 96.01% lines (193/201), within the 96.3% ratchet tolerance)
 - [x] Build succeeds: FE (`npm run typecheck`, `npm run lint`, `npm run build`)
 - [x] Manual check: create a fourth card in `In Progress` and read the toast (Playwright against a real back end: three cards created, the fourth returned 409 and the toast showed `Column 'In Progress' is full (3/3).`, the card did not appear and the header stayed `3/3`)
 - [x] Screenshots: the create dialog, edit dialog, validation error and full-column toast at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/24/` with a short README naming each file

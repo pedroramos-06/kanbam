@@ -212,4 +212,27 @@ describe('CardFormDialog', () => {
 
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
   })
+
+  it('traps focus inside the dialog when focus tries to leave', async () => {
+    vi.stubGlobal('fetch', vi.fn())
+
+    renderDialog()
+
+    const dialog = await screen.findByRole('dialog', { name: 'New card' })
+    await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
+
+    const outside = document.createElement('button')
+    outside.type = 'button'
+    outside.textContent = 'Outside the dialog'
+    document.body.append(outside)
+
+    try {
+      outside.focus()
+
+      await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
+      expect(outside).not.toHaveFocus()
+    } finally {
+      outside.remove()
+    }
+  })
 })

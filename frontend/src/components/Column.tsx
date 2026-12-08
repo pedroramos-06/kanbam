@@ -79,7 +79,6 @@ export default function Column({ boardId, column }: ColumnProps) {
         <Button
           type="button"
           variant="ghost"
-          size="sm"
           className="mt-2"
           onClick={() => setCreateOpen(true)}
         >

@@ -33,7 +33,6 @@ export default function Card({ card, boardId, columnId }: CardProps) {
         <Button
           type="button"
           variant="ghost"
-          size="sm"
           className="ml-auto"
           onClick={() => setEditOpen(true)}
         >
