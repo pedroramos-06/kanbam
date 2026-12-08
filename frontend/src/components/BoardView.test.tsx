@@ -328,4 +328,105 @@ describe('BoardView', () => {
       ).toHaveLength(2),
     )
   })
+
+  it('creates a column and shows it from the refetched board', async () => {
+    const boardAfterCreate: Board = {
+      ...board,
+      columns: [...board.columns, { id: 14, name: 'Blocked', wipLimit: 5, cards: [] }],
+    }
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(200, board))
+      .mockResolvedValueOnce(jsonResponse(201, { id: 14, name: 'Blocked', wipLimit: 5 }))
+      .mockResolvedValueOnce(jsonResponse(200, boardAfterCreate))
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderBoardView()
+
+    await screen.findByText('3/4')
+    fireEvent.click(screen.getByRole('button', { name: 'New column' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'New column' })
+    fireEvent.change(within(dialog).getByLabelText('Name'), { target: { value: 'Blocked' } })
+    fireEvent.change(within(dialog).getByLabelText('WIP limit'), { target: { value: '5' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Create column' }))
+
+    expect(await screen.findByRole('heading', { level: 3, name: 'Blocked' })).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    const createCall = fetchMock.mock.calls.find(
+      ([, init]) => (init as RequestInit | undefined)?.method === 'POST',
+    )
+    expect(createCall?.[0]).toBe('/api/boards/1/columns')
+    expect(fetchMock.mock.calls.filter(([path]) => path === '/api/boards/1')).toHaveLength(2)
+  })
+
+  it('edits a column and shows the new values from the refetched board', async () => {
+    const boardAfterEdit: Board = {
+      ...board,
+      columns: board.columns.map((column) =>
+        column.id === 12 ? { ...column, name: 'Finished', wipLimit: 3 } : column,
+      ),
+    }
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(200, board))
+      .mockResolvedValueOnce(jsonResponse(200, { id: 12, name: 'Finished', wipLimit: 3 }))
+      .mockResolvedValueOnce(jsonResponse(200, boardAfterEdit))
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderBoardView()
+
+    const done = await screen.findByRole('region', { name: 'Done' })
+    fireEvent.click(within(done).getByRole('button', { name: 'Edit column' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'Edit column' })
+    fireEvent.change(within(dialog).getByLabelText('Name'), { target: { value: 'Finished' } })
+    fireEvent.change(within(dialog).getByLabelText('WIP limit'), { target: { value: '3' } })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByRole('heading', { level: 3, name: 'Finished' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 3, name: 'Done' })).not.toBeInTheDocument()
+    expect(screen.getByText('2/3')).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    const patchCall = fetchMock.mock.calls.find(
+      ([, init]) => (init as RequestInit | undefined)?.method === 'PATCH',
+    )
+    expect(patchCall?.[0]).toBe('/api/columns/12')
+    expect(fetchMock.mock.calls.filter(([path]) => path === '/api/boards/1')).toHaveLength(2)
+  })
+
+  it('deletes a column after confirmation and removes it from the refetched board', async () => {
+    const boardAfterDelete: Board = {
+      ...board,
+      columns: board.columns.filter((column) => column.id !== 12),
+    }
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(200, board))
+      .mockResolvedValueOnce(jsonResponse(204, undefined))
+      .mockResolvedValueOnce(jsonResponse(200, boardAfterDelete))
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderBoardView()
+
+    const done = await screen.findByRole('region', { name: 'Done' })
+    fireEvent.click(within(done).getByRole('button', { name: 'Delete column' }))
+
+    const dialog = await screen.findByRole('alertdialog', { name: 'Delete column?' })
+    expect(within(dialog).getByText(/2 cards/)).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete column' }))
+
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { level: 3, name: 'Done' })).not.toBeInTheDocument(),
+    )
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+
+    const deleteCall = fetchMock.mock.calls.find(
+      ([, init]) => (init as RequestInit | undefined)?.method === 'DELETE',
+    )
+    expect(deleteCall?.[0]).toBe('/api/columns/12')
+    expect(fetchMock.mock.calls.filter(([path]) => path === '/api/boards/1')).toHaveLength(2)
+  })
 })

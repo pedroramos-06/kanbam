@@ -1,7 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { BoardColumn } from '../../api/types'
+import { boardQueryKey, getBoard } from '../../api/boards'
+import type { Board, BoardColumn } from '../../api/types'
 import ColumnFormDialog from './ColumnFormDialog'
 
 function jsonResponse(status: number, body: unknown): Response {
@@ -14,6 +15,14 @@ function jsonResponse(status: number, body: unknown): Response {
 
 interface RenderOptions {
   column?: BoardColumn
+  /** Keeps the board query active so an invalidation refetches, as the board view does. */
+  boardQuery?: boolean
+}
+
+/** Renders nothing; it exists only to hold the board query the dialog invalidates. */
+function BoardQueryProbe({ boardId }: { boardId: number }) {
+  useQuery({ queryKey: boardQueryKey(boardId), queryFn: () => getBoard(boardId) })
+  return null
 }
 
 function renderDialog(options: RenderOptions = {}) {
@@ -27,6 +36,7 @@ function renderDialog(options: RenderOptions = {}) {
 
   render(
     <QueryClientProvider client={queryClient}>
+      {options.boardQuery ? <BoardQueryProbe boardId={1} /> : null}
       <ColumnFormDialog
         boardId={1}
         column={options.column}
@@ -98,29 +108,47 @@ describe('ColumnFormDialog', () => {
     expect(JSON.parse(init.body as string)).toEqual({ name: 'Doing', wipLimit: 4 })
   })
 
-  it('shows the server message and keeps the dialog open when the limit is below the count', async () => {
+  it('shows the server message, keeps the dialog open and re-syncs when the limit is below the count', async () => {
     const message = "Column 'In Progress' holds 3 cards; the WIP limit cannot be lower than 3."
-    const fetchMock = vi.fn().mockResolvedValue(
-      jsonResponse(409, {
-        status: 409,
-        code: 'LIMIT_BELOW_CARD_COUNT',
-        message,
-        columnId: 11,
-        limit: 2,
-        count: 3,
-      }),
-    )
+    const board: Board = {
+      id: 1,
+      name: 'Product',
+      sortMode: 'custom',
+      columns: [{ id: 11, name: 'In Progress', wipLimit: 3, cards: [] }],
+    }
+    const fetchMock = vi.fn().mockImplementation((_path: string, init?: RequestInit) => {
+      if (init?.method === 'PATCH') {
+        return Promise.resolve(
+          jsonResponse(409, {
+            status: 409,
+            code: 'LIMIT_BELOW_CARD_COUNT',
+            message,
+            columnId: 11,
+            limit: 2,
+            count: 3,
+          }),
+        )
+      }
+      return Promise.resolve(jsonResponse(200, board))
+    })
     vi.stubGlobal('fetch', fetchMock)
 
     const { onOpenChange } = renderDialog({
       column: { id: 11, name: 'In Progress', wipLimit: 3, cards: [] },
+      boardQuery: true,
     })
+
+    const boardCalls = () =>
+      fetchMock.mock.calls.filter(([path]) => path === '/api/boards/1')
+    await waitFor(() => expect(boardCalls()).toHaveLength(1))
 
     fireEvent.change(screen.getByLabelText('WIP limit'), { target: { value: '2' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(message)
     expect(onOpenChange).not.toHaveBeenCalledWith(false)
+    // The old limit stays on the server, so the board behind the dialog re-syncs.
+    await waitFor(() => expect(boardCalls()).toHaveLength(2))
   })
 
   it('refuses a limit that is not a whole number between 1 and 99 before calling the server', async () => {
