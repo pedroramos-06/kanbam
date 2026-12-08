@@ -38,25 +38,37 @@ describe('buildAnnouncements', () => {
     )
   })
 
-  it('names the column of the card the drag is over', () => {
+  it('names the column and position of the card the drag is over', () => {
     expect(
       announcements.onDragOver({ active: active(cardDropId(1)), over: over(cardDropId(4)) }),
-    ).toBe('Card Card 1 is over Done.')
+    ).toBe('Card Card 1 is over Done, position 1 of 1.')
   })
 
-  it('names a column container as the target', () => {
+  it('announces the position within a multi-card column', () => {
+    expect(
+      announcements.onDragOver({ active: active(cardDropId(1)), over: over(cardDropId(2)) }),
+    ).toBe('Card Card 1 is over In Progress, position 2 of 3.')
+  })
+
+  it('names a column container as the end of the column', () => {
     expect(
       announcements.onDragOver({
         active: active(cardDropId(1)),
         over: over(columnDropId(13)),
       }),
-    ).toBe('Card Card 1 is over To Do.')
+    ).toBe('Card Card 1 is over To Do, at the end.')
   })
 
-  it('announces the column the card was dropped into', () => {
+  it('announces the column and position the card was dropped into', () => {
     expect(
       announcements.onDragEnd({ active: active(cardDropId(1)), over: over(cardDropId(4)) }),
-    ).toBe('Card Card 1 dropped into Done.')
+    ).toBe('Card Card 1 dropped into Done, position 1 of 1.')
+  })
+
+  it('announces a drop at the end of a column', () => {
+    expect(
+      announcements.onDragEnd({ active: active(cardDropId(1)), over: over(columnDropId(13)) }),
+    ).toBe('Card Card 1 dropped into To Do, at the end.')
   })
 
   it('announces a drop outside any column', () => {

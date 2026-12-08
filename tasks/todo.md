@@ -761,6 +761,11 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [x] Manual check: drag by mouse and by keyboard in the browser (Playwright against a real back end on a throwaway file DB: mouse moved `Mouse drag me` from `To Do` to `In Progress`; keyboard moved `Keyboard drag me` with Space, ArrowRight, Space and the live region announced `Card Keyboard drag me is over In Progress.`; `GET /api/boards/1` matched both times)
 - [x] Screenshots: a card lifted by the keyboard sensor with its drag announcement, a pointer drag over a target column and the board after the drop at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/28/` with a short README naming each file (24 captures; the announcement text is recorded in the README)
 
+**Review follow-up (code review of `ef5cfcf`):**
+- Pointer drags now use `pointerWithin`, so a release outside every column cancels instead of snapping to the nearest lane; keyboard drags keep `closestCorners` because they carry no pointer. A card under the pointer still wins over its containing column (`frontend/src/lib/boardCollision.ts`, four tests).
+- Drag announcements now name the hovered position (`In Progress, position 2 of 3`) or `at the end` for a column target, so a screen-reader user can tell where the card will land, not only which column.
+- Front-end coverage 97.62% lines (411/421), up from 97.5% (398/408).
+
 **Dependencies:** Tasks 12, 13, 22b, 23
 
 **Files likely touched:**
@@ -768,6 +773,8 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - `frontend/src/lib/dropTarget.ts`, `frontend/src/lib/dropTarget.test.ts`
 - `frontend/src/features/card/useMoveCard.ts`
 - `frontend/src/components/BoardView.tsx`, `Column.tsx`, `Card.tsx`
+- `frontend/src/lib/boardCollision.ts`, `frontend/src/lib/boardCollision.test.ts` (review follow-up)
+- `frontend/src/lib/dragAnnouncements.ts`, `frontend/src/lib/dragAnnouncements.test.ts` (review follow-up)
 
 **Estimated scope:** M (6-8 files, mostly small edits)
 

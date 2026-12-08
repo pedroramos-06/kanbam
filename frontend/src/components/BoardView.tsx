@@ -1,5 +1,4 @@
 import {
-  closestCorners,
   DndContext,
   DragOverlay,
   KeyboardSensor,
@@ -18,6 +17,7 @@ import type { Card } from '../api/types'
 import CardDragPreview from '../features/card/CardDragPreview'
 import { useBoardDrag } from '../features/card/useBoardDrag'
 import { useMoveCard } from '../features/card/useMoveCard'
+import { boardCollisionDetection } from '../lib/boardCollision'
 import { buildAnnouncements } from '../lib/dragAnnouncements'
 import BoardHeader from './BoardHeader'
 import Column from './Column'
@@ -89,7 +89,7 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
       {board.data ? (
         <DndContext
           sensors={sensors}
-          collisionDetection={closestCorners}
+          collisionDetection={boardCollisionDetection}
           accessibility={{ announcements, screenReaderInstructions }}
           onDragStart={onDragStart}
           onDragEnd={onDragEnd}
