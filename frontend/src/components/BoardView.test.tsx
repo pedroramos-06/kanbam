@@ -178,6 +178,17 @@ describe('BoardView', () => {
     expect(await screen.findByRole('dialog', { name: 'New card' })).toBeInTheDocument()
   })
 
+  it('opens the new column dialog from the board actions', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, board)))
+
+    renderBoardView()
+
+    await screen.findByText('3/4')
+    fireEvent.click(screen.getByRole('button', { name: 'New column' }))
+
+    expect(await screen.findByRole('dialog', { name: 'New column' })).toBeInTheDocument()
+  })
+
   it('requests the board by id', async () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, board))
     vi.stubGlobal('fetch', fetchMock)

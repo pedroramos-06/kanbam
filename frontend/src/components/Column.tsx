@@ -1,10 +1,17 @@
-import { CircleAlert, Plus } from 'lucide-react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { CircleAlert, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { boardQueryKey } from '../api/boards'
+import { ApiError } from '../api/client'
+import { deleteColumn } from '../api/columns'
 import type { BoardColumn } from '../api/types'
 import Card from './Card'
 import CardFormDialog from '../features/card/CardFormDialog'
+import ColumnFormDialog from '../features/column/ColumnFormDialog'
+import ConfirmDialog from './ConfirmDialog'
 
 /**
  * The meter draws one segment per slot so the limit stays countable, but a
@@ -16,16 +23,41 @@ import CardFormDialog from '../features/card/CardFormDialog'
  */
 const MAX_METER_SEGMENTS = 16
 
+function cardCountLabel(count: number): string {
+  if (count === 0) {
+    return 'no cards'
+  }
+  return count === 1 ? '1 card' : `${count} cards`
+}
+
 interface ColumnProps {
   boardId: number
   column: BoardColumn
 }
 
 export default function Column({ boardId, column }: ColumnProps) {
+  const queryClient = useQueryClient()
   const [createOpen, setCreateOpen] = useState(false)
+  const [editOpen, setEditOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
   const count = column.cards.length
   const isFull = count >= column.wipLimit
   const headingId = `column-${column.id}-heading`
+
+  const deleteMutation = useMutation({
+    mutationFn: () => deleteColumn(column.id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: boardQueryKey(boardId) })
+      setDeleteOpen(false)
+    },
+    onError: (error) => {
+      // A stale tab can ask for a column that is already gone; show the
+      // server's message and re-sync instead of leaving the UI behind.
+      toast.error(error instanceof ApiError ? error.message : 'Could not delete the column.')
+      void queryClient.invalidateQueries({ queryKey: boardQueryKey(boardId) })
+      setDeleteOpen(false)
+    },
+  })
 
   const segmentCount = Math.min(column.wipLimit, MAX_METER_SEGMENTS)
   // A lane holding cards never draws as empty, even when one card is a rounding
@@ -76,15 +108,36 @@ export default function Column({ boardId, column }: ColumnProps) {
           ))}
         </div>
 
-        <Button
-          type="button"
-          variant="ghost"
-          className="mt-2"
-          onClick={() => setCreateOpen(true)}
-        >
-          <Plus aria-hidden="true" />
-          New card
-        </Button>
+        <div className="mt-2 flex items-center gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => setCreateOpen(true)}
+          >
+            <Plus aria-hidden="true" />
+            New card
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Edit column"
+            className="ml-auto"
+            onClick={() => setEditOpen(true)}
+          >
+            <Pencil aria-hidden="true" />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label="Delete column"
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            onClick={() => setDeleteOpen(true)}
+          >
+            <Trash2 aria-hidden="true" />
+          </Button>
+        </div>
       </header>
 
       <CardFormDialog
@@ -92,6 +145,23 @@ export default function Column({ boardId, column }: ColumnProps) {
         columnId={column.id}
         open={createOpen}
         onOpenChange={setCreateOpen}
+      />
+
+      <ColumnFormDialog
+        boardId={boardId}
+        column={column}
+        open={editOpen}
+        onOpenChange={setEditOpen}
+      />
+
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title="Delete column?"
+        description={`“${column.name}” will be deleted with ${cardCountLabel(count)}. This cannot be undone.`}
+        confirmLabel="Delete column"
+        onConfirm={() => deleteMutation.mutate()}
+        pending={deleteMutation.isPending}
       />
 
       {column.cards.length === 0 ? (

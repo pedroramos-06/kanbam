@@ -1,9 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Plus } from 'lucide-react'
+import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { boardQueryKey, getBoard } from '../api/boards'
 import { ApiError } from '../api/client'
 import Column from './Column'
+import ColumnFormDialog from '../features/column/ColumnFormDialog'
 
 interface BoardViewProps {
   boardId: number
@@ -11,6 +13,7 @@ interface BoardViewProps {
 }
 
 export default function BoardView({ boardId, onBack }: BoardViewProps) {
+  const [createColumnOpen, setCreateColumnOpen] = useState(false)
   const board = useQuery({
     queryKey: boardQueryKey(boardId),
     queryFn: () => getBoard(boardId),
@@ -58,8 +61,25 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
           {board.data.columns.map((column) => (
             <Column key={column.id} boardId={boardId} column={column} />
           ))}
+          <div className="flex w-[min(20rem,calc(100vw-3rem))] shrink-0 snap-start items-start lg:w-auto lg:min-w-[16rem] lg:flex-1">
+            <Button
+              type="button"
+              variant="outline"
+              className="h-12 w-full border-dashed"
+              onClick={() => setCreateColumnOpen(true)}
+            >
+              <Plus aria-hidden="true" />
+              New column
+            </Button>
+          </div>
         </div>
       ) : null}
+
+      <ColumnFormDialog
+        boardId={boardId}
+        open={createColumnOpen}
+        onOpenChange={setCreateColumnOpen}
+      />
     </div>
   )
 }
