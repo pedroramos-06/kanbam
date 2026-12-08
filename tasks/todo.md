@@ -722,14 +722,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** Rename and delete from the board view header; the delete confirmation states how many cards will be deleted, taken from the loaded board.
 
 **Acceptance criteria:**
-- [ ] Rename works with the 1-60 limit and shows the server's 400 message when rejected.
-- [ ] Delete asks for confirmation stating the total card count (UI-8); on confirm the app returns to the board list and the board is gone.
+- [x] Rename works with the 1-60 limit and shows the server's 400 message when rejected. (`BoardHeader.test.tsx`: the dialog is prefilled, trims the name, sends `PATCH /api/boards/1` and closes; an empty name shows the server's `name must be between 1 and 60 characters` with the dialog open. `BoardView.test.tsx`: the heading updates from the refetched board.)
+- [x] Delete asks for confirmation stating the total card count (UI-8); on confirm the app returns to the board list and the board is gone. (`BoardHeader.test.tsx`: the `Delete board?` alertdialog states the board name and `5 cards`, Cancel sends nothing, confirm sends `DELETE /api/boards/1` and calls `onBack`; a 404 shows the server message and stays. `App.test.tsx`: after confirming, the list is refetched and reads `No boards yet.`)
 
 **Verification:**
-- [ ] Tests pass: FE (`BoardHeader.test.tsx`)
-- [ ] Build succeeds: FE
-- [ ] Manual check: delete a board that has cards, reload the list
-- [ ] Screenshots: the board rename form, its 400 message, the delete confirmation with the total card count and the board list after deletion at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/27/` with a short README naming each file
+- [x] Tests pass: FE (`BoardHeader.test.tsx` 6 tests, `BoardView.test.tsx` 16, `App.test.tsx` 4; full suite 114 tests, 0 failures; coverage 97.13% lines (305/314), up from the 96.7% ratchet; BE 175 tests, 0 failures, unchanged)
+- [x] Build succeeds: FE (`npm run typecheck`, `npm run lint`, `npm run build`)
+- [x] Manual check: delete a board that has cards, reload the list (Playwright against a real back end on a throwaway file DB: `Product Roadmap` with 6 cards; the confirmation stated `6 cards`, confirming returned to the list and a reload still showed `No boards yet.`)
+- [x] Screenshots: the rename form, its 400 message, the delete confirmation with the total card count and the board list after deletion at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/27/` with a short README naming each file (32 captures)
 
 **Dependencies:** Tasks 18, 25
 

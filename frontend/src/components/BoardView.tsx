@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { boardQueryKey, getBoard } from '../api/boards'
 import { ApiError } from '../api/client'
+import BoardHeader from './BoardHeader'
 import Column from './Column'
 import ColumnFormDialog from '../features/column/ColumnFormDialog'
 
@@ -35,9 +36,7 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
           <ArrowLeft aria-hidden="true" />
         </Button>
         {board.data ? (
-          <h2 className="text-2xl font-semibold tracking-tight text-foreground">
-            {board.data.name}
-          </h2>
+          <BoardHeader board={board.data} onBack={onBack} />
         ) : null}
       </div>
 

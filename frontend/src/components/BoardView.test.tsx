@@ -13,17 +13,19 @@ function jsonResponse(status: number, body: unknown): Response {
   } as unknown as Response
 }
 
-function renderBoardView(boardId = 1) {
+function renderBoardView(boardId = 1, onBack = vi.fn()) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, retryDelay: 0 } },
   })
 
-  return render(
+  render(
     <QueryClientProvider client={queryClient}>
-      <BoardView boardId={boardId} onBack={vi.fn()} />
+      <BoardView boardId={boardId} onBack={onBack} />
       <Toaster />
     </QueryClientProvider>,
   )
+
+  return onBack
 }
 
 const board: Board = {
@@ -428,5 +430,60 @@ describe('BoardView', () => {
     )
     expect(deleteCall?.[0]).toBe('/api/columns/12')
     expect(fetchMock.mock.calls.filter(([path]) => path === '/api/boards/1')).toHaveLength(2)
+  })
+
+  it('renames the board from the header and shows the new name from the refetched board', async () => {
+    const renamed: Board = { ...board, name: 'Roadmap' }
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(200, board))
+      .mockResolvedValueOnce(jsonResponse(200, renamed))
+      .mockResolvedValueOnce(jsonResponse(200, renamed))
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderBoardView()
+
+    await screen.findByText('3/4')
+    fireEvent.click(screen.getByRole('button', { name: 'Rename board' }))
+
+    const dialog = await screen.findByRole('dialog', { name: 'Rename board' })
+    fireEvent.change(within(dialog).getByLabelText('Board name'), {
+      target: { value: 'Roadmap' },
+    })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Roadmap' })).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+
+    const patchCall = fetchMock.mock.calls.find(
+      ([, init]) => (init as RequestInit | undefined)?.method === 'PATCH',
+    )
+    expect(patchCall?.[0]).toBe('/api/boards/1')
+    expect(fetchMock.mock.calls.filter(([path]) => path === '/api/boards/1')).toHaveLength(3)
+  })
+
+  it('deletes the board after confirmation and returns to the board list', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(200, board))
+      .mockResolvedValueOnce(jsonResponse(204, undefined))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const onBack = renderBoardView()
+
+    await screen.findByText('3/4')
+    fireEvent.click(screen.getByRole('button', { name: 'Delete board' }))
+
+    const dialog = await screen.findByRole('alertdialog', { name: 'Delete board?' })
+    expect(within(dialog).getByText(/5 cards/)).toBeInTheDocument()
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete board' }))
+
+    await waitFor(() => expect(onBack).toHaveBeenCalledTimes(1))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+
+    const deleteCall = fetchMock.mock.calls.find(
+      ([, init]) => (init as RequestInit | undefined)?.method === 'DELETE',
+    )
+    expect(deleteCall?.[0]).toBe('/api/boards/1')
   })
 })

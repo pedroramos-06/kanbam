@@ -21,3 +21,14 @@ export function createBoard(name: string): Promise<Board> {
     body: JSON.stringify({ name }),
   })
 }
+
+export function renameBoard(boardId: number, name: string): Promise<Board> {
+  return apiRequest<Board>(`/api/boards/${boardId}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ name }),
+  })
+}
+
+export function deleteBoard(boardId: number): Promise<void> {
+  return apiRequest<void>(`/api/boards/${boardId}`, { method: 'DELETE' })
+}

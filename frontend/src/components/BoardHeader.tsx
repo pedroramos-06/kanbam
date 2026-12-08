@@ -1,0 +1,182 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Pencil, Trash2 } from 'lucide-react'
+import { useId, useState, type FormEvent } from 'react'
+import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import {
+  boardQueryKey,
+  boardsQueryKey,
+  deleteBoard,
+  renameBoard,
+} from '../api/boards'
+import { ApiError } from '../api/client'
+import type { Board } from '../api/types'
+import ConfirmDialog from './ConfirmDialog'
+
+function cardCountLabel(count: number): string {
+  if (count === 0) {
+    return 'no cards'
+  }
+  return count === 1 ? '1 card' : `${count} cards`
+}
+
+interface BoardHeaderProps {
+  board: Board
+  onBack: () => void
+}
+
+/**
+ * The board title and its rename/delete actions. Renaming re-syncs the board
+ * and the board list; deleting leaves the view through `onBack`, because the
+ * board no longer exists to show.
+ */
+export default function BoardHeader({ board, onBack }: BoardHeaderProps) {
+  const queryClient = useQueryClient()
+  const id = useId()
+  const nameId = `${id}-name`
+  const [renameOpen, setRenameOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [name, setName] = useState(board.name)
+  const [formError, setFormError] = useState<string | null>(null)
+
+  const totalCards = board.columns.reduce(
+    (total, column) => total + column.cards.length,
+    0,
+  )
+
+  const rename = useMutation({
+    mutationFn: (newName: string) => renameBoard(board.id, newName),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: boardQueryKey(board.id) }),
+        // The board list is a prefix of every board detail key, so the list
+        // invalidation must be exact or it refetches the open board twice.
+        queryClient.invalidateQueries({ queryKey: boardsQueryKey, exact: true }),
+      ])
+      setRenameOpen(false)
+    },
+    onError: (error) => {
+      setFormError(error instanceof ApiError ? error.message : 'Could not rename the board.')
+    },
+  })
+
+  const remove = useMutation({
+    mutationFn: () => deleteBoard(board.id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: boardsQueryKey, exact: true })
+      setDeleteOpen(false)
+      onBack()
+    },
+    onError: (error) => {
+      // A stale tab can ask for a board that is already gone; show the
+      // server's message and re-sync instead of leaving the UI behind.
+      toast.error(error instanceof ApiError ? error.message : 'Could not delete the board.')
+      void queryClient.invalidateQueries({ queryKey: boardsQueryKey, exact: true })
+      void queryClient.invalidateQueries({ queryKey: boardQueryKey(board.id) })
+      setDeleteOpen(false)
+    },
+  })
+
+  function openRename() {
+    setName(board.name)
+    setFormError(null)
+    setRenameOpen(true)
+  }
+
+  function handleRename(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setFormError(null)
+    rename.mutate(name.trim())
+  }
+
+  return (
+    <div className="flex min-w-0 flex-1 items-center gap-3">
+      <h2 className="min-w-0 flex-1 truncate text-2xl font-semibold tracking-tight text-foreground">
+        {board.name}
+      </h2>
+
+      <div className="flex shrink-0 items-center gap-1">
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Rename board"
+          onClick={openRename}
+        >
+          <Pencil aria-hidden="true" />
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Delete board"
+          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+          onClick={() => setDeleteOpen(true)}
+        >
+          <Trash2 aria-hidden="true" />
+        </Button>
+      </div>
+
+      <Dialog open={renameOpen} onOpenChange={setRenameOpen}>
+        <DialogContent>
+          <form className="grid gap-4" onSubmit={handleRename} noValidate>
+            <DialogHeader>
+              <DialogTitle>Rename board</DialogTitle>
+              <DialogDescription>Change the board name.</DialogDescription>
+            </DialogHeader>
+
+            <div className="grid gap-1">
+              <label htmlFor={nameId} className="text-sm font-medium text-foreground">
+                Board name
+              </label>
+              <Input
+                id={nameId}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                maxLength={60}
+                required
+              />
+            </div>
+
+            {formError ? (
+              <p role="alert" className="text-sm text-destructive">
+                {formError}
+              </p>
+            ) : null}
+
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button type="button" variant="outline">
+                  Cancel
+                </Button>
+              </DialogClose>
+              <Button type="submit" disabled={rename.isPending}>
+                Save changes
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        title="Delete board?"
+        description={`“${board.name}” will be deleted with ${cardCountLabel(totalCards)}. This cannot be undone.`}
+        confirmLabel="Delete board"
+        onConfirm={() => remove.mutate()}
+        pending={remove.isPending}
+      />
+    </div>
+  )
+}
