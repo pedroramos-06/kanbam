@@ -658,6 +658,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [x] Tests pass: FE (`CardFormDialog.test.tsx`: success, 400, 409, priority selection, edit prefill, focus and Esc; full suite 78 tests, 0 failures; coverage 96.01% lines (193/201), within the 96.3% ratchet tolerance)
 - [x] Build succeeds: FE (`npm run typecheck`, `npm run lint`, `npm run build`)
 - [x] Manual check: create a fourth card in `In Progress` and read the toast (Playwright against a real back end: three cards created, the fourth returned 409 and the toast showed `Column 'In Progress' is full (3/3).`, the card did not appear and the header stayed `3/3`)
+- [x] Screenshots: the create dialog, edit dialog, validation error and full-column toast at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/24/` with a short README naming each file
 
 **Dependencies:** Tasks 17, 23
 
@@ -680,6 +681,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [ ] Tests pass: FE (`ConfirmDialog.test.tsx`, delete flow)
 - [ ] Build succeeds: FE
 - [ ] Manual check: delete from a full column, then add a card there
+- [ ] Screenshots: the confirmation dialog, the cancelled state and the column after deletion at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/25/` with a short README naming each file
 
 **Dependencies:** Task 24
 
@@ -704,6 +706,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [ ] Tests pass: FE (`ColumnFormDialog.test.tsx`, delete confirmation text)
 - [ ] Build succeeds: FE
 - [ ] Manual check: lower a limit below its count; delete a column with cards
+- [ ] Screenshots: the column create dialog, the limit-below-count error, the delete confirmation with its card count and the board after deletion at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/26/` with a short README naming each file
 
 **Dependencies:** Tasks 15, 16, 25
 
@@ -726,6 +729,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [ ] Tests pass: FE (`BoardHeader.test.tsx`)
 - [ ] Build succeeds: FE
 - [ ] Manual check: delete a board that has cards, reload the list
+- [ ] Screenshots: the board rename form, its 400 message, the delete confirmation with the total card count and the board list after deletion at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/27/` with a short README naming each file
 
 **Dependencies:** Tasks 18, 25
 
@@ -749,6 +753,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [ ] Tests pass: FE (`dropTarget.test.ts`, drag-end handler test; real dragging is proven in Tasks 31-32)
 - [ ] Build succeeds: FE
 - [ ] Manual check: drag by mouse and by keyboard in the browser
+- [ ] Screenshots: a card lifted by the keyboard sensor with its drag announcement, a pointer drag over a target column and the board after the drop at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/28/` with a short README naming each file
 
 **Dependencies:** Tasks 12, 13, 22b, 23
 
@@ -773,6 +778,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [ ] Tests pass: FE (`useMoveCard.test.tsx`: rollback and refetch for each error)
 - [ ] Build succeeds: FE
 - [ ] Manual check: drop into a full column and watch the card return
+- [ ] Screenshots: the rejected-drop toast with the card back in its original column, and the re-synced board, at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/29/` with a short README naming each file
 
 **Dependencies:** Tasks 24, 28
 
@@ -795,6 +801,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [ ] Tests pass: FE (`SortSelector.test.tsx`, `dropTarget.test.ts`)
 - [ ] Build succeeds: FE
 - [ ] Manual check: switch modes with mixed priorities and due dates
+- [ ] Screenshots: the sort selector and the board in `custom`, `date` and `priority` order at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/30/` with a short README naming each file
 
 **Dependencies:** Tasks 19, 20, 28
 
@@ -832,6 +839,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [ ] Tests pass: `npm run test:e2e` (with the back end running), plus BE and FE
 - [ ] Build succeeds: FE
 - [ ] Manual check: if the Playwright browser download fails, update the network settings or install browsers manually
+- [ ] Screenshots: the created board after the mouse drag and after a page reload, and the rejected drop, at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/31/` with a short README naming each file
 
 **Dependencies:** Tasks 21, 29, 30
 
@@ -855,6 +863,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [ ] Tests pass: `npm run test:e2e` (with the back end running)
 - [ ] Build succeeds: FE
 - [ ] Manual check: run the specs twice in a row to confirm they are repeatable
+- [ ] Screenshots: the two-tab refusal and re-sync, the sorted-mode within-column no-op and cross-column result, and the keyboard-only move, at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/32/` with a short README naming each file
 
 **Dependencies:** Task 31
 
@@ -876,6 +885,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [ ] Tests pass: all of the above, run from a clean checkout
 - [ ] Build succeeds: FE and `./mvnw verify`
 - [ ] Manual check: `ss -ltn` shows the back end on `127.0.0.1:8080` only
+- [ ] Screenshots: the finished app's board list and board view at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/33/` with a short README naming each file
 
 **Dependencies:** Task 32
 
