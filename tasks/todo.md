@@ -674,14 +674,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** A reusable confirmation dialog composed from `ui/alert-dialog.tsx`, first used for deleting a card.
 
 **Acceptance criteria:**
-- [ ] Deleting a card asks for confirmation (UI-8; confirmed by Pedro); cancelling changes nothing.
-- [ ] After confirming, the card is gone and the column fill updates from the refetched board.
+- [x] Deleting a card asks for confirmation (UI-8; confirmed by Pedro); cancelling changes nothing. (`Card.test.tsx`: the `Delete card?` alertdialog names the card and the consequence; `ConfirmDialog.test.tsx`: Cancel and Escape close without calling the action. `BoardView.test.tsx` asserts cancelling sends no request and leaves all cards in place.)
+- [x] After confirming, the card is gone and the column fill updates from the refetched board. (`BoardView.test.tsx`: confirm sends `DELETE /api/cards/1`, refetches `/api/boards/1`, the card disappears and the header moves from `3/4` to `2/4`. A 404 from a stale tab shows the server message and re-syncs.)
 
 **Verification:**
-- [ ] Tests pass: FE (`ConfirmDialog.test.tsx`, delete flow)
-- [ ] Build succeeds: FE
-- [ ] Manual check: delete from a full column, then add a card there
-- [ ] Screenshots: the confirmation dialog, the cancelled state and the column after deletion at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/25/` with a short README naming each file
+- [x] Tests pass: FE (`ConfirmDialog.test.tsx` 4 tests, `Card.test.tsx` 12, `BoardView.test.tsx` 13; full suite 87 tests, 0 failures; coverage 96.00% lines (216/225), within the 96.3% ratchet tolerance; BE 175 tests, 0 failures, unchanged)
+- [x] Build succeeds: FE (`npm run typecheck`, `npm run lint`, `npm run build`)
+- [x] Manual check: delete from a full column, then add a card there (Playwright against a real back end on a throwaway file DB: `In Progress` `3/3` → delete → `2/3` → new card through the dialog → `3/3` and `Full`)
+- [x] Screenshots: the confirmation dialog, the cancelled state and the column after deletion at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/25/` with a short README naming each file (24 captures plus the refilled-slot check)
 
 **Dependencies:** Task 24
 
