@@ -81,7 +81,7 @@ export default function Card({
       )}
     >
       <div className="flex items-start gap-2">
-        <p id={titleId} className="min-w-0 flex-1 text-sm font-medium break-words">
+        <p id={titleId} className="min-w-0 flex-1 text-sm font-medium wrap-break-word">
           {card.title}
         </p>
         <Button
