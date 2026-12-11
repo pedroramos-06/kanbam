@@ -1,7 +1,7 @@
 import type { Active, Over } from '@dnd-kit/core'
 import { describe, expect, it } from 'vitest'
 import type { BoardColumn, Card } from '../api/types'
-import { buildAnnouncements } from './dragAnnouncements'
+import { buildAnnouncements, silentAnnouncements } from './dragAnnouncements'
 import { cardDropId, columnDropId } from './dropTarget'
 
 function card(id: number, position: number): Card {
@@ -59,16 +59,10 @@ describe('buildAnnouncements', () => {
     ).toBe('Card Card 1 is over To Do, at the end.')
   })
 
-  it('announces the column and position the card was dropped into', () => {
+  it('does not claim a landing spot before the server answers', () => {
     expect(
       announcements.onDragEnd({ active: active(cardDropId(1)), over: over(cardDropId(4)) }),
-    ).toBe('Card Card 1 dropped into Done, position 1 of 1.')
-  })
-
-  it('announces a drop at the end of a column', () => {
-    expect(
-      announcements.onDragEnd({ active: active(cardDropId(1)), over: over(columnDropId(13)) }),
-    ).toBe('Card Card 1 dropped into To Do, at the end.')
+    ).toBe('Card Card 1 dropped.')
   })
 
   it('announces a drop outside any column', () => {
@@ -85,9 +79,51 @@ describe('buildAnnouncements', () => {
 
   it('falls back to neutral names for ids that are not on the board', () => {
     expect(announcements.onDragStart({ active: active('nonsense') })).toBe('Picked up card card.')
+    expect(announcements.onDragStart({ active: active(cardDropId(99)) })).toBe(
+      'Picked up card card.',
+    )
     expect(
       announcements.onDragOver({ active: active('nonsense'), over: over('nonsense') }),
     ).toBe('Card card is over the board.')
+    expect(
+      announcements.onDragOver({
+        active: active(cardDropId(1)),
+        over: over(cardDropId(99)),
+      }),
+    ).toBe('Card Card 1 is over the board.')
+    expect(
+      announcements.onDragOver({
+        active: active(cardDropId(1)),
+        over: over(columnDropId(99)),
+      }),
+    ).toBe('Card Card 1 is over the board.')
+    expect(
+      announcements.onDragOver({ active: active(cardDropId(1)), over: null }),
+    ).toBe('Card Card 1 is no longer over a column.')
+  })
+})
+
+describe('silentAnnouncements', () => {
+  it('returns no text for any drag event', () => {
+    expect(silentAnnouncements.onDragStart({ active: active(cardDropId(1)) })).toBe('')
+    expect(
+      silentAnnouncements.onDragOver({
+        active: active(cardDropId(1)),
+        over: over(cardDropId(2)),
+      }),
+    ).toBe('')
+    expect(
+      silentAnnouncements.onDragEnd({
+        active: active(cardDropId(1)),
+        over: over(cardDropId(2)),
+      }),
+    ).toBe('')
+    expect(
+      silentAnnouncements.onDragCancel({
+        active: active(cardDropId(1)),
+        over: null,
+      }),
+    ).toBe('')
   })
 })
 
@@ -123,21 +159,21 @@ describe('buildAnnouncements in a sorted mode', () => {
     )
   })
 
-  it('keeps the normal cross-column announcements', () => {
+  it('keeps the normal cross-column announcements while dragging', () => {
     expect(date.onDragOver({ active: active(cardDropId(1)), over: over(cardDropId(4)) })).toBe(
       'Card Card 1 is over Done, position 1 of 1.',
     )
     expect(date.onDragEnd({ active: active(cardDropId(1)), over: over(cardDropId(4)) })).toBe(
-      'Card Card 1 dropped into Done, position 1 of 1.',
+      'Card Card 1 dropped.',
     )
   })
 
   it('keeps the neutral fallback for ids that are not on the board', () => {
     expect(date.onDragEnd({ active: active(cardDropId(1)), over: over('nonsense') })).toBe(
-      'Card Card 1 dropped into the board.',
+      'Card Card 1 dropped.',
     )
     expect(date.onDragEnd({ active: active('nonsense'), over: over('nonsense') })).toBe(
-      'Card card dropped into the board.',
+      'Card card dropped.',
     )
   })
 })

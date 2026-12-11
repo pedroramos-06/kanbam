@@ -75,7 +75,7 @@ const resyncedBoard: Board = {
   ),
 }
 
-function setup(seed?: Board) {
+function setup(seed?: Board, onOutcome?: (message: string) => void) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
@@ -91,7 +91,7 @@ function setup(seed?: Board) {
       <Toaster />
     </QueryClientProvider>
   )
-  const hook = renderHook(() => useMoveCard(1), { wrapper })
+  const hook = renderHook(() => useMoveCard(1, onOutcome), { wrapper })
 
   return { queryClient, ...hook }
 }
@@ -133,6 +133,74 @@ describe('useMoveCard', () => {
     expect(path).toBe('/api/cards/1/move')
     expect(init.method).toBe('POST')
     expect(init.body).toBe(JSON.stringify({ targetColumnId: 12, targetIndex: 1 }))
+  })
+
+  it('announces the server-confirmed landing spot after a move', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, movedBoard))
+    vi.stubGlobal('fetch', fetchMock)
+    const outcomes: string[] = []
+
+    const { result } = setup(undefined, (message) => outcomes.push(message))
+
+    act(() => {
+      result.current.move({ cardId: 1, targetColumnId: 12, targetIndex: 1 })
+    })
+
+    await waitFor(() =>
+      expect(outcomes.at(-1)).toBe('Moved to Done, position 2 of 3.'),
+    )
+    // The previous outcome is cleared before the request, so an identical
+    // message on a later move is announced again.
+    expect(outcomes[0]).toBe('')
+  })
+
+  it('announces completion when the returned board no longer holds the card', async () => {
+    const boardWithoutCard: Board = {
+      ...movedBoard,
+      columns: movedBoard.columns.map((column) => ({
+        ...column,
+        cards: column.cards.filter((card) => card.id !== 1),
+      })),
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, boardWithoutCard)))
+    const outcomes: string[] = []
+
+    const { result } = setup(undefined, (message) => outcomes.push(message))
+
+    act(() => {
+      result.current.move({ cardId: 1, targetColumnId: 12, targetIndex: 1 })
+    })
+
+    await waitFor(() => expect(outcomes.at(-1)).toBe('Move complete.'))
+  })
+
+  it('announces the refusal the server returned', async () => {
+    const message = "Column 'Done' is full (2/2)."
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse(409, {
+          status: 409,
+          code: 'WIP_LIMIT_EXCEEDED',
+          message,
+          columnId: 12,
+          limit: 2,
+          count: 2,
+        }),
+      )
+      .mockResolvedValueOnce(jsonResponse(200, resyncedBoard))
+    vi.stubGlobal('fetch', fetchMock)
+    const outcomes: string[] = []
+
+    const { result } = setup(board, (outcome) => outcomes.push(outcome))
+
+    act(() => {
+      result.current.move({ cardId: 1, targetColumnId: 12, targetIndex: 0 })
+    })
+
+    await waitFor(() =>
+      expect(outcomes.at(-1)).toBe(`Move refused: ${message}`),
+    )
   })
 
   it('shows the WIP message and re-syncs when the target column is full', async () => {

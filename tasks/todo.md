@@ -831,13 +831,47 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 
 **Estimated scope:** M (4 files)
 
+## Task 30a: Drag feedback from the Impeccable critique
+
+**Description:** Fix the critique's drag findings F1–F9, F11 and F12; F10 is declined because an amber "near full" cue on hover is a warning mode, which `SPEC.md` and `AGENTS.md` forbid. The work is front-end only: no API, rule or error-code change.
+
+**Acceptance criteria:**
+- [x] A drop in the gap between two cards inserts between them, not at the bottom. The collision detector ignores the lifted card (whose rect follows the pointer) and resolves the pointer to the nearest card in the target column; the same-column planner inserts before/after and removes the source slot (F1).
+- [x] A cross-column drag shows the insertion point at the index the request will send: a 2px line above the card at that index, below the last card for the bottom, and a dashed slot for an empty column (F2).
+- [x] The resolved target column is marked with a visible token (`border-primary/50 ring-2 ring-primary/30`) in both themes, independent of the column's own `isOver` (F3).
+- [x] A sorted-mode within-column drop shows a toast naming the mode and pointing at Custom; no request is sent and the screen-reader announcement still explains the block (F4).
+- [x] The drop announcement is neutral ("Dropped; waiting for the server."); the server-confirmed outcome ("Moved to …" / "Move refused: …") comes from `useMoveCard` in an assertive region. Drag hover uses a polite region; dnd-kit's assertive region is silenced (F5).
+- [x] The lifted card is sized from the source card's measured rect, with a viewport max-width (F6, F11).
+- [x] While a move is in flight the board is `aria-busy` and every drag handle is disabled (F7).
+- [x] The whole column is the droppable, so dropping on the header inserts at the top instead of cancelling (F8).
+- [x] The drag handle is 44px and separated from Edit/Delete in the title row; the whole card body is not a drag activator (F9).
+- [x] Focusing the handle shows the keyboard hint "Space to lift · arrows to move · Esc to cancel" (F12).
+
+**Verification:**
+- [x] Tests pass: FE (`npm run typecheck`, `npm run lint`, `npm test` 214 tests, 0 failures; coverage 98.03% lines (548/559), up from the 97.84% ratchet; `npm run build`)
+- [x] Live Playwright pass against the real back end and Vite, 1440×900: gap drop sent `targetIndex: 2` and landed between the two cards; header drop sent `targetIndex: 0`; a full column still received the request and returned the 409 toast plus the assertive "Move refused" outcome; a sorted within-column drag showed the toast and sent nothing; a sorted cross-column drag previewed and landed at the bottom; the overlay matched the 288.5px source card; the keyboard hint appeared on focus. A second pass proved a same-column gap drop (`targetIndex: 2`) and a keyboard-only move (`Space`, `ArrowRight`, `Space` → `In Progress`). The test boards were deleted afterwards.
+- [x] Build succeeds: FE (the 500kB chunk-size warning is a warning, not a failure)
+- [x] Screenshots: `.impeccable/review/30a/` (insertion line, full-column refusal, sorted-mode toast, keyboard hint, 1440 light and 390 light), with a README naming each file
+- [x] Floor review: no suppressions, stubs, skipped tests, coverage exclusions or tracked secrets; `CONSTRAINTS.md` coverage row updated to the improved number. gitleaks' two findings are the untracked, gitignored Impeccable seed JSON, not source.
+
+**Dependencies:** Tasks 28, 29, 30
+
+**Files likely touched:**
+- `frontend/src/lib/{dropTarget,boardCollision,dragAnnouncements}.ts`
+- `frontend/src/features/card/{useBoardDrag,useMoveCard,CardDragPreview}.tsx`
+- `frontend/src/components/{BoardView,Column,Card}.tsx`
+- Their tests
+
+**Estimated scope:** M (9 files plus tests)
+
 ## Checkpoint E: UI complete (Tasks 22a-30)
-- [ ] FE passes (typecheck, lint, test, build) and BE passes
+- [x] FE passes (typecheck, lint, test, build) and BE passes (FE 214 tests, 0 failures; BE 175 tests, 0 failures, 2026-12-08)
 - [ ] Manual walkthrough against the real back end: create board, add cards, fill a column, rejected drop, mouse and keyboard drag, all three sort modes, every delete confirmation
-- [ ] Visual review with Impeccable: `critique` on the board view, `audit` with findings triaged and recorded (advisory for V1, per `CONSTRAINTS.md`), `shot` at 320, 768, 1024 and 1440
-- [ ] No client-side rule decisions: the client does not sort and does not block drops on fill level
-- [ ] Floor review of the whole diff
-- [ ] Run osv-scanner (osv-scanner scan source -r .) and report findings.
+- [x] Visual review with Impeccable: critique on the board view (2026-12-08); findings triaged in Task 30a (F1–F9, F11 and F12 fixed; F10 declined as a warning-mode conflict)
+- [ ] Impeccable audit with findings triaged and recorded (advisory for V1, per `CONSTRAINTS.md`), and `shot` at 320, 768, 1024 and 1440
+- [x] No client-side rule decisions: the client does not sort and does not block drops on fill level; the only client-side block is the spec's sorted-mode within-column rule (UI-6)
+- [x] Floor review of the whole diff (no suppressions, stubs, skipped tests, coverage exclusions or tracked secrets; gitleaks' two findings are the untracked, gitignored Impeccable seed JSON in `.impeccable/questions/seeds/`)
+- [x] Run osv-scanner (osv-scanner scan source -r .) and report findings. (`No issues found`, 2026-12-08)
 - [ ] Review with Pedro before proceeding
 
 ---

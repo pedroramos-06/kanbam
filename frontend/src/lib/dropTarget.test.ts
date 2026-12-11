@@ -1,6 +1,15 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { BoardColumn, Card } from '../api/types'
-import { cardDropId, cardIdFromDropId, columnDropId, handleDrop, planMove, toDropEvent } from './dropTarget'
+import {
+  cardDropId,
+  cardIdFromDropId,
+  columnDropId,
+  columnIdOfCard,
+  decideMove,
+  handleDrop,
+  planMove,
+  toDropEvent,
+} from './dropTarget'
 
 function card(id: number, position: number): Card {
   return {
@@ -64,6 +73,20 @@ describe('planMove', () => {
     ).toEqual({ cardId: 1, targetColumnId: 12, targetIndex: 1 })
   })
 
+  it('follows the pointer rather than the dragged card centre when both are known', () => {
+    // The grab point is near the card's bottom, so its centre is below the
+    // hovered card, but the pointer itself is above it.
+    expect(
+      planMove(
+        columns,
+        1,
+        cardDropId(4),
+        { activeCenterY: 100, overCenterY: 50, pointerY: 10 },
+        'custom',
+      ),
+    ).toEqual({ cardId: 1, targetColumnId: 12, targetIndex: 0 })
+  })
+
   it('drops into an empty column at the bottom', () => {
     expect(planMove(columns, 1, columnDropId(13), undefined, 'custom')).toEqual({
       cardId: 1,
@@ -93,6 +116,30 @@ describe('planMove', () => {
     })
   })
 
+  it('inserts after a hovered card below its centre and removes the source slot', () => {
+    expect(
+      planMove(
+        columns,
+        1,
+        cardDropId(3),
+        { activeCenterY: 100, overCenterY: 50 },
+        'custom',
+      ),
+    ).toEqual({ cardId: 1, targetColumnId: 11, targetIndex: 2 })
+  })
+
+  it('treats a drop above the next card as no move at the original slot', () => {
+    expect(
+      planMove(
+        columns,
+        1,
+        cardDropId(2),
+        { activeCenterY: 10, overCenterY: 50 },
+        'custom',
+      ),
+    ).toBeNull()
+  })
+
   it('drops a card on its own column container at the bottom', () => {
     expect(planMove(columns, 1, columnDropId(11), undefined, 'custom')).toEqual({
       cardId: 1,
@@ -116,6 +163,7 @@ describe('planMove', () => {
   it('returns nothing for ids that are not on the board', () => {
     expect(planMove(columns, 99, cardDropId(1), undefined, 'custom')).toBeNull()
     expect(planMove(columns, 1, cardDropId(99), undefined, 'custom')).toBeNull()
+    expect(planMove(columns, 1, columnDropId(99), undefined, 'custom')).toBeNull()
     expect(planMove(columns, 1, 'nonsense', undefined, 'custom')).toBeNull()
   })
 })
@@ -129,10 +177,50 @@ describe('planMove in a sorted mode', () => {
     expect(planMove(columns, 1, columnDropId(11), undefined, 'priority')).toBeNull()
   })
 
-  it('still plans a cross-column move in date mode', () => {
+  it('still plans a cross-column move in date mode at the bottom', () => {
+    // The server ignores targetIndex in a sorted view and appends, so the plan
+    // must describe the landing spot the user will actually see.
     expect(
       planMove(columns, 1, cardDropId(4), { activeCenterY: 10, overCenterY: 50 }, 'date'),
-    ).toEqual({ cardId: 1, targetColumnId: 12, targetIndex: 0 })
+    ).toEqual({ cardId: 1, targetColumnId: 12, targetIndex: 2 })
+  })
+})
+
+describe('decideMove', () => {
+  it('reports a sorted within-column drop as blocked and names the column', () => {
+    expect(decideMove(columns, 1, cardDropId(3), undefined, 'date')).toEqual({
+      kind: 'blocked-sorted',
+      columnName: 'In Progress',
+    })
+  })
+
+  it('reports a sorted drop on the own column container as blocked', () => {
+    expect(decideMove(columns, 1, columnDropId(11), undefined, 'priority')).toEqual({
+      kind: 'blocked-sorted',
+      columnName: 'In Progress',
+    })
+  })
+
+  it('reports a planned move with the request the server receives', () => {
+    expect(decideMove(columns, 1, cardDropId(4), undefined, 'custom')).toEqual({
+      kind: 'move',
+      plan: { cardId: 1, targetColumnId: 12, targetIndex: 0 },
+    })
+  })
+
+  it('reports no move when there is nothing to do', () => {
+    expect(decideMove(columns, 1, null, undefined, 'custom')).toEqual({ kind: 'none' })
+    expect(decideMove(columns, 1, cardDropId(1), undefined, 'custom')).toEqual({ kind: 'none' })
+  })
+})
+
+describe('columnIdOfCard', () => {
+  it('finds the column that holds a card', () => {
+    expect(columnIdOfCard(columns, 4)).toBe(12)
+  })
+
+  it('returns null for a card that is not on the board', () => {
+    expect(columnIdOfCard(columns, 99)).toBeNull()
   })
 })
 
@@ -167,7 +255,7 @@ describe('handleDrop', () => {
     expect(move).toHaveBeenCalledWith({
       cardId: 1,
       targetColumnId: 12,
-      targetIndex: 0,
+      targetIndex: 2,
     })
   })
 })
@@ -185,6 +273,17 @@ describe('toDropEvent', () => {
       overId: cardDropId(4),
       geometry: { activeCenterY: 20, overCenterY: 60 },
     })
+  })
+
+  it('carries the pointer position when one is known', () => {
+    expect(
+      toDropEvent({
+        activeId: cardDropId(1),
+        translated: { top: 10, height: 20 },
+        over: { id: cardDropId(4), rect: { top: 50, height: 20 } },
+        pointerY: 42,
+      }).geometry,
+    ).toEqual({ activeCenterY: 20, overCenterY: 60, pointerY: 42 })
   })
 
   it('has no geometry when the drag has no translated rect', () => {

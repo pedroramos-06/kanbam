@@ -21,13 +21,16 @@ interface CardProps {
   card: CardData
   boardId: number
   columnId: number
+  disabled?: boolean
 }
 
-export default function Card({ card, boardId, columnId }: CardProps) {
+export default function Card({ card, boardId, columnId, disabled = false }: CardProps) {
   const queryClient = useQueryClient()
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
+  const [hintOpen, setHintOpen] = useState(false)
   const titleId = `card-${card.id}-title`
+  const hintId = `card-${card.id}-drag-hint`
   const overdue = isOverdue(card.dueDate, new Date())
   const {
     attributes,
@@ -37,7 +40,8 @@ export default function Card({ card, boardId, columnId }: CardProps) {
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: cardDropId(card.id) })
+  } = useSortable({ id: cardDropId(card.id), disabled })
+  const describedBy = [attributes['aria-describedby'], hintId].filter(Boolean).join(' ')
 
   const deleteMutation = useMutation({
     mutationFn: () => deleteCard(card.id),
@@ -60,30 +64,36 @@ export default function Card({ card, boardId, columnId }: CardProps) {
       style={{ transform: CSS.Transform.toString(transform), transition }}
       aria-labelledby={titleId}
       className={cn(
-        'rounded-lg border border-border bg-card px-4 py-2 text-card-foreground shadow-card',
+        'relative rounded-lg border border-border bg-card px-4 py-2 text-card-foreground shadow-card',
         isDragging && 'opacity-40',
       )}
     >
-      <p id={titleId} className="text-sm font-medium break-words">
-        {card.title}
-      </p>
+      <div className="flex items-start gap-2">
+        <p id={titleId} className="min-w-0 flex-1 text-sm font-medium break-words">
+          {card.title}
+        </p>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-lg"
+          className="size-11 shrink-0 cursor-grab touch-none active:cursor-grabbing"
+          aria-label={`Drag ${card.title}`}
+          disabled={disabled}
+          ref={setActivatorNodeRef}
+          onFocus={() => setHintOpen(true)}
+          onBlur={() => setHintOpen(false)}
+          {...attributes}
+          {...listeners}
+          aria-describedby={describedBy}
+        >
+          <GripVertical aria-hidden="true" />
+        </Button>
+      </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
         <PriorityBadge priority={card.priority} />
         {card.dueDate ? <DueDate date={card.dueDate} overdue={overdue} /> : null}
         <div className="ml-auto flex items-center gap-1">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            className="cursor-grab touch-none active:cursor-grabbing"
-            aria-label={`Drag ${card.title}`}
-            ref={setActivatorNodeRef}
-            {...attributes}
-            {...listeners}
-          >
-            <GripVertical aria-hidden="true" />
-          </Button>
           <Button
             type="button"
             variant="ghost"
@@ -105,6 +115,14 @@ export default function Card({ card, boardId, columnId }: CardProps) {
           </Button>
         </div>
       </div>
+
+      <p
+        id={hintId}
+        hidden={!hintOpen}
+        className="pointer-events-none absolute top-full right-2 z-10 mt-1 rounded-md border border-border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-card"
+      >
+        Space to lift · arrows to move · Esc to cancel
+      </p>
 
       <CardFormDialog
         boardId={boardId}

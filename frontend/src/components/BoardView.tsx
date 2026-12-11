@@ -18,7 +18,7 @@ import CardDragPreview from '../features/card/CardDragPreview'
 import { useBoardDrag } from '../features/card/useBoardDrag'
 import { useMoveCard } from '../features/card/useMoveCard'
 import { boardCollisionDetection } from '../lib/boardCollision'
-import { buildAnnouncements } from '../lib/dragAnnouncements'
+import { silentAnnouncements } from '../lib/dragAnnouncements'
 import BoardHeader from './BoardHeader'
 import Column from './Column'
 import ColumnFormDialog from '../features/column/ColumnFormDialog'
@@ -35,6 +35,7 @@ const screenReaderInstructions = {
 
 export default function BoardView({ boardId, onBack }: BoardViewProps) {
   const [createColumnOpen, setCreateColumnOpen] = useState(false)
+  const [outcome, setOutcome] = useState('')
   const board = useQuery({
     queryKey: boardQueryKey(boardId),
     queryFn: () => getBoard(boardId),
@@ -42,18 +43,23 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
     retry: (failureCount, error) =>
       !(error instanceof ApiError && error.status < 500) && failureCount < 2,
   })
-  const { move } = useMoveCard(boardId)
+  const { move, isPending } = useMoveCard(boardId, setOutcome)
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
   const columns = board.data?.columns ?? []
-  const { activeCardId, onDragStart, onDragEnd, onDragCancel } = useBoardDrag(
-    columns,
-    move,
-    board.data?.sortMode ?? 'custom',
-  )
+  const {
+    activeCardId,
+    activeWidth,
+    preview,
+    announcement,
+    onDragStart,
+    onDragOver,
+    onDragEnd,
+    onDragCancel,
+  } = useBoardDrag(columns, move, board.data?.sortMode ?? 'custom')
   const cardsById = new Map<number, Card>()
   for (const column of columns) {
     for (const card of column.cards) {
@@ -61,7 +67,6 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
     }
   }
   const activeCard = activeCardId === null ? null : cardsById.get(activeCardId) ?? null
-  const announcements = buildAnnouncements(columns, board.data?.sortMode ?? 'custom')
 
   return (
     <div className="mt-8 flex flex-col lg:min-h-0 lg:flex-1">
@@ -94,19 +99,32 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
         <DndContext
           sensors={sensors}
           collisionDetection={boardCollisionDetection}
-          accessibility={{ announcements, screenReaderInstructions }}
+          accessibility={{
+            announcements: silentAnnouncements,
+            screenReaderInstructions,
+          }}
           onDragStart={onDragStart}
+          onDragOver={onDragOver}
           onDragEnd={onDragEnd}
           onDragCancel={onDragCancel}
         >
           <div
             role="region"
             aria-label="Board columns"
+            aria-busy={isPending}
             tabIndex={0}
             className="mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none lg:min-h-0 lg:flex-1 lg:snap-none"
           >
             {columns.map((column) => (
-              <Column key={column.id} boardId={boardId} column={column} />
+              <Column
+                key={column.id}
+                boardId={boardId}
+                column={column}
+                dropIndex={
+                  preview?.columnId === column.id ? preview.index : undefined
+                }
+                dragDisabled={isPending}
+              />
             ))}
             <div className="flex w-[min(20rem,calc(100vw-3rem))] shrink-0 snap-start items-start lg:w-auto lg:min-w-[16rem] lg:flex-1">
               <Button
@@ -122,10 +140,34 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
           </div>
 
           <DragOverlay>
-            {activeCard ? <CardDragPreview card={activeCard} /> : null}
+            {activeCard ? (
+              <CardDragPreview
+                card={activeCard}
+                width={activeWidth ?? undefined}
+              />
+            ) : null}
           </DragOverlay>
         </DndContext>
       ) : null}
+
+      <p
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        data-drag-announcement="polite"
+        className="sr-only"
+      >
+        {announcement}
+      </p>
+      <p
+        role="status"
+        aria-live="assertive"
+        aria-atomic="true"
+        data-drag-announcement="outcome"
+        className="sr-only"
+      >
+        {outcome}
+      </p>
 
       <ColumnFormDialog
         boardId={boardId}

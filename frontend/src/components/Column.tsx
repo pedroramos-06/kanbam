@@ -30,9 +30,30 @@ const MAX_METER_SEGMENTS = 16
 interface ColumnProps {
   boardId: number
   column: BoardColumn
+  /** Insertion index to show while a card is dragged into this column. */
+  dropIndex?: number
+  dragDisabled?: boolean
 }
 
-export default function Column({ boardId, column }: ColumnProps) {
+function DropLine({ className }: { className: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      data-drop-line
+      className={cn(
+        'pointer-events-none absolute inset-x-0 z-10 h-0.5 rounded-full bg-primary',
+        className,
+      )}
+    />
+  )
+}
+
+export default function Column({
+  boardId,
+  column,
+  dropIndex,
+  dragDisabled = false,
+}: ColumnProps) {
   const queryClient = useQueryClient()
   const [createOpen, setCreateOpen] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
@@ -40,7 +61,11 @@ export default function Column({ boardId, column }: ColumnProps) {
   const count = column.cards.length
   const isFull = count >= column.wipLimit
   const headingId = `column-${column.id}-heading`
-  const { setNodeRef: setCardsRef, isOver } = useDroppable({ id: columnDropId(column.id) })
+  const { setNodeRef } = useDroppable({ id: columnDropId(column.id) })
+  // A stale preview index must never render a line outside the list.
+  const previewIndex =
+    dropIndex !== undefined && dropIndex >= 0 && dropIndex <= count ? dropIndex : undefined
+  const isDropTarget = previewIndex !== undefined
 
   const deleteMutation = useMutation({
     mutationFn: () => deleteColumn(column.id),
@@ -65,8 +90,13 @@ export default function Column({ boardId, column }: ColumnProps) {
 
   return (
     <section
+      ref={setNodeRef}
       aria-labelledby={headingId}
-      className="flex w-[min(20rem,calc(100vw-3rem))] min-w-0 shrink-0 snap-start flex-col rounded-xl border border-border bg-muted p-3 lg:w-auto lg:min-w-[16rem] lg:flex-1"
+      data-drop-target={isDropTarget ? 'true' : undefined}
+      className={cn(
+        'flex w-[min(20rem,calc(100vw-3rem))] min-w-0 shrink-0 snap-start flex-col rounded-xl border border-border bg-muted p-3 transition-colors duration-fast lg:w-auto lg:min-w-[16rem] lg:flex-1',
+        isDropTarget && 'border-primary/50 ring-2 ring-primary/30',
+      )}
     >
       <header className="shrink-0">
         <div className="flex h-6 items-center gap-2">
@@ -162,25 +192,38 @@ export default function Column({ boardId, column }: ColumnProps) {
         pending={deleteMutation.isPending}
       />
 
-      <div
-        ref={setCardsRef}
-        data-over={isOver}
-        className={cn(
-          'mt-3 flex min-h-24 flex-1 flex-col rounded-lg transition-colors duration-fast',
-          isOver && 'bg-accent/60',
-        )}
-      >
+      <div className="mt-3 flex min-h-24 flex-1 flex-col rounded-lg">
         {column.cards.length === 0 ? (
-          <p className="text-sm text-muted-foreground">No cards yet.</p>
+          previewIndex === 0 ? (
+            <div
+              aria-hidden="true"
+              data-drop-line
+              className="h-16 rounded-lg border border-dashed border-primary/60 bg-primary/5"
+            />
+          ) : (
+            <p className="text-sm text-muted-foreground">No cards yet.</p>
+          )
         ) : (
           <SortableContext
             items={column.cards.map((card) => cardDropId(card.id))}
             strategy={verticalListSortingStrategy}
           >
             <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
-              {column.cards.map((card) => (
-                <li key={card.id}>
-                  <Card card={card} boardId={boardId} columnId={column.id} />
+              {column.cards.map((card, index) => (
+                <li key={card.id} className="relative">
+                  {previewIndex === index ? (
+                    <DropLine className={index === 0 ? 'top-0' : '-top-1'} />
+                  ) : null}
+                  <Card
+                    card={card}
+                    boardId={boardId}
+                    columnId={column.id}
+                    disabled={dragDisabled}
+                  />
+                  {previewIndex === column.cards.length &&
+                  index === column.cards.length - 1 ? (
+                    <DropLine className="bottom-0" />
+                  ) : null}
                 </li>
               ))}
             </ul>

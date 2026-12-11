@@ -2,6 +2,28 @@ import type { Announcements, UniqueIdentifier } from '@dnd-kit/core'
 import type { BoardColumn, SortMode } from '../api/types'
 import { parseDropId } from './dropTarget'
 
+/**
+ * The announcements this module builds always return text, unlike dnd-kit's
+ * optional announcement slots. That keeps the caller from carrying a fallback
+ * for a message that cannot be missing.
+ */
+type BoardAnnouncements = {
+  [Key in keyof Announcements]: (
+    event: Parameters<NonNullable<Announcements[Key]>>[0],
+  ) => string
+}
+
+/**
+ * dnd-kit's own live region is always assertive. The board silences it and
+ * announces through its own polite and assertive regions instead.
+ */
+export const silentAnnouncements: BoardAnnouncements = {
+  onDragStart: () => '',
+  onDragOver: () => '',
+  onDragEnd: () => '',
+  onDragCancel: () => '',
+}
+
 interface CardAnnouncement {
   title: string
   columnId: number
@@ -27,7 +49,7 @@ interface TargetAnnouncement {
 export function buildAnnouncements(
   columns: BoardColumn[],
   sortMode: SortMode,
-): Announcements {
+): BoardAnnouncements {
   const cards = new Map<number, CardAnnouncement>()
   const columnNames = new Map<number, string>()
 
@@ -104,9 +126,9 @@ export function buildAnnouncements(
       if (sameColumn && sortedBy) {
         return `Card ${cardTitle(active.id)} stayed in ${sameColumn.columnName}; reordering is unavailable while sorted by ${sortedBy}.`
       }
-      return over
-        ? `Card ${cardTitle(active.id)} dropped into ${describeTarget(over.id)}.`
-        : `Card ${cardTitle(active.id)} dropped.`
+      // The server decides the landing spot, so the drop itself is announced
+      // neutrally; the outcome comes from the move mutation.
+      return `Card ${cardTitle(active.id)} dropped.`
     },
     onDragCancel({ active }) {
       return `Dragging card ${cardTitle(active.id)} cancelled.`

@@ -32,4 +32,11 @@ describe('CardDragPreview', () => {
     expect(screen.getByText(/overdue/i)).toBeInTheDocument()
     expect(screen.getByText(/2026-12-07/)).toBeInTheDocument()
   })
+
+  it('takes the width of the card it was lifted from', () => {
+    const { container } = render(<CardDragPreview card={card} width={288.5} />)
+
+    const preview = container.firstElementChild
+    expect(preview).toHaveStyle({ width: '288.5px' })
+  })
 })

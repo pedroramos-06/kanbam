@@ -20,7 +20,7 @@ function card(overrides: Partial<CardData> = {}): CardData {
   }
 }
 
-function renderCard(data: CardData) {
+function renderCard(data: CardData, disabled = false) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
@@ -29,7 +29,7 @@ function renderCard(data: CardData) {
     <QueryClientProvider client={queryClient}>
       <DndContext>
         <SortableContext items={[cardDropId(data.id)]}>
-          <Card card={data} boardId={1} columnId={11} />
+          <Card card={data} boardId={1} columnId={11} disabled={disabled} />
         </SortableContext>
       </DndContext>
     </QueryClientProvider>,
@@ -97,6 +97,27 @@ describe('Card', () => {
     renderCard(card())
 
     expect(screen.queryByText(/2026-/)).not.toBeInTheDocument()
+  })
+
+  it('shows the keyboard hint when the drag handle is focused', () => {
+    renderCard(card())
+
+    const grip = screen.getByRole('button', { name: 'Drag Write tests' })
+    const hint = screen.getByText(/space to lift/i)
+
+    expect(hint).not.toBeVisible()
+
+    fireEvent.focus(grip)
+    expect(hint).toBeVisible()
+
+    fireEvent.blur(grip)
+    expect(hint).not.toBeVisible()
+  })
+
+  it('disables the drag handle while a move is in flight', () => {
+    renderCard(card(), true)
+
+    expect(screen.getByRole('button', { name: 'Drag Write tests' })).toBeDisabled()
   })
 
   it('opens the edit dialog from the card action', () => {

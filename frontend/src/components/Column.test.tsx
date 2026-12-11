@@ -14,7 +14,10 @@ function jsonResponse(status: number, body: unknown): Response {
   } as unknown as Response
 }
 
-function renderColumn(column: BoardColumn) {
+function renderColumn(
+  column: BoardColumn,
+  props: { dropIndex?: number; dragDisabled?: boolean } = {},
+) {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false, retryDelay: 0 },
@@ -25,7 +28,7 @@ function renderColumn(column: BoardColumn) {
   render(
     <QueryClientProvider client={queryClient}>
       <DndContext>
-        <Column boardId={1} column={column} />
+        <Column boardId={1} column={column} {...props} />
       </DndContext>
       <Toaster />
     </QueryClientProvider>,
@@ -47,6 +50,42 @@ describe('Column', () => {
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
+  })
+
+  it('shows the insertion line above the card at the preview index', () => {
+    renderColumn(fullColumn, { dropIndex: 1 })
+
+    const target = screen.getByRole('article', { name: 'Ship feature' }).closest('li')
+    expect(target?.querySelector('[data-drop-line]')).toBeInTheDocument()
+    expect(document.querySelectorAll('[data-drop-line]')).toHaveLength(1)
+  })
+
+  it('shows the insertion line below the last card for the bottom index', () => {
+    renderColumn(fullColumn, { dropIndex: 3 })
+
+    const last = screen.getByRole('article', { name: 'Review diff' }).closest('li')
+    expect(last?.querySelector('[data-drop-line]')).toBeInTheDocument()
+  })
+
+  it('shows a dashed slot for an empty target column', () => {
+    renderColumn({ id: 13, name: 'To Do', wipLimit: 10, cards: [] }, { dropIndex: 0 })
+
+    expect(document.querySelector('[data-drop-line]')).toBeInTheDocument()
+  })
+
+  it('marks the column as the drop target without relying on colour alone', () => {
+    renderColumn(fullColumn, { dropIndex: 0 })
+
+    expect(screen.getByRole('region', { name: 'In Progress' })).toHaveAttribute(
+      'data-drop-target',
+      'true',
+    )
+  })
+
+  it('disables the drag handles while a move is in flight', () => {
+    renderColumn(fullColumn, { dragDisabled: true })
+
+    expect(screen.getByRole('button', { name: 'Drag Write tests' })).toBeDisabled()
   })
 
   it('states how many cards a column delete will remove', async () => {
