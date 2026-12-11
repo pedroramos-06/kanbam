@@ -17,8 +17,11 @@ import type { Card } from '../api/types'
 import CardDragPreview from '../features/card/CardDragPreview'
 import { useBoardDrag } from '../features/card/useBoardDrag'
 import { useMoveCard } from '../features/card/useMoveCard'
+import { usePendingDrop } from '../features/card/usePendingDrop'
 import { boardCollisionDetection } from '../lib/boardCollision'
 import { silentAnnouncements } from '../lib/dragAnnouncements'
+import { dropSlots } from '../lib/dropSlot'
+import type { MovePlan } from '../lib/dropTarget'
 import BoardHeader from './BoardHeader'
 import Column from './Column'
 import ColumnFormDialog from '../features/column/ColumnFormDialog'
@@ -44,12 +47,16 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
       !(error instanceof ApiError && error.status < 500) && failureCount < 2,
   })
   const { move, isPending } = useMoveCard(boardId, setOutcome)
+  const columns = board.data?.columns ?? []
+  // The server's board is the only board. The lifted card is held where it was
+  // released, then settles into the slot the server confirmed.
+  const { track, dropAnimation, heldCardId } = usePendingDrop()
+  const moveCard = (plan: MovePlan) => track(move(plan), dropSlots(plan, columns))
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   )
 
-  const columns = board.data?.columns ?? []
   const {
     activeCardId,
     activeWidth,
@@ -59,7 +66,7 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
     onDragOver,
     onDragEnd,
     onDragCancel,
-  } = useBoardDrag(columns, move, board.data?.sortMode ?? 'custom')
+  } = useBoardDrag(columns, moveCard, board.data?.sortMode ?? 'custom')
   const cardsById = new Map<number, Card>()
   for (const column of columns) {
     for (const card of column.cards) {
@@ -124,6 +131,7 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
                   preview?.columnId === column.id ? preview.index : undefined
                 }
                 dragDisabled={isPending}
+                concealedCardId={heldCardId}
               />
             ))}
             <div className="flex w-[min(20rem,calc(100vw-3rem))] shrink-0 snap-start items-start lg:w-auto lg:min-w-[16rem] lg:flex-1">
@@ -139,7 +147,7 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
             </div>
           </div>
 
-          <DragOverlay>
+          <DragOverlay dropAnimation={dropAnimation}>
             {activeCard ? (
               <CardDragPreview
                 card={activeCard}

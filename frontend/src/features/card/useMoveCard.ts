@@ -33,7 +33,7 @@ export function useMoveCard(
       // preceded by a success message.
       onOutcome?.(movedMessage(board, plan.cardId))
     },
-    onError: (error) => {
+    onError: async (error) => {
       // The card stays where it started: the board is only ever replaced by a
       // server response, so nothing optimistic needs undoing. The message is
       // the server's (it names the column and limit) and the refetch re-syncs a
@@ -41,15 +41,24 @@ export function useMoveCard(
       const message = apiErrorMessage(error, 'Could not move the card.')
       toast.error(message)
       onOutcome?.(`Move refused: ${message}`)
-      void resyncBoard(queryClient, boardId)
+      // Await the re-sync: the caller holds the drag overlay until this settles,
+      // so a refused card must be back in place before the overlay is released.
+      await resyncBoard(queryClient, boardId)
     },
   })
 
   return {
+    // Resolves true when the server accepted the move and false when it
+    // refused, so the board view can settle the lifted card into the confirmed
+    // slot. It never rejects: a refusal is already reported by the toast and
+    // the assertive outcome.
     move: (plan: MovePlan) => {
       // Clear the previous outcome so an identical message is announced again.
       onOutcome?.('')
-      mutation.mutate(plan)
+      return mutation.mutateAsync(plan).then(
+        () => true,
+        () => false,
+      )
     },
     isPending: mutation.isPending,
   }

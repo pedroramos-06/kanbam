@@ -20,7 +20,7 @@ function card(overrides: Partial<CardData> = {}): CardData {
   }
 }
 
-function renderCard(data: CardData, disabled = false) {
+function renderCard(data: CardData, disabled = false, concealed = false) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
@@ -29,7 +29,7 @@ function renderCard(data: CardData, disabled = false) {
     <QueryClientProvider client={queryClient}>
       <DndContext>
         <SortableContext items={[cardDropId(data.id)]}>
-          <Card card={data} boardId={1} columnId={11} disabled={disabled} />
+          <Card card={data} boardId={1} columnId={11} disabled={disabled} concealed={concealed} />
         </SortableContext>
       </DndContext>
     </QueryClientProvider>,
@@ -118,6 +118,12 @@ describe('Card', () => {
     renderCard(card(), true)
 
     expect(screen.getByRole('button', { name: 'Drag Write tests' })).toBeDisabled()
+  })
+
+  it('hides the card while the drag overlay settles into its slot', () => {
+    renderCard(card(), false, true)
+
+    expect(screen.getByText('Write tests').closest('article')).not.toBeVisible()
   })
 
   it('opens the edit dialog from the card action', () => {

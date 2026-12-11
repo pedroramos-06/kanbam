@@ -33,6 +33,8 @@ interface ColumnProps {
   /** Insertion index to show while a card is dragged into this column. */
   dropIndex?: number
   dragDisabled?: boolean
+  /** Card currently settling into place; it keeps its slot but is not shown. */
+  concealedCardId?: number | null
 }
 
 function DropLine({ className }: { className: string }) {
@@ -53,6 +55,7 @@ export default function Column({
   column,
   dropIndex,
   dragDisabled = false,
+  concealedCardId = null,
 }: ColumnProps) {
   const queryClient = useQueryClient()
   const [createOpen, setCreateOpen] = useState(false)
@@ -192,7 +195,7 @@ export default function Column({
         pending={deleteMutation.isPending}
       />
 
-      <div className="mt-3 flex min-h-24 flex-1 flex-col rounded-lg">
+      <div data-card-list className="mt-3 flex min-h-24 flex-1 flex-col rounded-lg">
         {column.cards.length === 0 ? (
           previewIndex === 0 ? (
             <div
@@ -219,6 +222,7 @@ export default function Column({
                     boardId={boardId}
                     columnId={column.id}
                     disabled={dragDisabled}
+                    concealed={concealedCardId === card.id}
                   />
                   {previewIndex === column.cards.length &&
                   index === column.cards.length - 1 ? (

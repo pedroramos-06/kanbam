@@ -22,9 +22,17 @@ interface CardProps {
   boardId: number
   columnId: number
   disabled?: boolean
+  /** Hidden while the drag overlay settles into this card's slot. */
+  concealed?: boolean
 }
 
-export default function Card({ card, boardId, columnId, disabled = false }: CardProps) {
+export default function Card({
+  card,
+  boardId,
+  columnId,
+  disabled = false,
+  concealed = false,
+}: CardProps) {
   const queryClient = useQueryClient()
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -61,7 +69,11 @@ export default function Card({ card, boardId, columnId, disabled = false }: Card
   return (
     <article
       ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+        visibility: concealed ? 'hidden' : undefined,
+      }}
       aria-labelledby={titleId}
       className={cn(
         'relative rounded-lg border border-border bg-card px-4 py-2 text-card-foreground shadow-card',

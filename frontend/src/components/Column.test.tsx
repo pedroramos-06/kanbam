@@ -16,7 +16,11 @@ function jsonResponse(status: number, body: unknown): Response {
 
 function renderColumn(
   column: BoardColumn,
-  props: { dropIndex?: number; dragDisabled?: boolean } = {},
+  props: {
+    dropIndex?: number
+    dragDisabled?: boolean
+    concealedCardId?: number | null
+  } = {},
 ) {
   const queryClient = new QueryClient({
     defaultOptions: {
@@ -86,6 +90,13 @@ describe('Column', () => {
     renderColumn(fullColumn, { dragDisabled: true })
 
     expect(screen.getByRole('button', { name: 'Drag Write tests' })).toBeDisabled()
+  })
+
+  it('hides the card that is settling into place', () => {
+    renderColumn(fullColumn, { concealedCardId: 2 })
+
+    expect(screen.getByText('Ship feature').closest('article')).not.toBeVisible()
+    expect(screen.getByText('Write tests').closest('article')).toBeVisible()
   })
 
   it('states how many cards a column delete will remove', async () => {
