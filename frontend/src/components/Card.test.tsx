@@ -61,6 +61,13 @@ describe('Card', () => {
     expect(screen.getByRole('article', { name: 'Write tests' })).toBeInTheDocument()
   })
 
+  it('names each card action with the card title', () => {
+    renderCard(card({ title: 'Write tests' }))
+
+    expect(screen.getByRole('button', { name: 'Edit Write tests' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Delete Write tests' })).toBeInTheDocument()
+  })
+
   it.each(['low', 'medium', 'high', 'urgent'] as const)(
     'renders the %s priority as a badge with its own dot colour',
     (priority) => {
@@ -131,7 +138,7 @@ describe('Card', () => {
     vi.useRealTimers()
     renderCard(card({ title: 'Edit me' }))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Edit Edit me' }))
 
     expect(screen.getByRole('dialog', { name: 'Edit card' })).toBeInTheDocument()
     expect(screen.getByLabelText('Title')).toHaveValue('Edit me')
@@ -143,7 +150,7 @@ describe('Card', () => {
 
     renderCard(card({ title: 'Delete me' }))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Delete me' }))
 
     const dialog = screen.getByRole('alertdialog', { name: 'Delete card?' })
     expect(within(dialog).getByText(/Delete me/)).toBeInTheDocument()
@@ -157,7 +164,7 @@ describe('Card', () => {
 
     renderCard(card({ title: 'Keep me' }))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Keep me' }))
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
 
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
@@ -176,7 +183,7 @@ describe('Card', () => {
 
     renderCard(card({ title: 'Delete me' }))
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Delete Delete me' }))
     const dialog = screen.getByRole('alertdialog', { name: 'Delete card?' })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete card' }))
 

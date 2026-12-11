@@ -864,11 +864,40 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 
 **Estimated scope:** M (9 files plus tests)
 
+## Task 30b: Board view audit findings
+
+**Description:** Triage and fix the Impeccable audit of the board view (2026-12-11, 15/20, 2 P1, 4 P2, 3 P3; report at `.impeccable/audit/2026-12-11T17-45-48Z__frontend-src-components-boardview-tsx.md`). Front-end only: no API, rule or error-code change.
+
+**Acceptance criteria:**
+- [x] The insertion line follows the pointer: the preview updates on `onDragMove` as well as `onDragOver`, so sliding inside the hovered card no longer leaves the line on the old slot while the drop uses the new one (P1). Regression test in `useBoardDrag.test.tsx`; in the browser the line moved from above to below the card and the request agreed with it, and it disagreed with the wiring removed.
+- [x] Destructive text clears 4.5:1 in both themes: light `--destructive` is `#b91c1c` and the confirm action is a solid Error Red button using `--destructive-foreground` (P1). Measured from computed styles: confirm 6.47:1 light / 6.95:1 dark, quiet delete hover 5.45:1 / 6.38:1.
+- [x] The "New column" tile is visible in light and quiet in dark: lane-width, 32px, Quiet Muted fill, dashed Hairline, Muted Ink, Soft Signal hover (P2).
+- [x] Card actions are named with their card: `Edit <title>` and `Delete <title>` (P2).
+- [x] A lane leaves a 16px sliver of the next lane at 320, 360 and 390 with no page overflow (P2).
+- [x] Error toasts take the error surface: Error Red text and icon on a 10%/20% tint, 5.22:1 in both themes, verified with a real 409; every other toast stays neutral (P3).
+- [x] The new-card dialog names its target column, and the board-name field uses the `Input` component (P3).
+- [x] Declined, with the reason recorded: the dialog dim layer (P2) and the 536 kB chunk (P3) stay out of scope for V1; the WIP message keeps its straight quotes because `SPEC.md` documents that exact message as the contract example, so changing it is an "Ask first" contract change.
+
+**Verification:**
+- [x] FE passes: `npm run typecheck`, `npm run lint`, `npm test` 234 tests, 0 failures, coverage 98.40% lines (616/626); `npm run build` (the 500kB chunk warning is the declined P3).
+- [x] Live Playwright passes against the real back end and Vite: the drag line and the drop request agreed after the fix and disagreed with the wiring removed; contrast measured in both themes; a real WIP refusal rendered the error toast; the peek measured 16px at 320/360/390.
+- [x] Screenshots: `.impeccable/review/checkpoint-e/` (`list/` from `impeccable shot` at 320/768/1024/1440, `board/` at the same widths plus 1440 dark), with a README naming each file.
+- [x] Floor review: no suppressions, stubs, skipped tests, coverage exclusions or tracked secrets; the `CONSTRAINTS.md` coverage row is updated to the improved number.
+
+**Dependencies:** Tasks 22a-30
+
+**Files likely touched:**
+- `frontend/src/components/{BoardView,Card,Column,BoardList}.tsx`
+- `frontend/src/features/card/{useBoardDrag,CardForm,CardFormDialog}.*`
+- `frontend/src/components/ui/button.tsx`, `frontend/src/index.css`, `DESIGN.md`
+
+**Estimated scope:** M (10 files plus tests)
+
 ## Checkpoint E: UI complete (Tasks 22a-30)
-- [x] FE passes (typecheck, lint, test, build) and BE passes (FE 214 tests, 0 failures; BE 175 tests, 0 failures, 2026-12-08)
-- [ ] Manual walkthrough against the real back end: create board, add cards, fill a column, rejected drop, mouse and keyboard drag, all three sort modes, every delete confirmation
+- [x] FE passes (typecheck, lint, test, build) and BE passes (FE 234 tests, 0 failures, 2026-12-11; BE 175 tests, 0 failures, 2026-12-11)
+- [x] Manual walkthrough against the real back end: create board, add cards, fill a column, rejected drop, mouse and keyboard drag, all three sort modes, every delete confirmation
 - [x] Visual review with Impeccable: critique on the board view (2026-12-08); findings triaged in Task 30a (F1–F9, F11 and F12 fixed; F10 declined as a warning-mode conflict)
-- [ ] Impeccable audit with findings triaged and recorded (advisory for V1, per `CONSTRAINTS.md`), and `shot` at 320, 768, 1024 and 1440
+- [x] Impeccable audit with findings triaged and recorded (advisory for V1, per `CONSTRAINTS.md`), and `shot` at 320, 768, 1024 and 1440: findings in Task 30b (both P1s, P2 #1-3 and P3 #5/#7 fixed; P2 #4 and P3 #6 declined; straight quotes left to the SPEC contract)
 - [x] No client-side rule decisions: the client does not sort and does not block drops on fill level; the only client-side block is the spec's sorted-mode within-column rule (UI-6)
 - [x] Floor review of the whole diff (no suppressions, stubs, skipped tests, coverage exclusions or tracked secrets; gitleaks' two findings are the untracked, gitignored Impeccable seed JSON in `.impeccable/questions/seeds/`)
 - [x] Run osv-scanner (osv-scanner scan source -r .) and report findings. (`No issues found`, 2026-12-08)

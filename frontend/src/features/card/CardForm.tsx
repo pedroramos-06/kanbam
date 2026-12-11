@@ -32,6 +32,8 @@ function isPriority(value: string): value is Priority {
 interface CardFormProps {
   boardId: number
   columnId: number
+  /** Name of the target column, shown when creating a card. */
+  columnName?: string
   card?: Card
   onDone: () => void
 }
@@ -40,13 +42,16 @@ interface CardFormProps {
  * The limits are mirrored for a fast form, but the server stays the authority
  * and its message is what the user sees when the two disagree.
  */
-export default function CardForm({ boardId, columnId, card, onDone }: CardFormProps) {
+export default function CardForm({ boardId, columnId, columnName, card, onDone }: CardFormProps) {
   const queryClient = useQueryClient()
   const id = useId()
   const titleId = `${id}-title`
   const descriptionId = `${id}-description`
   const dueDateId = `${id}-due-date`
   const priorityLabelId = `${id}-priority-label`
+  const dialogDescription = card
+    ? 'Update the card and save it to the server.'
+    : `Add a card to ${columnName ?? 'this column'}.`
 
   const [title, setTitle] = useState(card?.title ?? '')
   const [description, setDescription] = useState(card?.description ?? '')
@@ -90,9 +95,7 @@ export default function CardForm({ boardId, columnId, card, onDone }: CardFormPr
     <form className="grid gap-4" onSubmit={handleSubmit} noValidate>
       <DialogHeader>
         <DialogTitle>{card ? 'Edit card' : 'New card'}</DialogTitle>
-        <DialogDescription>
-          {card ? 'Update the card and save it to the server.' : 'Add a card to this column.'}
-        </DialogDescription>
+        <DialogDescription>{dialogDescription}</DialogDescription>
       </DialogHeader>
 
       <div className="grid gap-3">

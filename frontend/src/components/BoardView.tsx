@@ -64,6 +64,7 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
     announcement,
     onDragStart,
     onDragOver,
+    onDragMove,
     onDragEnd,
     onDragCancel,
   } = useBoardDrag(columns, moveCard, board.data?.sortMode ?? 'custom')
@@ -112,6 +113,7 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
           }}
           onDragStart={onDragStart}
           onDragOver={onDragOver}
+          onDragMove={onDragMove}
           onDragEnd={onDragEnd}
           onDragCancel={onDragCancel}
         >
@@ -134,11 +136,11 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
                 concealedCardId={heldCardId}
               />
             ))}
-            <div className="flex w-[min(20rem,calc(100vw-3rem))] shrink-0 snap-start items-start lg:w-auto lg:min-w-[16rem] lg:flex-1">
+            <div className="flex w-[min(20rem,calc(100vw-5rem))] shrink-0 snap-start items-start lg:w-auto lg:min-w-[16rem] lg:flex-1">
               <Button
                 type="button"
-                variant="outline"
-                className="h-12 w-full border-dashed"
+                variant="ghost"
+                className="h-8 w-full justify-start rounded-xl border border-dashed border-border bg-muted px-3 text-muted-foreground hover:border-primary/40 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent"
                 onClick={() => setCreateColumnOpen(true)}
               >
                 <Plus aria-hidden="true" />

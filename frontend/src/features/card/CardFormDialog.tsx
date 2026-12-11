@@ -5,6 +5,8 @@ import CardForm from './CardForm'
 interface CardFormDialogProps {
   boardId: number
   columnId: number
+  /** Name of the target column, shown when creating a card. */
+  columnName?: string
   card?: Card
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -16,6 +18,7 @@ interface CardFormDialogProps {
 export default function CardFormDialog({
   boardId,
   columnId,
+  columnName,
   card,
   open,
   onOpenChange,
@@ -26,6 +29,7 @@ export default function CardFormDialog({
         <CardForm
           boardId={boardId}
           columnId={columnId}
+          columnName={columnName}
           card={card}
           onDone={() => onOpenChange(false)}
         />

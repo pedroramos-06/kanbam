@@ -1,6 +1,7 @@
 import type {
   DragCancelEvent,
   DragEndEvent,
+  DragMoveEvent,
   DragOverEvent,
   DragStartEvent,
 } from '@dnd-kit/core'
@@ -90,7 +91,10 @@ export function useBoardDrag(
     }
   }
 
-  const onDragOver = (event: DragOverEvent) => {
+  // The drop recomputes from the final pointer, so the insertion line has to
+  // follow every move, not only a change of target: crossing the midpoint of
+  // the hovered card fires onDragMove and leaves `over` unchanged.
+  const updatePreview = (event: DragOverEvent | DragMoveEvent) => {
     const input = eventInput(event)
     const plan = planMove(
       columns,
@@ -107,7 +111,15 @@ export function useBoardDrag(
         ? { columnId: plan.targetColumnId, index: plan.targetIndex }
         : null
     setPreview((previous) => (samePreview(previous, next) ? previous : next))
+  }
+
+  const onDragOver = (event: DragOverEvent) => {
+    updatePreview(event)
     setAnnouncement(announcements.onDragOver(event))
+  }
+
+  const onDragMove = (event: DragMoveEvent) => {
+    updatePreview(event)
   }
 
   const onDragEnd = (event: DragEndEvent) => {
@@ -142,6 +154,7 @@ export function useBoardDrag(
     announcement,
     onDragStart,
     onDragOver,
+    onDragMove,
     onDragEnd,
     onDragCancel,
   }

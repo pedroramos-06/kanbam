@@ -98,7 +98,7 @@
   --muted-foreground: #475569;
   --accent: #eff6ff;
   --accent-foreground: #1d4ed8;
-  --destructive: #dc2626;
+  --destructive: #b91c1c;
   --destructive-foreground: #ffffff;
   --border: #e2e8f0;
   --input: #64748b;
@@ -197,6 +197,23 @@
     background: var(--primary);
     color: var(--primary-foreground);
   }
+}
+
+/*
+ * Sonner paints one neutral surface for every toast. An error toast is the one
+ * case where the surface has to say "error" before the icon is read, so it
+ * takes the error colour and its tints. This rule is unlayered on purpose:
+ * sonner ships an unlayered stylesheet, which beats Tailwind's utility layer.
+ */
+[data-sonner-toast][data-type='error'] {
+  background: color-mix(in oklab, var(--error) 10%, transparent);
+  border-color: color-mix(in oklab, var(--error) 30%, transparent);
+  color: var(--error);
+}
+
+.dark [data-sonner-toast][data-type='error'] {
+  background: color-mix(in oklab, var(--error) 20%, transparent);
+  border-color: color-mix(in oklab, var(--error) 35%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

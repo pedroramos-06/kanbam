@@ -30,7 +30,7 @@ colors:
   amber-surface-dark: "#2a2110"
   amber-ink-light: "#92400e"
   amber-ink-dark: "#f0b429"
-  red-light: "#dc2626"
+  red-light: "#b91c1c"
   red-dark: "#f87171"
   priority-low-light: "#2563eb"
   priority-low-dark: "#7aa7ff"
@@ -160,7 +160,7 @@ The palette is a cool, low-noise workspace: paper ground, snow surfaces, ink tex
 - **Full Amber** (`#b45309` light / `#f0b429` dark): the full column marker and overdue dates. The light value is dark enough for text on Paper Ground; the dark value is bright enough for text on Ground.
 - **Amber Surface** (`#fef3c7` light / `#2a2110` dark): the tinted pill behind the full marker.
 - **Amber Ink** (`#92400e` light / `#f0b429` dark): the text on Amber Surface.
-- **Error Red** (`#dc2626` light / `#f87171` dark): errors only. Never used for WIP, overdue or priority state.
+- **Error Red** (`#b91c1c` light / `#f87171` dark): errors only. Never used for WIP, overdue or priority state. The light value is dark enough to clear 4.5:1 both as text on Paper Ground and as text on its own 10% tint, which is how the quiet delete affordances are drawn.
 
 ### Priority
 The ladder is a separate semantic scale, used only on the priority dot inside the badge. It runs calm to loud in four steps, and every dot clears 3:1 against Quiet Muted, the pill surface, in both themes. Purple is reserved for `urgent`; nothing else in the system uses it.
@@ -196,7 +196,7 @@ The ladder is a separate semantic scale, used only on the priority dot inside th
 
 The shell is a centered column, max-width 80rem, with 2rem (32px) page padding at `sm` and above and 1.5rem (24px) below it. The header holds the title at the left and the theme control at the right, with a 16px gap. The board list sits 32px below the header as a single column of full-width rows with an 8px stack gap; the create form uses a 12px inner gap and switches from stacked to inline at `sm`.
 
-The board view (Task 22b) uses equal columns with a 16px gutter. A lane never narrows below 16rem, so adding a column never squeezes the ones already there: the lanes grow to fill the space while they fit, and the board scrolls horizontally once they do not, at every width. Below 1024px the scroller snaps lane to lane; above it, scrolling is continuous. The scroller is keyboard-focusable with a visible focus ring, so columns beyond the first stay reachable without a pointer. Columns are never stacked on a phone: a kanban board that becomes a vertical list stops being a board.
+The board view (Task 22b) uses equal columns with a 16px gutter. A lane never narrows below 16rem, so adding a column never squeezes the ones already there: the lanes grow to fill the space while they fit, and the board scrolls horizontally once they do not, at every width. Below 1024px the scroller snaps lane to lane; above it, scrolling is continuous. On a phone a lane always leaves a 16px sliver of the next lane visible, so the second column is discoverable without guessing a swipe. The scroller is keyboard-focusable with a visible focus ring, so columns beyond the first stay reachable without a pointer. Columns are never stacked on a phone: a kanban board that becomes a vertical list stops being a board.
 
 From 1024px up the board owns the viewport: the shell becomes a fixed-height column, each lane fills the height left below the header, and a lane's card list scrolls inside its own column, so a long lane never grows the page. Below 1024px the page scrolls normally and the lanes size to their content. Lane width never depends on its name: a long column name truncates instead of widening the column.
 
@@ -223,7 +223,12 @@ Controls are 6px, cards and menus are 8px, panels are 10px. Borders are full, 1p
 - **Primary:** Signal Blue background, Snow text on light and Ground text on dark, 14px/500 label; hover at 90% primary.
 - **Outline:** Paper Ground background, 1px Hairline border, Ink text; hover fills Quiet Muted.
 - **Ghost / Icon:** transparent at rest, Quiet Muted on hover, 32px square. The theme trigger is a ghost icon button with `aria-label="Theme"`.
+- **Destructive:** Error Red background with `--destructive-foreground` text, hover at 90%. Only the confirm action inside a destructive dialog is filled; the delete affordances in the card, column and board headers stay ghost buttons whose label is Error Red.
 - **Focus:** a 3px solid ring in the ring colour on `:focus-visible`; disabled at 60% opacity.
+
+### Toasts
+- **Surface:** Snow Surface, 1px Hairline, one Card shadow, 14px text.
+- **Error:** Error Red text and icon on a 10% Error Red tint with a 30% Error Red border. An error reads as an error before its icon does; every other toast stays neutral.
 
 ### Inputs / Fields
 - **Style:** Paper Ground background, 1px Input Line, 6px radius, 6px 12px padding, Ink text.
@@ -246,6 +251,7 @@ Controls are 6px, cards and menus are 8px, panels are 10px. Borders are full, 1p
 - **Fill readout:** `count/limit` in tabular numerals, always visible, never hover-only. The visual fraction is hidden from assistive tech and replaced by `N of M cards`.
 - **Priority badge:** a dot plus the word (`low`, `medium`, `high`, `urgent`), never colour alone. The dot runs the priority ladder — blue, mustard, orange, purple — so the order reads before the word does. Colour sits only on the dot: the pill stays Quiet Muted with Muted Ink text, which keeps the card quiet while the hue escalates. The word is always present, so a priority is never colour alone.
 - **Overdue date:** amber text plus an icon or the word `Overdue`, never colour alone.
+- **Add-lane tile:** the empty slot that creates a column: Quiet Muted fill, 1px dashed Hairline, Muted Ink, 32px tall and lane-wide; hover fills Soft Signal. It is the only dashed control, because it stands for an empty lane rather than a button sitting on one.
 
 ### Motion
 - **Durations:** 120ms for state changes, 180ms for standard transitions, 240ms for panel and menu entrances.

@@ -15,6 +15,7 @@ function jsonResponse(status: number, body: unknown): Response {
 
 interface RenderOptions {
   card?: Card
+  columnName?: string
 }
 
 function renderDialog(options: RenderOptions = {}) {
@@ -31,6 +32,7 @@ function renderDialog(options: RenderOptions = {}) {
       <CardFormDialog
         boardId={1}
         columnId={11}
+        columnName={options.columnName}
         card={options.card}
         open
         onOpenChange={onOpenChange}
@@ -68,6 +70,12 @@ describe('CardFormDialog', () => {
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
+  })
+
+  it('names the target column when creating a card', () => {
+    renderDialog({ columnName: 'In Progress' })
+
+    expect(screen.getByText('Add a card to In Progress.')).toBeInTheDocument()
   })
 
   it('creates a card with the form values and closes on success', async () => {

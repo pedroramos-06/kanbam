@@ -1,6 +1,7 @@
 import type {
   DragCancelEvent,
   DragEndEvent,
+  DragMoveEvent,
   DragOverEvent,
   DragStartEvent,
 } from '@dnd-kit/core'
@@ -38,7 +39,9 @@ function dragStart(cardId: number, width = 288.5): DragStartEvent {
   } as unknown as DragStartEvent
 }
 
-function dragOver(cardId: number, overId: string | null): DragOverEvent {
+/** A drag event whose pointer sits at `pointerY`, since dnd-kit reports the
+ *  pointer as the activator's clientY plus the drag delta. */
+function pointerEvent(cardId: number, overId: string | null, pointerY?: number) {
   return {
     active: {
       id: cardDropId(cardId),
@@ -47,19 +50,22 @@ function dragOver(cardId: number, overId: string | null): DragOverEvent {
     over: overId
       ? { id: overId, rect: { top: 50, height: 20 } }
       : null,
-  } as unknown as DragOverEvent
+    ...(pointerY === undefined
+      ? {}
+      : { activatorEvent: { clientY: 0 }, delta: { x: 0, y: pointerY } }),
+  }
 }
 
-function dragEnd(cardId: number, overId: string | null): DragEndEvent {
-  return {
-    active: {
-      id: cardDropId(cardId),
-      rect: { current: { translated: { top: 10, height: 20 } } },
-    },
-    over: overId
-      ? { id: overId, rect: { top: 50, height: 20 } }
-      : null,
-  } as unknown as DragEndEvent
+function dragOver(cardId: number, overId: string | null, pointerY?: number): DragOverEvent {
+  return pointerEvent(cardId, overId, pointerY) as unknown as DragOverEvent
+}
+
+function dragMove(cardId: number, overId: string | null, pointerY: number): DragMoveEvent {
+  return pointerEvent(cardId, overId, pointerY) as unknown as DragMoveEvent
+}
+
+function dragEnd(cardId: number, overId: string | null, pointerY?: number): DragEndEvent {
+  return pointerEvent(cardId, overId, pointerY) as unknown as DragEndEvent
 }
 
 function dragCancel(cardId: number): DragCancelEvent {
@@ -101,6 +107,39 @@ describe('useBoardDrag', () => {
     act(() => result.current.onDragEnd(dragEnd(1, cardDropId(4))))
 
     expect(result.current.preview).toBeNull()
+  })
+
+  it('moves the preview when the pointer crosses the hovered card, not only when the target changes', () => {
+    const move = vi.fn()
+    const { result } = renderHook(() => useBoardDrag(columns, move, 'custom'))
+
+    act(() => result.current.onDragStart(dragStart(1)))
+    // Entering the upper half of Done's only card inserts before it.
+    act(() => result.current.onDragOver(dragOver(1, cardDropId(4), 40)))
+    expect(result.current.preview).toEqual({ columnId: 12, index: 0 })
+
+    // Sliding down over the same card without leaving it fires onDragMove only.
+    act(() => result.current.onDragMove(dragMove(1, cardDropId(4), 80)))
+    expect(result.current.preview).toEqual({ columnId: 12, index: 1 })
+
+    act(() => result.current.onDragEnd(dragEnd(1, cardDropId(4), 80)))
+    expect(move).toHaveBeenCalledWith({
+      cardId: 1,
+      targetColumnId: 12,
+      targetIndex: 1,
+    })
+  })
+
+  it('keeps the hover announcement while the pointer moves inside the same target', () => {
+    const { result } = renderHook(() => useBoardDrag(columns, vi.fn(), 'custom'))
+
+    act(() => result.current.onDragStart(dragStart(1)))
+    act(() => result.current.onDragOver(dragOver(1, cardDropId(4), 40)))
+    const hovered = result.current.announcement
+
+    act(() => result.current.onDragMove(dragMove(1, cardDropId(4), 80)))
+
+    expect(result.current.announcement).toBe(hovered)
   })
 
   it('does not preview a within-column move; the sortable gap already shows it', () => {

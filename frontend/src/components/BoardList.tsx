@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { boardsQueryKey, createBoard, listBoards } from '../api/boards'
 import { apiErrorMessage } from '../api/client'
 
@@ -48,9 +49,8 @@ export default function BoardList({ onSelectBoard }: BoardListProps) {
           <label htmlFor="board-name" className="text-sm font-medium text-foreground">
             Board name
           </label>
-          <input
+          <Input
             id="board-name"
-            className="w-full rounded-md border border-input bg-background px-3 py-1.5 text-foreground outline-none transition-colors duration-fast ease-standard focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring"
             value={name}
             onChange={(event) => setName(event.target.value)}
             maxLength={60}

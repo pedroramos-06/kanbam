@@ -110,6 +110,7 @@ export default function Card({
             type="button"
             variant="ghost"
             size="sm"
+            aria-label={`Edit ${card.title}`}
             onClick={() => setEditOpen(true)}
           >
             <Pencil aria-hidden="true" />
@@ -119,6 +120,7 @@ export default function Card({
             type="button"
             variant="ghost"
             size="sm"
+            aria-label={`Delete ${card.title}`}
             className="text-destructive hover:bg-destructive/10 hover:text-destructive"
             onClick={() => setDeleteOpen(true)}
           >

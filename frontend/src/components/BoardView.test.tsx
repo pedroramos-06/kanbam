@@ -271,7 +271,7 @@ describe('BoardView', () => {
     renderBoardView()
 
     const inProgress = await screen.findByRole('region', { name: 'In Progress' })
-    fireEvent.click(within(inProgress).getAllByRole('button', { name: 'Delete' })[0])
+    fireEvent.click(within(inProgress).getByRole('button', { name: 'Delete Write tests' }))
 
     const dialog = await screen.findByRole('alertdialog', { name: 'Delete card?' })
     expect(within(dialog).getByText(/Write tests/)).toBeInTheDocument()
@@ -302,7 +302,7 @@ describe('BoardView', () => {
     renderBoardView()
 
     const inProgress = await screen.findByRole('region', { name: 'In Progress' })
-    fireEvent.click(within(inProgress).getAllByRole('button', { name: 'Delete' })[0])
+    fireEvent.click(within(inProgress).getByRole('button', { name: 'Delete Write tests' }))
 
     const dialog = await screen.findByRole('alertdialog', { name: 'Delete card?' })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete card' }))
@@ -326,7 +326,7 @@ describe('BoardView', () => {
     renderBoardView()
 
     const inProgress = await screen.findByRole('region', { name: 'In Progress' })
-    fireEvent.click(within(inProgress).getAllByRole('button', { name: 'Delete' })[0])
+    fireEvent.click(within(inProgress).getByRole('button', { name: 'Delete Write tests' }))
 
     const dialog = await screen.findByRole('alertdialog', { name: 'Delete card?' })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete card' }))

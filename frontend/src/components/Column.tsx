@@ -97,7 +97,7 @@ export default function Column({
       aria-labelledby={headingId}
       data-drop-target={isDropTarget ? 'true' : undefined}
       className={cn(
-        'flex w-[min(20rem,calc(100vw-3rem))] min-w-0 shrink-0 snap-start flex-col rounded-xl border border-border bg-muted p-3 transition-colors duration-fast lg:w-auto lg:min-w-[16rem] lg:flex-1',
+        'flex w-[min(20rem,calc(100vw-5rem))] min-w-0 shrink-0 snap-start flex-col rounded-xl border border-border bg-muted p-3 transition-colors duration-fast lg:w-auto lg:min-w-[16rem] lg:flex-1',
         isDropTarget && 'border-primary/50 ring-2 ring-primary/30',
       )}
     >
@@ -174,6 +174,7 @@ export default function Column({
       <CardFormDialog
         boardId={boardId}
         columnId={column.id}
+        columnName={column.name}
         open={createOpen}
         onOpenChange={setCreateOpen}
       />
