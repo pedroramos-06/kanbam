@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useId, useState, type FormEvent } from 'react'
-import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
   DialogClose,
@@ -68,11 +67,12 @@ export default function CardForm({ boardId, columnId, columnName, card, onDone }
     },
     onError: (error) => {
       if (error instanceof ApiError && error.code === 'WIP_LIMIT_EXCEEDED') {
-        // The column filled up while the form was open: the server's message
-        // names the column and its limit, and the board must be re-synced.
-        toast.error(error.message)
+        // The column filled up while the form was open. The server's message
+        // names the column and its limit; show it where the user's work is,
+        // keep the dialog open, and re-sync the board behind it. Closing the
+        // dialog would throw away everything typed so far.
+        setFormError(error.message)
         void resyncBoard(queryClient, boardId)
-        onDone()
         return
       }
 

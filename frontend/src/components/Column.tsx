@@ -1,5 +1,5 @@
 import { useDroppable } from '@dnd-kit/core'
-import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { SortableContext } from '@dnd-kit/sortable'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { CircleAlert, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
@@ -9,9 +9,10 @@ import { cn } from '@/lib/utils'
 import { boardQueryKey, resyncBoard } from '../api/boards'
 import { apiErrorMessage } from '../api/client'
 import { deleteColumn } from '../api/columns'
-import type { BoardColumn } from '../api/types'
+import type { BoardColumn, SortMode } from '../api/types'
 import { cardCountLabel } from '../lib/cards'
 import { cardDropId, columnDropId } from '../lib/dropTarget'
+import { sortingStrategyFor } from '../lib/sortStrategy'
 import Card from './Card'
 import CardFormDialog from '../features/card/CardFormDialog'
 import ColumnFormDialog from '../features/column/ColumnFormDialog'
@@ -30,6 +31,8 @@ const MAX_METER_SEGMENTS = 16
 interface ColumnProps {
   boardId: number
   column: BoardColumn
+  /** The board's view order; a sorted view opens no reorder slot. */
+  sortMode: SortMode
   /** Insertion index to show while a card is dragged into this column. */
   dropIndex?: number
   dragDisabled?: boolean
@@ -53,6 +56,7 @@ function DropLine({ className }: { className: string }) {
 export default function Column({
   boardId,
   column,
+  sortMode,
   dropIndex,
   dragDisabled = false,
   concealedCardId = null,
@@ -210,7 +214,7 @@ export default function Column({
         ) : (
           <SortableContext
             items={column.cards.map((card) => cardDropId(card.id))}
-            strategy={verticalListSortingStrategy}
+            strategy={sortingStrategyFor(sortMode)}
           >
             <ul className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
               {column.cards.map((card, index) => (

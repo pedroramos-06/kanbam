@@ -129,6 +129,7 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
                 key={column.id}
                 boardId={boardId}
                 column={column}
+                sortMode={board.data.sortMode}
                 dropIndex={
                   preview?.columnId === column.id ? preview.index : undefined
                 }

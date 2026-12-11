@@ -2,7 +2,7 @@ import { DndContext } from '@dnd-kit/core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { BoardColumn } from '../api/types'
+import type { BoardColumn, SortMode } from '../api/types'
 import Column from './Column'
 import { Toaster } from './ui/sonner'
 
@@ -17,6 +17,7 @@ function jsonResponse(status: number, body: unknown): Response {
 function renderColumn(
   column: BoardColumn,
   props: {
+    sortMode?: SortMode
     dropIndex?: number
     dragDisabled?: boolean
     concealedCardId?: number | null
@@ -32,7 +33,7 @@ function renderColumn(
   render(
     <QueryClientProvider client={queryClient}>
       <DndContext>
-        <Column boardId={1} column={column} {...props} />
+        <Column boardId={1} column={column} {...props} sortMode={props.sortMode ?? 'custom'} />
       </DndContext>
       <Toaster />
     </QueryClientProvider>,
@@ -75,6 +76,12 @@ describe('Column', () => {
     renderColumn({ id: 13, name: 'To Do', wipLimit: 10, cards: [] }, { dropIndex: 0 })
 
     expect(document.querySelector('[data-drop-line]')).toBeInTheDocument()
+  })
+
+  it('reads the fill out in words for assistive tech', () => {
+    renderColumn(fullColumn)
+
+    expect(screen.getByText('3 of 3 cards')).toBeInTheDocument()
   })
 
   it('marks the column as the drop target without relying on colour alone', () => {

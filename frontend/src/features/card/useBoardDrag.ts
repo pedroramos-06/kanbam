@@ -104,8 +104,8 @@ export function useBoardDrag(
       sortMode,
     )
     const sourceColumnId = plan ? columnIdOfCard(columns, plan.cardId) : null
-    // Within one column the sortable strategy already opens a gap; the
-    // placeholder is only for the column the card is crossing into.
+    // Within one column a custom-order drag opens its own gap and a sorted view
+    // opens none, so the placeholder is only for the column being crossed into.
     const next =
       plan && sourceColumnId !== plan.targetColumnId
         ? { columnId: plan.targetColumnId, index: plan.targetIndex }

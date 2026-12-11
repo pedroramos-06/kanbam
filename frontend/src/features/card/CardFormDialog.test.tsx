@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { Card } from '../../api/types'
+import { boardQueryKey, getBoard } from '../../api/boards'
+import type { Board, Card } from '../../api/types'
 import { Toaster } from '../../components/ui/sonner'
 import CardFormDialog from './CardFormDialog'
 
@@ -41,7 +42,7 @@ function renderDialog(options: RenderOptions = {}) {
     </QueryClientProvider>,
   )
 
-  return { onOpenChange }
+  return { onOpenChange, queryClient }
 }
 
 const savedCard: Card = {
@@ -130,29 +131,51 @@ describe('CardFormDialog', () => {
     expect(onOpenChange).not.toHaveBeenCalledWith(false)
   })
 
-  it('shows the server message in a live region and closes when the column is full', async () => {
+  it('keeps the dialog and the typed card open when the column filled up', async () => {
     const message = 'Column "In Progress" is full (3/3)'
-    const fetchMock = vi.fn().mockResolvedValue(
-      jsonResponse(409, {
-        status: 409,
-        code: 'WIP_LIMIT_EXCEEDED',
-        message,
-        columnId: 11,
-        limit: 3,
-        count: 3,
-      }),
-    )
+    const board: Board = {
+      id: 1,
+      name: 'Product',
+      sortMode: 'custom',
+      columns: [{ id: 11, name: 'In Progress', wipLimit: 3, cards: [] }],
+    }
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse(409, {
+          status: 409,
+          code: 'WIP_LIMIT_EXCEEDED',
+          message,
+          columnId: 11,
+          limit: 3,
+          count: 3,
+        }),
+      )
+      .mockResolvedValueOnce(jsonResponse(200, board))
     vi.stubGlobal('fetch', fetchMock)
 
-    const { onOpenChange } = renderDialog()
+    const { onOpenChange, queryClient } = renderDialog({ columnName: 'In Progress' })
+    // A cached board query, like the one the board view mounts, gives the
+    // re-sync something to refetch.
+    queryClient.setQueryDefaults(boardQueryKey(1), { queryFn: () => getBoard(1) })
+    queryClient.setQueryData(boardQueryKey(1), board)
 
     fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Fourth card' } })
+    fireEvent.change(screen.getByLabelText('Description'), {
+      target: { value: 'The work is not thrown away.' },
+    })
     fireEvent.click(screen.getByRole('button', { name: 'Create card' }))
 
-    const notifications = await screen.findByRole('region', { name: /Notifications/ })
-    expect(notifications).toHaveAttribute('aria-live', 'polite')
-    expect(await within(notifications).findByText(message)).toBeInTheDocument()
-    expect(onOpenChange).toHaveBeenCalledWith(false)
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+    // The server refused the card; it did not refuse the user's work.
+    expect(screen.getByLabelText('Title')).toHaveValue('Fourth card')
+    expect(screen.getByLabelText('Description')).toHaveValue('The work is not thrown away.')
+    expect(onOpenChange).not.toHaveBeenCalledWith(false)
+
+    // The board behind the dialog re-syncs from the server.
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.map(([path]) => path)).toContain('/api/boards/1'),
+    )
   })
 
   it('sends the priority chosen in the select', async () => {

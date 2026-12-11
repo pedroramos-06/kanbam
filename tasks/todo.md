@@ -893,10 +893,35 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 
 **Estimated scope:** M (10 files plus tests)
 
+## Task 30c: Board view critique P1s
+
+**Description:** Fix the P1s of the 2026-12-11 board view critique (23/40) that survived review: a refused create destroyed the typed card (F2), and a sorted view opened a reorder slot and then refused the drop (F1). The critique's other two suggestions — a persistent `Sorted view · switch to Custom to reorder` note and the F3 limit statement — were withdrawn by Pedro on 2026-12-11, so the board view states neither. Front-end only: no API, rule or error-code change.
+
+**Acceptance criteria:**
+- [x] A create refused with `WIP_LIMIT_EXCEEDED` keeps the dialog open with the typed title, description, due date and priority, shows the server's message inline in a `role="alert"`, and re-syncs the board behind it (F2). This supersedes Task 24's create-path toast: the message now sits where the work is, and the toast is gone.
+- [x] In `date` and `priority` mode a within-column drag opens no slot: the sortable context returns no displacement, so the interface no longer promises a reorder the server refuses. Cross-column drops and the keyboard sensor still work, and the drop-time refusal stays as the fallback (F1).
+- [x] Withdrawn at Pedro's request: the sorted-view note and the F3 limit statement. The header carries no note, the board carries no caption, and the lane readout stays `N of M cards`. The rule being unnamed on screen is an accepted gap, not a defect to fix.
+
+**Verification:**
+- [x] Tests pass: FE (`npm run typecheck`, `npm run lint`, `npm test` 238 tests, 0 failures; coverage 98.56% lines (618/627), above the 98.40% ratchet; `npm run build`). BE `./mvnw test` 175 tests, 0 failures, unchanged.
+- [x] Live Playwright pass against the real back end and Vite, 1280×900: 14 checks. One identical drag (middle card lifted 120px over the card above) opens a slot and sends the move in custom order, and opens no slot, sends nothing and shows the refusal toast in date order. With the old strategy restored the sorted drag opened a slot, so the check is proven able to fail. A create into a column filled from outside the dialog kept the dialog, the title and the description, showed `Column 'Full check' is full (1/1).` inline, and the lane re-synced to `1/1`. No caption and no sorted-view note render in either mode.
+- [x] Screenshots: `.impeccable/review/p1s/` (custom order, sorted order, the refused create with the card intact, the re-synced lane), with a README naming each file.
+- [x] Floor review: no suppressions, stubs, skipped tests, coverage exclusions or tracked secrets.
+
+**Dependencies:** Tasks 24, 28, 30
+
+**Files likely touched:**
+- `frontend/src/features/card/CardForm.tsx`, `frontend/src/components/Column.tsx`, `BoardView.tsx`
+- `frontend/src/lib/sortStrategy.ts` (new) and its test
+- Their tests
+
+**Estimated scope:** S (6 files plus tests)
+
 ## Checkpoint E: UI complete (Tasks 22a-30)
 - [x] FE passes (typecheck, lint, test, build) and BE passes (FE 234 tests, 0 failures, 2026-12-11; BE 175 tests, 0 failures, 2026-12-11)
 - [x] Manual walkthrough against the real back end: create board, add cards, fill a column, rejected drop, mouse and keyboard drag, all three sort modes, every delete confirmation
 - [x] Visual review with Impeccable: critique on the board view (2026-12-08); findings triaged in Task 30a (F1–F9, F11 and F12 fixed; F10 declined as a warning-mode conflict)
+- [x] Second board view critique (2026-12-11, 23/40): its F2 and F1 findings are fixed in Task 30c; the note and the F3 limit statement were withdrawn at Pedro's request, and the P2/P3 findings (lane contrast, card chrome, `Custom` label, ISO dates, undo, keyboard-hint clipping) stay open for a later pass
 - [x] Impeccable audit with findings triaged and recorded (advisory for V1, per `CONSTRAINTS.md`), and `shot` at 320, 768, 1024 and 1440: findings in Task 30b (both P1s, P2 #1-3 and P3 #5/#7 fixed; P2 #4 and P3 #6 declined; straight quotes left to the SPEC contract)
 - [x] No client-side rule decisions: the client does not sort and does not block drops on fill level; the only client-side block is the spec's sorted-mode within-column rule (UI-6)
 - [x] Floor review of the whole diff (no suppressions, stubs, skipped tests, coverage exclusions or tracked secrets; gitleaks' two findings are the untracked, gitignored Impeccable seed JSON in `.impeccable/questions/seeds/`)
