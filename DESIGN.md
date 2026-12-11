@@ -32,6 +32,14 @@ colors:
   amber-ink-dark: "#f0b429"
   red-light: "#dc2626"
   red-dark: "#f87171"
+  priority-low-light: "#2563eb"
+  priority-low-dark: "#7aa7ff"
+  priority-medium-light: "#a16207"
+  priority-medium-dark: "#eab308"
+  priority-high-light: "#c2410c"
+  priority-high-dark: "#f97316"
+  priority-urgent-light: "#9333ea"
+  priority-urgent-dark: "#c084fc"
 typography:
   heading:
     fontFamily: "Geist Variable, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
@@ -123,17 +131,18 @@ The system is quiet and precise. One workhorse sans, one accent, one soft shadow
 **Key Characteristics:**
 - One typeface, Geist, at a small, confident scale.
 - One soft card shadow; depth otherwise comes from hairlines and tonal surfaces.
-- Amber marks full and overdue; red marks errors only.
+- Amber marks full and overdue, and the `medium` priority dot; red marks errors only.
+- The priority ladder is blue → mustard → orange → purple, carried by the dot while the word stays.
 - Both themes ship; System, Light and Dark are all first-class.
 - State is never colour alone; every mark carries text or an icon.
 - The capacity meter is the only signature move; it does not grow into decoration.
 
 ## Colors
 
-The palette is a cool, low-noise workspace: paper ground, snow surfaces, ink text, one blue accent, and amber reserved for capacity. Values are defined twice in `frontend/src/index.css`, under `:root` and `.dark`, and reach components only through the semantic token names in `@theme inline`.
+The palette is a cool, low-noise workspace: paper ground, snow surfaces, ink text, one blue accent, a four-step priority ladder, and amber reserved for capacity. Values are defined twice in `frontend/src/index.css`, under `:root` and `.dark`, and reach components only through the semantic token names in `@theme inline`.
 
 ### Primary
-- **Signal Blue** (`#2563eb` light / `#7aa7ff` dark): the only accent. Primary buttons, focus rings, selected states, and the capacity meter's filled segments. On dark, the accent lightens and its foreground flips to ground so text stays legible.
+- **Signal Blue** (`#2563eb` light / `#7aa7ff` dark): the only action accent. Primary buttons, focus rings, selected states, the capacity meter's filled segments, and the quietest priority dot (`low`). On dark, the accent lightens and its foreground flips to ground so text stays legible.
 - **Soft Signal** (`#eff6ff` light / `#1b2533` dark): the accent's tinted hover and menu-highlight surface, never a large background.
 - **Soft Signal Ink** (`#1d4ed8` light / `#bfd3ff` dark): the text and icon colour that sits on Soft Signal.
 
@@ -151,11 +160,18 @@ The palette is a cool, low-noise workspace: paper ground, snow surfaces, ink tex
 - **Full Amber** (`#b45309` light / `#f0b429` dark): the full column marker and overdue dates. The light value is dark enough for text on Paper Ground; the dark value is bright enough for text on Ground.
 - **Amber Surface** (`#fef3c7` light / `#2a2110` dark): the tinted pill behind the full marker.
 - **Amber Ink** (`#92400e` light / `#f0b429` dark): the text on Amber Surface.
-- **Error Red** (`#dc2626` light / `#f87171` dark): errors only. Never used for WIP or overdue state.
+- **Error Red** (`#dc2626` light / `#f87171` dark): errors only. Never used for WIP, overdue or priority state.
+
+### Priority
+The ladder is a separate semantic scale, used only on the priority dot inside the badge. It runs calm to loud in four steps, and every dot clears 3:1 against Quiet Muted, the pill surface, in both themes. Purple is reserved for `urgent`; nothing else in the system uses it.
+- **Priority Low** (`#2563eb` light / `#7aa7ff` dark): blue, the quietest step. It shares Signal Blue's value; context separates them (an 8px dot beside a word is not a button).
+- **Priority Medium** (`#a16207` light / `#eab308` dark): a mustard, not a lemon. The pale yellow that reads as "yellow" at full size drops under 3:1 at 8px; this step does not.
+- **Priority High** (`#c2410c` light / `#f97316` dark): orange, the step below urgent.
+- **Priority Urgent** (`#9333ea` light / `#c084fc` dark): purple, the loudest step and the one hue the rest of the system never uses. It deliberately leaves red to errors, so an urgent card and an error message cannot be confused; the word still carries the meaning.
 
 ### Named Rules
-**The One Accent Rule.** Signal Blue is the only accent. Its rarity is what makes it read as an action, not decoration.
-**The Amber Means Capacity Rule.** Amber is reserved for full columns and overdue dates. Red never stands in for either.
+**The One Accent Rule.** Signal Blue is the only action accent. Its rarity is what makes it read as an action, not decoration. It is also the quietest priority dot: the badge's dot-plus-word shape and the capacity meter's weight keep the hue from turning into a second action colour.
+**The Amber Means Capacity Rule.** Amber is reserved for full columns, overdue dates, and the `medium` priority dot. Each of those states always carries its own word (`Full`, `Overdue`, `medium`), so the shared hue never has to be decoded on its own. Red never stands in for capacity.
 
 ## Typography
 
@@ -228,7 +244,7 @@ Controls are 6px, cards and menus are 8px, panels are 10px. Borders are full, 1p
 ### Signature Patterns (board view, Task 22b)
 - **Capacity meter:** the one signature move. Segmented, one segment per slot: a filled slot is solid Signal Blue, an unfilled slot is a 1px Capacity Empty outline, so the limit is countable in both states. Past 16 slots a segment stands for a group of slots and the fill becomes proportional, because a segment narrower than about 6px stops reading as one and would force the lane wider than its share. A full column turns the meter and the pill amber and adds the word `Full` plus an icon. The `Full` pill sits in the header text row, beside the count, so it never changes the meter's width.
 - **Fill readout:** `count/limit` in tabular numerals, always visible, never hover-only. The visual fraction is hidden from assistive tech and replaced by `N of M cards`.
-- **Priority badge:** a dot plus the word (`low`, `medium`, `high`, `urgent`), never colour alone. The dot escalates from muted ink at half strength, through muted ink and Signal Blue, to Ink, so quiet-to-strong reads at a glance; amber and red stay reserved for capacity and errors.
+- **Priority badge:** a dot plus the word (`low`, `medium`, `high`, `urgent`), never colour alone. The dot runs the priority ladder — blue, mustard, orange, purple — so the order reads before the word does. Colour sits only on the dot: the pill stays Quiet Muted with Muted Ink text, which keeps the card quiet while the hue escalates. The word is always present, so a priority is never colour alone.
 - **Overdue date:** amber text plus an icon or the word `Overdue`, never colour alone.
 
 ### Motion
@@ -260,6 +276,7 @@ The CSS variables below are the normative source; the frontmatter records the va
 | `--capacity-empty` | Unfilled capacity-meter slots; clears 3:1 on `--muted` |
 | `--overdue` | Overdue date (Task 23) |
 | `--error` | Error text |
+| `--priority-low` / `--priority-medium` / `--priority-high` / `--priority-urgent` | Priority dot ladder: blue, mustard, orange, purple; each clears 3:1 on `--muted` |
 | `--radius-control` / `--radius-card` / `--radius-panel` / `--radius` | 6px / 8px / 10px and the shadcn compatibility alias |
 | `--duration-fast` / `--duration-base` / `--duration-slow` | 120 / 180 / 240ms, exposed as Tailwind `duration-fast` / `duration-base` / `duration-slow` |
 | `--ease-standard` | Default easing, exposed as Tailwind `ease-standard` |

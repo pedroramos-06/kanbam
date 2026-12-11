@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-06T22:31:00-03:00",
+  "generatedAt": "2026-12-11T12:00:00-03:00",
   "title": "Design System: Kanban",
   "extensions": {
     "colorMeta": {
@@ -31,7 +31,15 @@
       "amber-ink-light": { "role": "semantic", "displayName": "Amber Ink (light)", "canonical": "#92400e", "tonalRamp": ["#290200", "#520700", "#742400", "#944211", "#b56034", "#d77e52", "#e9a585", "#f5cebc"] },
       "amber-ink-dark": { "role": "semantic", "displayName": "Amber Ink (dark)", "canonical": "#f0b429", "tonalRamp": ["#240800", "#4a1800", "#693300", "#875000", "#a76e00", "#c78d00", "#dbb05c", "#ecd4a9"] },
       "red-light": { "role": "semantic", "displayName": "Error Red (light)", "canonical": "#dc2626", "tonalRamp": ["#390000", "#6d0000", "#950000", "#b90000", "#dd2727", "#ff5047", "#ff8c7f", "#ffc2b9"] },
-      "red-dark": { "role": "semantic", "displayName": "Error Red (dark)", "canonical": "#f87171", "tonalRamp": ["#310000", "#600000", "#850013", "#a7242f", "#ca474b", "#ed6768", "#fc9794", "#ffc7c4"] }
+      "red-dark": { "role": "semantic", "displayName": "Error Red (dark)", "canonical": "#f87171", "tonalRamp": ["#310000", "#600000", "#850013", "#a7242f", "#ca474b", "#ed6768", "#fc9794", "#ffc7c4"] },
+      "priority-low-light": { "role": "semantic", "displayName": "Priority Low (light)", "canonical": "#2563eb", "tonalRamp": ["#000344", "#001776", "#0030a7", "#124ed3", "#306ef6", "#5591ff", "#80b5ff", "#aed7ff"] },
+      "priority-low-dark": { "role": "semantic", "displayName": "Priority Low (dark)", "canonical": "#7aa7ff", "tonalRamp": ["#020e32", "#0b245a", "#1c3d83", "#3259a9", "#4e77ca", "#6f97e5", "#95b7f9", "#bdd8ff"] },
+      "priority-medium-light": { "role": "semantic", "displayName": "Priority Medium (light)", "canonical": "#a16207", "tonalRamp": ["#240800", "#451c00", "#673300", "#894d00", "#a96a1a", "#c58a4a", "#dfac79", "#f6d0aa"] },
+      "priority-medium-dark": { "role": "semantic", "displayName": "Priority Medium (dark)", "canonical": "#eab308", "tonalRamp": ["#220b00", "#421f00", "#643700", "#855200", "#a47000", "#c09000", "#dab255", "#f2d493"] },
+      "priority-high-light": { "role": "semantic", "displayName": "Priority High (light)", "canonical": "#c2410c", "tonalRamp": ["#300000", "#580000", "#810800", "#a82800", "#ca4b1c", "#e7714a", "#fe9979", "#ffc2a9"] },
+      "priority-high-dark": { "role": "semantic", "displayName": "Priority High (dark)", "canonical": "#f97316", "tonalRamp": ["#310000", "#590000", "#820600", "#a92800", "#cc4b00", "#e97128", "#ff9a65", "#ffc39c"] },
+      "priority-urgent-light": { "role": "semantic", "displayName": "Priority Urgent (light)", "canonical": "#9333ea", "tonalRamp": ["#200042", "#3e0072", "#5d00a2", "#7c07ce", "#993ef1", "#b56aff", "#cf96ff", "#e9c1ff"] },
+      "priority-urgent-dark": { "role": "semantic", "displayName": "Priority Urgent (dark)", "canonical": "#c084fc", "tonalRamp": ["#1c0032", "#39095b", "#571f84", "#7639aa", "#9458cb", "#b07be6", "#cca1fa", "#e7c8ff"] }
     },
     "typographyMeta": {
       "heading": { "displayName": "Heading", "purpose": "App title and board name." },
@@ -110,14 +118,15 @@
     "keyCharacteristics": [
       "One typeface, Geist, at a small, confident scale.",
       "One soft card shadow; depth otherwise comes from hairlines and tonal surfaces.",
-      "Amber marks full and overdue; red marks errors only.",
+      "Amber marks full and overdue, and the `medium` priority dot; red marks errors only.",
+      "The priority ladder is blue → mustard → orange → purple, carried by the dot while the word stays.",
       "Both themes ship; System, Light and Dark are all first-class.",
       "State is never colour alone; every mark carries text or an icon.",
       "The capacity meter is the only signature move; it does not grow into decoration."
     ],
     "rules": [
-      { "name": "The One Accent Rule", "body": "Signal Blue is the only accent. Its rarity is what makes it read as an action, not decoration.", "section": "colors" },
-      { "name": "The Amber Means Capacity Rule", "body": "Amber is reserved for full columns and overdue dates. Red never stands in for either.", "section": "colors" },
+      { "name": "The One Accent Rule", "body": "Signal Blue is the only action accent. Its rarity is what makes it read as an action, not decoration. It is also the quietest priority dot: the badge's dot-plus-word shape and the capacity meter's weight keep the hue from turning into a second action colour.", "section": "colors" },
+      { "name": "The Amber Means Capacity Rule", "body": "Amber is reserved for full columns, overdue dates, and the `medium` priority dot. Each of those states always carries its own word (`Full`, `Overdue`, `medium`), so the shared hue never has to be decoded on its own. Red never stands in for capacity.", "section": "colors" },
       { "name": "The One Voice Rule", "body": "One typeface, no display face, no monospace costume. Emphasis comes from weight and size, never from a second family.", "section": "typography" },
       { "name": "The Page Rhythm Rule", "body": "32px around the page, 16px between groups, 8px inside a group. Spacing tightens by halving, never by guessing.", "section": "layout" },
       { "name": "The One Shadow Rule", "body": "If it is not a raised card or menu, it does not cast a shadow.", "section": "elevation" }
