@@ -2,6 +2,9 @@
 /data/
 /backend/data/
 
+# A stray `npx` run at the repo root creates a cache here; it is machine-local, never committed.
+/node_modules/
+
 # Impeccable design skill — dev tooling, installed per machine with `npx impeccable install`.
 # The engine binary lives in ~/.impeccable/, never in the repo.
 /.opencode/skills/impeccable/
