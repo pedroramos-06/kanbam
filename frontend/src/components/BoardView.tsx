@@ -8,7 +8,7 @@ import {
 } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, Plus } from 'lucide-react'
+import { ArrowLeft, Plus, RotateCw } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { boardQueryKey, getBoard } from '../api/boards'
@@ -90,17 +90,52 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
         </Button>
         {board.data ? (
           <BoardHeader board={board.data} onBack={onBack} />
+        ) : board.isPending ? (
+          // Hold the title's place so the lanes do not shift when it lands.
+          <div aria-hidden="true" className="h-6 w-40 rounded bg-foreground/10" />
         ) : null}
       </div>
 
       {board.isPending ? (
-        <p className="mt-4 text-sm text-muted-foreground">Loading board…</p>
+        <>
+          <p role="status" className="sr-only">
+            Loading board…
+          </p>
+          <div aria-hidden="true" className="mt-4 flex gap-4 lg:min-h-0 lg:flex-1">
+            {[0, 1, 2].map((lane) => (
+              <div
+                key={lane}
+                data-lane-skeleton
+                className="flex w-[min(20rem,calc(100vw-5rem))] shrink-0 flex-col rounded-xl border border-border bg-muted p-3 lg:w-auto lg:min-w-[16rem] lg:flex-1"
+              >
+                <div className="h-4 w-24 rounded bg-foreground/10" />
+                <div className="mt-2 h-1.5 rounded-full bg-foreground/10" />
+                <div className="mt-3 h-8 rounded-lg bg-card/70" />
+                <div className="mt-2 h-32 rounded-lg bg-card/70" />
+                <div className="mt-2 h-32 rounded-lg bg-card/70" />
+                <div className="mt-2 h-32 rounded-lg bg-card/70" />
+                <div className="mt-2 h-32 rounded-lg bg-card/70" />
+              </div>
+            ))}
+          </div>
+        </>
       ) : null}
 
       {board.isError ? (
-        <p role="alert" className="mt-4 text-sm text-destructive">
-          {board.error.message}
-        </p>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <p role="alert" className="text-sm text-destructive">
+            {board.error.message}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={board.isFetching}
+            onClick={() => void board.refetch()}
+          >
+            <RotateCw aria-hidden="true" />
+            Retry
+          </Button>
+        </div>
       ) : null}
 
       {board.data ? (

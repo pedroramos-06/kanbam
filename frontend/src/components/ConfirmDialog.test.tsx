@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { useState } from 'react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import ConfirmDialog from './ConfirmDialog'
 
@@ -33,6 +34,39 @@ describe('ConfirmDialog', () => {
     expect(dialog).toHaveTextContent('This cannot be undone.')
     expect(screen.getByRole('button', { name: 'Delete card' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
+  })
+
+  it('returns focus to the control that opened it when cancelled', async () => {
+    function Harness() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open delete
+          </button>
+          <ConfirmDialog
+            open={open}
+            onOpenChange={setOpen}
+            title="Delete card?"
+            description="Gone."
+            confirmLabel="Delete card"
+            onConfirm={() => {}}
+          />
+        </>
+      )
+    }
+
+    render(<Harness />)
+
+    const trigger = screen.getByRole('button', { name: 'Open delete' })
+    trigger.focus()
+    fireEvent.click(trigger)
+
+    const dialog = await screen.findByRole('alertdialog', { name: 'Delete card?' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }))
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(document.activeElement).toBe(trigger))
   })
 
   it('runs the action when the confirm button is pressed', async () => {

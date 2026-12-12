@@ -2,7 +2,8 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { GripVertical, Pencil, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type FocusEvent, type PointerEvent } from 'react'
+import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -11,6 +12,7 @@ import { boardQueryKey, resyncBoard } from '../api/boards'
 import { deleteCard } from '../api/cards'
 import { apiErrorMessage } from '../api/client'
 import CardFormDialog from '../features/card/CardFormDialog'
+import { startsBodyDrag } from '../lib/dragActivator'
 import { cardDropId } from '../lib/dropTarget'
 import { isOverdue } from '../lib/overdue'
 import ConfirmDialog from './ConfirmDialog'
@@ -36,7 +38,8 @@ export default function Card({
   const queryClient = useQueryClient()
   const [editOpen, setEditOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
-  const [hintOpen, setHintOpen] = useState(false)
+  // Position of the keyboard hint while the handle is focused; null hides it.
+  const [hintAt, setHintAt] = useState<{ top: number; right: number } | null>(null)
   const titleId = `card-${card.id}-title`
   const hintId = `card-${card.id}-drag-hint`
   const overdue = isOverdue(card.dueDate, new Date())
@@ -51,11 +54,37 @@ export default function Card({
   } = useSortable({ id: cardDropId(card.id), disabled })
   const describedBy = [attributes['aria-describedby'], hintId].filter(Boolean).join(' ')
 
+  // The whole card drags by mouse, so grabbing its body moves it. Touch keeps
+  // using the handle (the body has to stay scrollable), and a press that starts
+  // on a control belongs to that control.
+  function startBodyDrag(event: PointerEvent<HTMLElement>) {
+    if (startsBodyDrag(event.pointerType, event.target)) {
+      listeners?.onPointerDown?.(event)
+    }
+  }
+
+  // The hint is portalled to the body: inside the lane it would be clipped by
+  // the card list's scroll container exactly where a keyboard user needs it
+  // most, on the last card of a long lane.
+  function showHint(event: FocusEvent<HTMLButtonElement>) {
+    const rect = event.currentTarget.getBoundingClientRect()
+    const fitsBelow = rect.bottom + 34 < window.innerHeight
+    setHintAt({
+      top: fitsBelow ? rect.bottom + 6 : rect.top - 30,
+      right: Math.max(8, window.innerWidth - rect.right),
+    })
+  }
+
   const deleteMutation = useMutation({
     mutationFn: () => deleteCard(card.id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: boardQueryKey(boardId) })
       setDeleteOpen(false)
+      // This card, and the button that opened the dialog, are gone; hand focus
+      // to the lane it left rather than dropping it on <body>.
+      requestAnimationFrame(() =>
+        document.getElementById(`column-${columnId}-heading`)?.focus(),
+      )
     },
     onError: (error) => {
       // A stale tab can ask for a card that is already gone; show the server's
@@ -69,6 +98,7 @@ export default function Card({
   return (
     <article
       ref={setNodeRef}
+      onPointerDown={startBodyDrag}
       style={{
         transform: CSS.Transform.toString(transform),
         transition,
@@ -92,8 +122,8 @@ export default function Card({
           aria-label={`Drag ${card.title}`}
           disabled={disabled}
           ref={setActivatorNodeRef}
-          onFocus={() => setHintOpen(true)}
-          onBlur={() => setHintOpen(false)}
+          onFocus={showHint}
+          onBlur={() => setHintAt(null)}
           {...attributes}
           {...listeners}
           aria-describedby={describedBy}
@@ -102,6 +132,12 @@ export default function Card({
         </Button>
       </div>
 
+      {card.description ? (
+        <p className="mt-1 line-clamp-1 text-xs text-muted-foreground">
+          {card.description}
+        </p>
+      ) : null}
+
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
         <PriorityBadge priority={card.priority} />
         {card.dueDate ? <DueDate date={card.dueDate} overdue={overdue} /> : null}
@@ -109,7 +145,6 @@ export default function Card({
           <Button
             type="button"
             variant="ghost"
-            size="sm"
             aria-label={`Edit ${card.title}`}
             onClick={() => setEditOpen(true)}
           >
@@ -119,7 +154,6 @@ export default function Card({
           <Button
             type="button"
             variant="ghost"
-            size="sm"
             aria-label={`Delete ${card.title}`}
             className="text-destructive hover:bg-destructive/10 hover:text-destructive"
             onClick={() => setDeleteOpen(true)}
@@ -130,13 +164,17 @@ export default function Card({
         </div>
       </div>
 
-      <p
-        id={hintId}
-        hidden={!hintOpen}
-        className="pointer-events-none absolute top-full right-2 z-10 mt-1 rounded-md border border-border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-card"
-      >
-        Space to lift · arrows to move · Esc to cancel
-      </p>
+      {createPortal(
+        <p
+          id={hintId}
+          hidden={hintAt === null}
+          style={hintAt ?? undefined}
+          className="pointer-events-none fixed z-50 max-w-[calc(100vw-1rem)] rounded-md border border-border bg-popover px-2 py-1 text-xs text-popover-foreground shadow-card"
+        >
+          Space to lift · arrows to move · Esc to cancel
+        </p>,
+        document.body,
+      )}
 
       <CardFormDialog
         boardId={boardId}

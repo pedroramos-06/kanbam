@@ -215,12 +215,35 @@ describe('BoardView', () => {
     expect(fetchMock.mock.calls[0]?.[0]).toBe('/api/boards/7')
   })
 
-  it('shows a loading state while the board is being fetched', () => {
+  it('shows a lane-shaped skeleton while the board is being fetched', () => {
     vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})))
 
     renderBoardView()
 
     expect(screen.getByText('Loading board…')).toBeInTheDocument()
+    expect(document.querySelectorAll('[data-lane-skeleton]')).toHaveLength(3)
+  })
+
+  it('offers a retry when the board cannot be loaded', async () => {
+    const failure = () =>
+      jsonResponse(500, { status: 500, code: 'INTERNAL_ERROR', message: 'Boom' })
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(failure())
+      .mockResolvedValueOnce(failure())
+      .mockResolvedValueOnce(failure())
+      .mockResolvedValueOnce(jsonResponse(200, board))
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderBoardView()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Boom')
+    expect(fetchMock).toHaveBeenCalledTimes(3)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+
+    expect(await screen.findByText('3/4')).toBeInTheDocument()
+    expect(fetchMock).toHaveBeenCalledTimes(4)
   })
 
   it('shows the server message when the board cannot be loaded, without retrying a 4xx', async () => {
@@ -443,6 +466,61 @@ describe('BoardView', () => {
     )
     expect(deleteCall?.[0]).toBe('/api/columns/12')
     expect(fetchMock.mock.calls.filter(([path]) => path === '/api/boards/1')).toHaveLength(2)
+  })
+
+  it('puts focus on the lane heading after a card is deleted', async () => {
+    const boardAfterDelete: Board = {
+      ...board,
+      columns: board.columns.map((column) =>
+        column.id === 11
+          ? { ...column, cards: column.cards.filter((card) => card.id !== 1) }
+          : column,
+      ),
+    }
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(200, board))
+      .mockResolvedValueOnce(jsonResponse(204, undefined))
+      .mockResolvedValueOnce(jsonResponse(200, boardAfterDelete))
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderBoardView()
+
+    const inProgress = await screen.findByRole('region', { name: 'In Progress' })
+    fireEvent.click(within(inProgress).getByRole('button', { name: 'Delete Write tests' }))
+
+    const dialog = await screen.findByRole('alertdialog', { name: 'Delete card?' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete card' }))
+
+    const heading = await screen.findByRole('heading', { level: 3, name: 'In Progress' })
+    await waitFor(() => expect(document.activeElement).toBe(heading))
+  })
+
+  it('puts focus on the board after a column is deleted', async () => {
+    const boardAfterDelete: Board = {
+      ...board,
+      columns: board.columns.filter((column) => column.id !== 12),
+    }
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(200, board))
+      .mockResolvedValueOnce(jsonResponse(204, undefined))
+      .mockResolvedValueOnce(jsonResponse(200, boardAfterDelete))
+    vi.stubGlobal('fetch', fetchMock)
+
+    renderBoardView()
+
+    const done = await screen.findByRole('region', { name: 'Done' })
+    fireEvent.click(within(done).getByRole('button', { name: 'Delete column' }))
+
+    const dialog = await screen.findByRole('alertdialog', { name: 'Delete column?' })
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete column' }))
+
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole('region', { name: 'Board columns' }),
+      ),
+    )
   })
 
   it('renames the board from the header and shows the new name from the refetched board', async () => {

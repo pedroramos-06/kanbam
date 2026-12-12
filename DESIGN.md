@@ -220,6 +220,7 @@ Controls are 6px, cards and menus are 8px, panels are 10px. Borders are full, 1p
 
 ### Buttons
 - **Shape:** 6px radius, 32px height, 12px horizontal padding.
+- **One scale:** every button is 32px tall, on a card, in a lane header and in the board header. Two sizes are deliberate exceptions: the card drag handle is 44px because it is the touch and keyboard target, and the sort control is a segmented toggle at 28px, which is a segmented control rather than a button.
 - **Primary:** Signal Blue background, Snow text on light and Ground text on dark, 14px/500 label; hover at 90% primary.
 - **Outline:** Paper Ground background, 1px Hairline border, Ink text; hover fills Quiet Muted.
 - **Ghost / Icon:** transparent at rest, Quiet Muted on hover, 32px square. The theme trigger is a ghost icon button with `aria-label="Theme"`.
@@ -250,6 +251,8 @@ Controls are 6px, cards and menus are 8px, panels are 10px. Borders are full, 1p
 - **Capacity meter:** the one signature move. Segmented, one segment per slot: a filled slot is solid Signal Blue, an unfilled slot is a 1px Capacity Empty outline, so the limit is countable in both states. Past 16 slots a segment stands for a group of slots and the fill becomes proportional, because a segment narrower than about 6px stops reading as one and would force the lane wider than its share. A full column turns the meter and the pill amber and adds the word `Full` plus an icon. The `Full` pill sits in the header text row, beside the count, so it never changes the meter's width.
 - **Fill readout:** `count/limit` in tabular numerals, always visible, never hover-only. The visual fraction is hidden from assistive tech and replaced by `N of M cards`.
 - **Priority badge:** a dot plus the word (`low`, `medium`, `high`, `urgent`), never colour alone. The dot runs the priority ladder — blue, mustard, orange, purple — so the order reads before the word does. Colour sits only on the dot: the pill stays Quiet Muted with Muted Ink text, which keeps the card quiet while the hue escalates. The word is always present, so a priority is never colour alone.
+- **Loading:** three lane-shaped skeletons and a title placeholder hold the board's geometry while it loads, so the lanes do not jump into place. Static, no shimmer; the state is announced as `Loading board…`.
+- **Card chrome:** the title row carries the 44px grip and the meta row carries the priority badge, the due date and two 32px ghost actions. `Edit` and `Delete` are written out on a card, where they are the primary way in; in a lane or board header they are icon-only, where the surface has no room for verbs.
 - **Overdue date:** amber text plus an icon or the word `Overdue`, never colour alone. A due date is written `Dec 11` — month and day, no year — and the `<time>` element keeps the exact `yyyy-MM-dd` in `dateTime`.
 - **Add-lane tile:** the empty slot that creates a column: Quiet Muted fill, 1px dashed Hairline, Muted Ink, 32px tall and lane-wide; hover fills Soft Signal. It is the only dashed control, because it stands for an empty lane rather than a button sitting on one.
 

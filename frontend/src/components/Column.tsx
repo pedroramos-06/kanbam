@@ -79,6 +79,11 @@ export default function Column({
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: boardQueryKey(boardId) })
       setDeleteOpen(false)
+      // The lane and every control in it are gone; focus the board itself so
+      // the next Tab starts somewhere real.
+      requestAnimationFrame(() =>
+        document.querySelector<HTMLElement>('[aria-label="Board columns"]')?.focus(),
+      )
     },
     onError: (error) => {
       // A stale tab can ask for a column that is already gone; show the
@@ -107,7 +112,11 @@ export default function Column({
     >
       <header className="shrink-0">
         <div className="flex h-6 items-center gap-2">
-          <h3 id={headingId} className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
+          <h3
+            id={headingId}
+            tabIndex={-1}
+            className="min-w-0 flex-1 truncate rounded-sm text-sm font-semibold text-foreground focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
+          >
             {column.name}
           </h3>
 

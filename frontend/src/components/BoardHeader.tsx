@@ -75,6 +75,9 @@ export default function BoardHeader({ board, onBack }: BoardHeaderProps) {
       // The board is gone; drop its cached detail so a stale list entry cannot
       // flash it back before the next request returns 404.
       queryClient.removeQueries({ queryKey: boardQueryKey(board.id) })
+      // The list is where the user lands; put focus on its heading rather than
+      // letting it fall to <body> with the closed dialog.
+      requestAnimationFrame(() => document.getElementById('boards-heading')?.focus())
     },
     onError: (error) => {
       // A stale tab can ask for a board that is already gone; show the

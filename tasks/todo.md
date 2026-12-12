@@ -941,11 +941,42 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 
 **Estimated scope:** S (5 files plus a test)
 
+## Task 30e: Remaining board view findings
+
+**Description:** Fix the critique findings Pedro did not decline: F6 (card body drag), F7 (retry a failed load), F8 (description on the card), F10 (keyboard hint clipped by the lane scroller), F12 (one control scale), F15 (lane-shaped loading), F18 (focus after a delete and after a dialog). F14 (undo) is out of scope per `SPEC.md` and F19 (shortcuts) needs a product decision; both are recorded below. Front-end only: no API, rule or error-code change.
+
+**Acceptance criteria:**
+- [x] F6: a mouse press on the card body drags it; a press that lands on a control stays with that control, and touch still scrolls the lane (`lib/dragActivator.ts`).
+- [x] F7: a failed board load shows the server's message and a `Retry` that refetches, instead of a dead end.
+- [x] F8: a card with a description shows one clamped line of it, so a described card is recognisable at a glance.
+- [x] F10: the keyboard hint is portalled to the body with fixed positioning, so the lane's scroll container cannot clip it on the last card of a long lane.
+- [x] F12: every button is 32px; the card's Edit and Delete drop the 28px compact size. The 44px grip stays as the documented touch target, and `DESIGN.md` records the scale.
+- [x] F15: three lane-shaped skeletons and a title placeholder hold the layout while the board loads; the state is announced as `Loading board…`.
+- [x] F18: closing any dialog returns focus to the control that opened it. Fixed in the vendored `dialog.tsx` and `alert-dialog.tsx`, which had no `Dialog.Trigger` for Radix to restore to. A deleted card hands focus to its lane heading, a deleted column to the board region, a deleted board to the `Boards` heading.
+- [x] F14 not built: `SPEC.md` lists undo/redo as deferred to V2, and "Never build anything in Out of Scope" applies. Revisit only by changing the spec.
+- [x] F19 not built: accelerators need a lane-scoping rule and a place to be discovered; a hidden shortcut is worse than none. Left as a decision for Pedro.
+
+**Verification:**
+- [x] Tests pass: FE (`npm run typecheck`, `npm run lint`, `npm test` 255 tests, 0 failures; coverage 98.64% lines (655/664), up from the 98.58% ratchet; `npm run build`). BE unchanged.
+- [x] Live Playwright pass against the real back end and Vite, 1280×900: 14 checks — skeleton then a failed load then `Retry` against an intercepted board request, the description line, the hint portalled outside the lane and inside the viewport on the last card of a scrolling lane, a body drag sending the move, a control press still opening the dialog, focus back on the trigger after Escape, and focus on the lane heading after a delete.
+- [x] Screenshots: `.impeccable/review/rest/` (skeleton, load error, the hint, the board after a delete).
+- [x] Floor review: no suppressions, stubs, skipped tests, coverage exclusions or tracked secrets.
+
+**Dependencies:** Tasks 23, 24, 28
+
+**Files likely touched:**
+- `frontend/src/components/{BoardView,Card,Column,BoardList,BoardHeader}.tsx`
+- `frontend/src/components/ui/{dialog,alert-dialog}.tsx`
+- `frontend/src/lib/dragActivator.ts` (new)
+- Their tests, `DESIGN.md`
+
+**Estimated scope:** L (9 files plus tests)
+
 ## Checkpoint E: UI complete (Tasks 22a-30)
 - [x] FE passes (typecheck, lint, test, build) and BE passes (FE 234 tests, 0 failures, 2026-12-11; BE 175 tests, 0 failures, 2026-12-11)
 - [x] Manual walkthrough against the real back end: create board, add cards, fill a column, rejected drop, mouse and keyboard drag, all three sort modes, every delete confirmation
 - [x] Visual review with Impeccable: critique on the board view (2026-12-08); findings triaged in Task 30a (F1–F9, F11 and F12 fixed; F10 declined as a warning-mode conflict)
-- [x] Second board view critique (2026-12-11, 23/40): F2 and F1 fixed in Task 30c, F13 in Task 30d; F4, F5, F9, F11 and F16 declined by Pedro (2026-12-12); the sorted-view note and the F3 statement withdrawn at his request. Still open: F6, F7, F8, F10, F12, F14, F15, F18, F19.
+- [x] Second board view critique (2026-12-11, 23/40): F2 and F1 fixed in Task 30c, F13 in Task 30d, F6, F7, F8, F10, F12, F15 and F18 in Task 30e; F4, F5, F9, F11 and F16 declined by Pedro (2026-12-12); the sorted-view note and the F3 statement withdrawn at his request. Open: F19 (shortcuts), and F14 is deferred to V2 by `SPEC.md`.
 - [x] Impeccable audit with findings triaged and recorded (advisory for V1, per `CONSTRAINTS.md`), and `shot` at 320, 768, 1024 and 1440: findings in Task 30b (both P1s, P2 #1-3 and P3 #5/#7 fixed; P2 #4 and P3 #6 declined; straight quotes left to the SPEC contract)
 - [x] No client-side rule decisions: the client does not sort and does not block drops on fill level; the only client-side block is the spec's sorted-mode within-column rule (UI-6)
 - [x] Floor review of the whole diff (no suppressions, stubs, skipped tests, coverage exclusions or tracked secrets; gitleaks' two findings are the untracked, gitignored Impeccable seed JSON in `.impeccable/questions/seeds/`)

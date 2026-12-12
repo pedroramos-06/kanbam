@@ -101,10 +101,45 @@ describe('Card', () => {
     expect(screen.getByText('Dec 9')).toBeInTheDocument()
   })
 
+  it('hands a mouse press on the card body to the drag sensor', () => {
+    renderCard(card())
+
+    const article = screen.getByRole('article', { name: 'Write tests' })
+    fireEvent.pointerDown(article, { pointerType: 'mouse', button: 0, pointerId: 1 })
+
+    // The press reached dnd-kit rather than being swallowed by the card.
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('shows one clamped line of the description when the card has one', () => {
+    renderCard(card({ description: 'Move the last three tickets before Friday.' }))
+
+    expect(screen.getByText('Move the last three tickets before Friday.')).toHaveClass(
+      'line-clamp-1',
+    )
+  })
+
+  it('shows no description line when the card has none', () => {
+    renderCard(card())
+
+    expect(document.querySelector('.line-clamp-1')).toBeNull()
+  })
+
   it('shows no due date when the card has none', () => {
     renderCard(card())
 
     expect(document.querySelector('time')).toBeNull()
+  })
+
+  it('renders the keyboard hint outside the lane scroller so it cannot be clipped', () => {
+    renderCard(card())
+
+    fireEvent.focus(screen.getByRole('button', { name: 'Drag Write tests' }))
+
+    const hint = screen.getByText(/space to lift/i)
+    expect(hint).toBeVisible()
+    expect(hint.closest('article')).toBeNull()
+    expect(hint.parentElement).toBe(document.body)
   })
 
   it('shows the keyboard hint when the drag handle is focused', () => {

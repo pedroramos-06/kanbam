@@ -37,7 +37,11 @@ export default function BoardList({ onSelectBoard }: BoardListProps) {
 
   return (
     <section aria-labelledby="boards-heading" className="mt-8">
-      <h2 id="boards-heading" className="text-lg font-semibold text-foreground">
+      <h2
+        id="boards-heading"
+        tabIndex={-1}
+        className="rounded-sm text-lg font-semibold text-foreground focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
+      >
         Boards
       </h2>
 

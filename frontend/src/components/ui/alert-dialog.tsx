@@ -38,6 +38,10 @@ function AlertDialogContent({
   className,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content>) {
+  // Same reason as DialogContent: with no AlertDialog.Trigger, Radix has
+  // nothing to restore focus to on close, so remember the opener here.
+  const openerRef = React.useRef<HTMLElement | null>(null)
+
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
@@ -48,6 +52,18 @@ function AlertDialogContent({
           className,
         )}
         {...props}
+        onOpenAutoFocus={() => {
+          openerRef.current = document.activeElement as HTMLElement | null
+        }}
+        onCloseAutoFocus={(event) => {
+          // The confirmed delete removes its trigger; the caller decides where
+          // focus goes in that case.
+          const opener = openerRef.current
+          if (opener && opener !== document.body && opener.isConnected) {
+            event.preventDefault()
+            opener.focus({ preventScroll: true })
+          }
+        }}
       />
     </AlertDialogPortal>
   )

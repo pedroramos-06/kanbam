@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { useState } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { boardQueryKey, getBoard } from '../../api/boards'
 import type { Board, Card } from '../../api/types'
@@ -229,6 +230,43 @@ describe('CardFormDialog', () => {
       dueDate: '2026-12-20',
       priority: 'high',
     })
+  })
+
+  it('returns focus to the control that opened it', async () => {
+    vi.stubGlobal('fetch', vi.fn())
+
+    function Harness() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open card form
+          </button>
+          <CardFormDialog
+            boardId={1}
+            columnId={11}
+            open={open}
+            onOpenChange={setOpen}
+          />
+        </>
+      )
+    }
+
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Harness />
+      </QueryClientProvider>,
+    )
+
+    const trigger = screen.getByRole('button', { name: 'Open card form' })
+    trigger.focus()
+    fireEvent.click(trigger)
+    await screen.findByRole('dialog', { name: 'New card' })
+
+    fireEvent.keyDown(document, { key: 'Escape', code: 'Escape' })
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    await waitFor(() => expect(document.activeElement).toBe(trigger))
   })
 
   it('moves focus into the dialog and closes on Escape', async () => {

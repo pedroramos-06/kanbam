@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 
@@ -102,8 +102,10 @@ describe('App', () => {
     const dialog = await screen.findByRole('alertdialog', { name: 'Delete board?' })
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete board' }))
 
-    expect(await screen.findByRole('heading', { name: 'Boards' })).toBeInTheDocument()
+    const heading = await screen.findByRole('heading', { name: 'Boards' })
     expect(await screen.findByText('No boards yet.')).toBeInTheDocument()
+    // Focus follows the user to the list instead of falling to <body>.
+    await waitFor(() => expect(document.activeElement).toBe(heading))
 
     const deleteCall = fetchMock.mock.calls.find(
       ([, init]) => (init as RequestInit | undefined)?.method === 'DELETE',

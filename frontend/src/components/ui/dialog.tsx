@@ -40,6 +40,12 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
 }) {
+  // Radix restores focus to a Dialog.Trigger on close. This app opens its
+  // dialogs from ordinary buttons, so the modal path would prevent the default
+  // restore and have nothing to focus, dropping focus on <body>. Remember the
+  // control that opened the dialog and hand focus back to it.
+  const openerRef = React.useRef<HTMLElement | null>(null)
+
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -50,6 +56,20 @@ function DialogContent({
           className,
         )}
         {...props}
+        onOpenAutoFocus={() => {
+          // The content mounts only when the dialog opens, so this is the one
+          // moment focus is still on the control that opened it.
+          openerRef.current = document.activeElement as HTMLElement | null
+        }}
+        onCloseAutoFocus={(event) => {
+          // A deleted card or column takes its trigger with it; leaving focus
+          // alone lets the caller place it.
+          const opener = openerRef.current
+          if (opener && opener !== document.body && opener.isConnected) {
+            event.preventDefault()
+            opener.focus({ preventScroll: true })
+          }
+        }}
       >
         {children}
         {showCloseButton && (
