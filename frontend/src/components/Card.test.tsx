@@ -84,26 +84,27 @@ describe('Card', () => {
     renderCard(card({ dueDate: '2026-12-07' }))
 
     expect(screen.getByText(/overdue/i)).toBeInTheDocument()
-    expect(screen.getByText(/2026-12-07/)).toBeInTheDocument()
+    expect(screen.getByText('Dec 7')).toHaveAttribute('dateTime', '2026-12-07')
   })
 
   it('does not mark a card due today as overdue', () => {
     renderCard(card({ dueDate: '2026-12-08' }))
 
     expect(screen.queryByText(/overdue/i)).not.toBeInTheDocument()
-    expect(screen.getByText(/2026-12-08/)).toBeInTheDocument()
+    expect(screen.getByText('Dec 8')).toHaveAttribute('dateTime', '2026-12-08')
   })
 
   it('does not mark a card due tomorrow as overdue', () => {
     renderCard(card({ dueDate: '2026-12-09' }))
 
     expect(screen.queryByText(/overdue/i)).not.toBeInTheDocument()
+    expect(screen.getByText('Dec 9')).toBeInTheDocument()
   })
 
   it('shows no due date when the card has none', () => {
     renderCard(card())
 
-    expect(screen.queryByText(/2026-/)).not.toBeInTheDocument()
+    expect(document.querySelector('time')).toBeNull()
   })
 
   it('shows the keyboard hint when the drag handle is focused', () => {

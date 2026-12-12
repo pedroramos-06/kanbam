@@ -917,11 +917,35 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 
 **Estimated scope:** S (6 files plus tests)
 
+## Task 30d: Readable due dates (F13)
+
+**Description:** Write a due date as `Dec 11` instead of the raw `2026-12-11`, in both the plain and the overdue rendering, while keeping the exact value on the `<time>` element. Front-end only: no API, rule or error-code change.
+
+**Acceptance criteria:**
+- [x] A due date reads `Dec 11` on the card and on the drag preview, and `Overdue · Dec 7` when overdue; the `<time>` element keeps the exact `yyyy-MM-dd` in `dateTime` (F13).
+- [x] Month and day are read from the string's parts, never through a `Date`, so no timezone can shift the day; a value that is not a due date is shown as it arrived.
+- [x] Declined by Pedro on 2026-12-12, not to be re-proposed: F4 (lane contrast), F5 (card chrome), F9 (`Custom` label), F11 (two headings), F16 (`Full` pill announcement).
+
+**Verification:**
+- [x] Tests pass: FE (`npm run typecheck`, `npm run lint`, `npm test` 242 tests, 0 failures; coverage 98.58% lines (628/637), above the 98.40% ratchet; `npm run build`). BE unchanged.
+- [x] Live Playwright pass against the real back end and Vite, 1280×900: 6 checks — a card due 2026-12-10 reads `Overdue · Dec 10` and one due 2026-12-20 reads `Dec 20`, both with the exact value on `dateTime`, and no ISO date is visible anywhere on the board.
+- [x] Screenshot: `.impeccable/review/f13/card-dates.png`.
+- [x] Floor review: no suppressions, stubs, skipped tests, coverage exclusions or tracked secrets.
+
+**Dependencies:** Task 23
+
+**Files likely touched:**
+- `frontend/src/lib/dueDate.ts` (new) and its test
+- `frontend/src/components/DueDate.tsx`, `Card.test.tsx`
+- `frontend/src/features/card/CardDragPreview.test.tsx`, `DESIGN.md`
+
+**Estimated scope:** S (5 files plus a test)
+
 ## Checkpoint E: UI complete (Tasks 22a-30)
 - [x] FE passes (typecheck, lint, test, build) and BE passes (FE 234 tests, 0 failures, 2026-12-11; BE 175 tests, 0 failures, 2026-12-11)
 - [x] Manual walkthrough against the real back end: create board, add cards, fill a column, rejected drop, mouse and keyboard drag, all three sort modes, every delete confirmation
 - [x] Visual review with Impeccable: critique on the board view (2026-12-08); findings triaged in Task 30a (F1–F9, F11 and F12 fixed; F10 declined as a warning-mode conflict)
-- [x] Second board view critique (2026-12-11, 23/40): its F2 and F1 findings are fixed in Task 30c; the note and the F3 limit statement were withdrawn at Pedro's request, and the P2/P3 findings (lane contrast, card chrome, `Custom` label, ISO dates, undo, keyboard-hint clipping) stay open for a later pass
+- [x] Second board view critique (2026-12-11, 23/40): F2 and F1 fixed in Task 30c, F13 in Task 30d; F4, F5, F9, F11 and F16 declined by Pedro (2026-12-12); the sorted-view note and the F3 statement withdrawn at his request. Still open: F6, F7, F8, F10, F12, F14, F15, F18, F19.
 - [x] Impeccable audit with findings triaged and recorded (advisory for V1, per `CONSTRAINTS.md`), and `shot` at 320, 768, 1024 and 1440: findings in Task 30b (both P1s, P2 #1-3 and P3 #5/#7 fixed; P2 #4 and P3 #6 declined; straight quotes left to the SPEC contract)
 - [x] No client-side rule decisions: the client does not sort and does not block drops on fill level; the only client-side block is the spec's sorted-mode within-column rule (UI-6)
 - [x] Floor review of the whole diff (no suppressions, stubs, skipped tests, coverage exclusions or tracked secrets; gitleaks' two findings are the untracked, gitignored Impeccable seed JSON in `.impeccable/questions/seeds/`)

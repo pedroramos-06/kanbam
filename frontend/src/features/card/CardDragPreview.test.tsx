@@ -30,7 +30,7 @@ describe('CardDragPreview', () => {
     expect(screen.getByText('Write tests')).toBeInTheDocument()
     expect(screen.getByText('urgent')).toBeInTheDocument()
     expect(screen.getByText(/overdue/i)).toBeInTheDocument()
-    expect(screen.getByText(/2026-12-07/)).toBeInTheDocument()
+    expect(screen.getByText('Dec 7')).toBeInTheDocument()
   })
 
   it('takes the width of the card it was lifted from', () => {
