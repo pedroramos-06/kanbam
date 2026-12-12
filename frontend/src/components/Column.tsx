@@ -3,6 +3,7 @@ import { SortableContext } from '@dnd-kit/sortable'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { CircleAlert, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -78,7 +79,10 @@ export default function Column({
     mutationFn: () => deleteColumn(column.id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: boardQueryKey(boardId) })
-      setDeleteOpen(false)
+      // Commit the close and the re-render before scheduling focus. Under load
+      // the frame callback can run first, while the dialog is still mounted,
+      // and its focus restore then drops focus on <body>.
+      flushSync(() => setDeleteOpen(false))
       // The lane and every control in it are gone; focus the board itself so
       // the next Tab starts somewhere real.
       requestAnimationFrame(() =>

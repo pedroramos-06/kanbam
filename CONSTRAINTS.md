@@ -1,8 +1,8 @@
 # Constraints
 
-Last reviewed: 2026-12-04 by Pedro
+Last reviewed: 2026-12-12 by Pedro
 Source: `SPEC.md` (V1).
-Status: **written only**. Nothing blocks automatically yet. The agent runs the checks that exist in the repo and reports the real results, and Pedro reviews the diff. "Runs at" shows where each check belongs once it is automated. Rows that name a script under `scripts/`, a security scanner or a CI stage don't exist yet. Once automated, every check blocks: there is no warn-only tier.
+Status: **enforced**. The fast stage runs from the pre-commit hook (`scripts/setup-hooks.sh` installs it), the task-end stage from `scripts/check.sh task`, and the full bar from `.github/workflows/constraints.yml`. Every check blocks: there is no warn-only tier. Each command below was run against a deliberate violation and a clean control before its row was called enforced. The hook can be skipped with `--no-verify`, but CI re-runs the floor and scans the whole history, so a skip shows up there.
 
 ## Floor (always enforced, no setup required)
 
@@ -19,13 +19,14 @@ Status: **written only**. Nothing blocks automatically yet. The agent runs the c
 | Dimension | Rule | Why this number | Checked by | Runs at |
 |-----------|------|-----------------|-----------|---------|
 | Floor guard | Zero findings | Silent loosening is the main way agent-written checks get weakened | `node scripts/floor-guard.mjs --base origin/main` | every edit, CI |
-| Types (front end) | Zero type errors | `strict: true` is already a spec decision | `npm run typecheck` (in `frontend/`) | every edit |
-| Lint (front end) | Zero errors from our config | Lint config is a spec-protected file | `npm run lint` (in `frontend/`) | every edit |
-| Secrets | Zero findings | Cheap to check, expensive to leak | `gitleaks dir . --redact --no-banner` | every edit, CI |
-| Coverage, back end | Changed lines ≥ 80% | High enough to force a real test, low enough to allow a config line | `./mvnw test` (run from `backend/`), then `diff-cover backend/target/site/jacoco/jacoco.xml --compare-branch=origin/main --fail-under=80` | task end, CI |
-| Coverage, front end | Changed lines ≥ 80% | Same | `npm test -- --coverage` (run from `frontend/`), then `diff-cover frontend/coverage/lcov.info --compare-branch=origin/main --fail-under=80` | task end, CI |
+| Types (front end) | Zero type errors | `strict: true` is already a spec decision | `npm run typecheck` (in `frontend/`) | task end, CI |
+| Lint (front end) | Zero errors from our config | Lint config is a spec-protected file | `npm run lint` (in `frontend/`) | task end, CI |
+| Secrets (staged) | Zero findings in the index | The only content that can reach a commit; `gitleaks dir .` also reads gitignored machine-local files and would block every commit | `gitleaks git --staged --redact --no-banner` | every edit (pre-commit hook) |
+| Secrets | Zero findings in committed history | Catches anything that got past the hook through `--no-verify` or a direct push | `gitleaks git . --redact --no-banner` | task end, CI |
+| Coverage, back end | Changed lines ≥ 80% | High enough to force a real test, low enough to allow a config line | `./mvnw clean test` (run from `backend/`; `clean` is required or stale classes in `target/classes` inflate the denominator), then `diff-cover backend/target/site/jacoco/jacoco.xml --compare-branch=origin/main --src-roots backend/src/main/java --include-untracked --fail-under=80` | task end, CI |
+| Coverage, front end | Changed lines ≥ 80% | Same | `npm test -- --coverage` (run from `frontend/`), then `sed 's#^SF:src/#SF:frontend/src/#' frontend/coverage/lcov.info > frontend/coverage/lcov.repo.info` and `diff-cover frontend/coverage/lcov.repo.info --compare-branch=origin/main --include-untracked --fail-under=80` | task end, CI |
 | Architecture | Zero violations: only `placement/` may change a card's column or position or a column's `wipLimit`; controllers hold no business rules | This is the one rule the whole WIP guarantee rests on (`SPEC.md`, Architectural rule) | `ArchitectureTest` (`backend/src/test/java/com/example/kanban/architecture/`), run as part of `./mvnw test` | task end, CI |
-| Security: code | Nothing at high or above | Below high is mostly noise | `semgrep scan --config p/default --strict --json > semgrep-results.json && node scripts/quality-gate.mjs semgrep semgrep-results.json` | CI, pre-merge |
+| Security: code | Nothing at high or above | Below high is mostly noise | `semgrep scan --config p/default --metrics=off --json > /tmp/semgrep-results.json && node scripts/quality-gate.mjs semgrep /tmp/semgrep-results.json` | CI, pre-merge |
 | Security: dependencies | Nothing at high or above | Same | `osv-scanner scan source -r .` | CI, pre-merge |
 | Full back-end suite | All tests pass, including long-iteration concurrency tests tagged `stress` | WIP-7 must be proven before anything merges, but a stress loop is too slow for the agent loop | `./mvnw verify` | CI, pre-merge |
 | End-to-end | All Playwright specs pass, including the two-tab scenario | WIP-6 and UI-3 can only be shown against a running app | `npm run test:e2e` (in `frontend/`) | CI, pre-merge |
@@ -36,9 +37,9 @@ Every row names the command that produces the verdict. A dimension with a number
 
 | Stage | Budget | What runs |
 |-------|--------|-----------|
-| After each edit | under 5 s, changed files only | floor guard, `typecheck`, `lint`, gitleaks |
-| Task end | under 90 s | `./mvnw test` and `npm test` with coverage on changed lines, architecture test |
-| CI, pre-merge | no limit | everything above, plus `stress` tests, Playwright, Semgrep, OSV-scanner |
+| After each edit | under 5 s | pre-commit hook: floor guard on the staged diff, `gitleaks git --staged` (measured: 1.3 s) |
+| Task end | under 90 s | `scripts/check.sh task`: `typecheck`, `lint`, `./mvnw clean test` with JaCoCo, `npm test -- --coverage`, diff-cover on changed lines, `ArchitectureTest`, `gitleaks git .` (measured: 62 s) |
+| CI, pre-merge | no limit | everything above, plus `./mvnw verify` (the `stress` tests), Playwright, Semgrep, OSV-scanner |
 
 Anything that takes more than a few seconds stays out of the edit loop. Slow checks in the fast stage get switched off.
 
@@ -71,9 +72,20 @@ Recorded so they aren't argued per-PR. Revisit only by changing this file.
 
 ## Tooling these constraints rely on
 
-At the written-only level only ArchUnit is needed (test scope, `archunit-junit5`). The rest is for when you automate or want coverage numbers.
+Project plugins, approved under Boundaries ("Ask first") and already in the build: the JaCoCo Maven plugin, `@vitest/coverage-v8`, ArchUnit (test scope). Nothing in this file adds a runtime dependency.
 
-Not in the `SPEC.md` Tech Stack table, so each needs approval under Boundaries ("Ask first"): the JaCoCo Maven plugin, `@vitest/coverage-v8`, ArchUnit (test scope). Dev-machine and CI tools, not project dependencies: `diff-cover`, Semgrep, gitleaks, OSV-scanner.
+Dev-machine and CI tools, never project dependencies:
+
+| Tool | Needed by | Install |
+|------|-----------|---------|
+| `gitleaks` | Secrets (staged), Secrets | `~/.local/bin/gitleaks`, or the release tarball in CI |
+| `diff-cover` | Coverage, back end and front end | `pip3 install --user diff-cover` |
+| `semgrep` | Security: code | `pip3 install --user semgrep` |
+| `osv-scanner` | Security: dependencies | `~/.local/bin/osv-scanner`, or the release binary in CI |
+
+A missing tool exits 2 and fails the stage; it never reads as clean.
+
+Run `bash scripts/setup-hooks.sh` once per clone to point git at `scripts/hooks/`. `bash scripts/check.sh fast|task|full` runs the same stages by hand.
 
 ## Exceptions
 

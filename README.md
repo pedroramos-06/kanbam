@@ -71,6 +71,20 @@ npm run test:e2e
 
 Playwright browsers are installed once with `npx playwright install chromium`.
 
+## Quality bar
+
+The bar itself is [`CONSTRAINTS.md`](CONSTRAINTS.md). These commands install and run it locally:
+
+```bash
+bash scripts/setup-hooks.sh   # once per clone: points git at scripts/hooks/
+bash scripts/check.sh fast    # floor + secrets on staged work, under 5 s
+bash scripts/check.sh task    # types, lint, tests, coverage on changed lines
+bash scripts/check.sh full    # everything CI runs except Playwright, plus Semgrep and OSV
+```
+
+`setup-hooks.sh` runs the fast stage on every commit. `check.sh task` is what "done" means.
+CI (`.github/workflows/constraints.yml`) runs the same bar, plus the `stress` tests and Playwright.
+
 ## Project layout
 
 ```
@@ -86,6 +100,9 @@ frontend/src/components/ UI (vendored shadcn/ui primitives in components/ui/)
 frontend/src/features/   board, column and card feature code
 frontend/src/lib/        pure helpers (drop targets, overdue check, due-date format)
 frontend/e2e/            Playwright specs
+
+scripts/                 floor guard, check stages, pre-commit hook
+.github/workflows/       the CI bar
 ```
 
 Every change to a card's column or position, a column's `wipLimit`, or a column's card count goes

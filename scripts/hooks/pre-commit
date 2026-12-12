@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Fast stage: the floor and secrets on exactly what is about to be committed. Under 5 s.
+# Typecheck, lint, tests and coverage are deliberately not here; they run at task end
+# (scripts/check.sh task) because together they cost over 12 s.
+set -euo pipefail
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+
+node scripts/floor-guard.mjs --staged
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not on PATH; install it (see CONSTRAINTS.md, Tooling) or commit with --no-verify" >&2
+  exit 2
+fi
+# The index only: this sees new files that are staged and ignores everything not being committed.
+gitleaks git --staged --redact --no-banner
