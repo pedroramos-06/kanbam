@@ -1072,15 +1072,17 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** Document the commands, run the whole bar once, and map every spec criterion to a named test.
 
 **Acceptance criteria:**
-- [ ] `README.md` documents install, run, test and E2E commands exactly as in `SPEC.md`; the app runs locally from those commands only and the server is reachable only from localhost (Q-2).
-- [ ] `./mvnw verify`, `npm ci`, typecheck, lint, test, build and `npm run test:e2e` all pass with zero skipped tests; a search finds no `@Disabled`, `.skip` or `.todo` (Q-1).
-- [ ] `tasks/traceability.md` lists every Success Criteria ID with at least one named test; WIP-8 is confirmed by checking that no endpoint accepts a bypass parameter.
+- [x] `README.md` documents install, run, test and E2E commands exactly as in `SPEC.md`; the app runs locally from those commands only and the server is reachable only from localhost (Q-2). (`README.md`: requirements, two-terminal run, the exact `./mvnw` and `npm` commands, and the `e2e`-profile command the suite needs; `application.yml` keeps `server.address: 127.0.0.1`; `ss -ltn` showed `127.0.0.1:8080` only.)
+- [x] `./mvnw verify`, `npm ci`, typecheck, lint, test, build and `npm run test:e2e` all pass with zero skipped tests; a search finds no `@Disabled`, `.skip` or `.todo` (Q-1). (BE 188 tests, 0 failures/errors/skipped, 13 `stress`; FE 255 tests, 0 failures; typecheck, lint and build pass; E2E 9 passed. The skip search returned no matches in source. The E2E suite ran unchanged against an isolated `e2e` back end on 18080 and Vite on 5174 because a dev server held 8080/5173; the repo config was not modified.)
+- [x] `tasks/traceability.md` lists every Success Criteria ID with at least one named test; WIP-8 is confirmed by checking that no endpoint accepts a bypass parameter. (All 29 IDs mapped; the WIP-8 audit records that controllers have no `@RequestParam`/`@ModelAttribute`, every body is a typed record with no `force`/`override`/`bypass` field, and the four bypass tests pass.)
 
 **Verification:**
-- [ ] Tests pass: all of the above, run from a clean checkout
-- [ ] Build succeeds: FE and `./mvnw verify`
-- [ ] Manual check: `ss -ltn` shows the back end on `127.0.0.1:8080` only
-- [ ] Screenshots: the finished app's board list and board view at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/33/` with a short README naming each file
+- [x] Tests pass: all of the above, run from a clean checkout (working tree clean before the docs; BE `./mvnw clean verify` BUILD SUCCESS, 188 tests; FE 255 tests, coverage 98.64% lines (656/665); E2E 9 passed)
+- [x] Build succeeds: FE (`npm run build`, 539.60 kB chunk warning is the declined P3) and `./mvnw verify`
+- [x] Manual check: `ss -ltn` shows the back end on `127.0.0.1:8080` only (no `0.0.0.0`)
+- [x] Screenshots: the finished app's board list and board view at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/33/` with a short README naming each file (16 captures, plus the audit finding below)
+- [x] Audit finding fixed: a focus-after-delete race in `Card.tsx` and `BoardHeader.tsx` (rAF before the React commit) failed the focus tests 2 of 6 loaded runs; `flushSync` commits first, and the tests pass 2 of 2 loaded and 4 idle runs. No test or assertion was weakened.
+
 
 **Dependencies:** Task 32
 
