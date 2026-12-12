@@ -1,0 +1,8 @@
+# E2E profile: an in-memory H2 in a throwaway temp directory, so every back-end
+# start is a fresh database and no run touches backend/data/. The lock timeout
+# matters here too: a stale tab's move waits on the column row exactly as it
+# does in dev. server.address (127.0.0.1) and port are inherited from
+# application.yml, so this profile never widens the bind.
+spring:
+  datasource:
+    url: jdbc:h2:mem:kanban-e2e-${random.uuid};DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000

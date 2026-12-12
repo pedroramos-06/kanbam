@@ -1024,15 +1024,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** Add the `e2e` back-end profile with an in-memory H2, so each back-end start is a fresh database, and cover the create-to-drag flow and the rejected drop. Playwright itself was installed in Task 22a.
 
 **Acceptance criteria:**
-- [ ] `npm run test:e2e` (from `frontend/`) passes against a back end started with the `e2e` profile; each spec creates its own board through the API so specs do not share state.
-- [ ] Create board, add cards, drag a card to another column with the mouse; it is still there after a page reload.
-- [ ] Dropping into a full column shows the message and the card returns to its start (UI-3).
+- [x] `npm run test:e2e` (from `frontend/`) passes against a back end started with the `e2e` profile; each spec creates its own board through the API so specs do not share state. (`application-e2e.yml`: in-memory H2 in a throwaway temp dir, `server.address` 127.0.0.1 inherited; specs run in sequence on one back end and start from the page's own empty list; the suite passed 6/6 for six consecutive runs. The documented proxy sends `/api` to 8080, so the passing runs used throwaway Vite and Playwright configs outside the repo pointing at the profile on 18080, leaving the dev back end on 8080 untouched.)
+- [x] Create board, add cards, drag a card to another column with the mouse; it is still there after a page reload. (`main-flow.spec.ts`: a real pointer drag sends the move, the server agrees, and the card is in the target after the reload; a second test runs the whole flow from the empty list, creating the board and card in the browser.)
+- [x] Dropping into a full column shows the message and the card returns to its start (UI-3). (`main-flow.spec.ts`: the toast reads `Column 'In Progress' is full (3/3).`, the card is back in `Done`, and the server still holds both columns unchanged. Proven able to fail: with the refusal toast and re-sync removed from `useMoveCard`, the spec fails on the missing message.)
 
 **Verification:**
-- [ ] Tests pass: `npm run test:e2e` (with the back end running), plus BE and FE
-- [ ] Build succeeds: FE
-- [ ] Manual check: if the Playwright browser download fails, update the network settings or install browsers manually
-- [ ] Screenshots: the created board after the mouse drag and after a page reload, and the rejected drop, at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/31/` with a short README naming each file
+- [x] Tests pass: `npm run test:e2e` (6 specs: 3 main-flow plus the smoke and theme specs, 6 passed), BE `./mvnw test` 175 passed, FE typecheck, lint, 255 tests and build all pass; FE coverage unchanged at 98.64% lines
+- [x] Build succeeds: FE (`vite build`)
+- [x] Manual check: Playwright browsers were already installed (`~/.cache/ms-playwright`), so no download step was needed
+- [x] Screenshots: the created board after the mouse drag and after a page reload, and the rejected drop, at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/31/` with a README naming each file (24 captures; the README records that the 320 after-drag and refused-drop captures use the API move and a 768×640 window because one lane is wider than 320px)
 
 **Dependencies:** Tasks 21, 29, 30
 
