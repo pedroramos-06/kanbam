@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Trash2 } from 'lucide-react'
 import { useId, useState, type FormEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -70,8 +71,13 @@ export default function BoardHeader({ board, onBack }: BoardHeaderProps) {
     mutationFn: () => deleteBoard(board.id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: boardsQueryKey, exact: true })
-      setDeleteOpen(false)
-      onBack()
+      // Commit the view switch before scheduling focus. Under load the frame
+      // callback can run before the list exists, and the dialog's focus restore
+      // then drops focus on <body>.
+      flushSync(() => {
+        setDeleteOpen(false)
+        onBack()
+      })
       // The board is gone; drop its cached detail so a stale list entry cannot
       // flash it back before the next request returns 404.
       queryClient.removeQueries({ queryKey: boardQueryKey(board.id) })

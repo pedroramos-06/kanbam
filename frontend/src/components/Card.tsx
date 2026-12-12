@@ -3,7 +3,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { GripVertical, Pencil, Trash2 } from 'lucide-react'
 import { useState, type FocusEvent, type PointerEvent } from 'react'
-import { createPortal } from 'react-dom'
+import { createPortal, flushSync } from 'react-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -79,7 +79,10 @@ export default function Card({
     mutationFn: () => deleteCard(card.id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: boardQueryKey(boardId) })
-      setDeleteOpen(false)
+      // Commit the close and the re-render before scheduling focus. Under load
+      // the frame callback can run first, while the dialog is still mounted,
+      // and its focus restore then drops focus on <body>.
+      flushSync(() => setDeleteOpen(false))
       // This card, and the button that opened the dialog, are gone; hand focus
       // to the lane it left rather than dropping it on <body>.
       requestAnimationFrame(() =>
