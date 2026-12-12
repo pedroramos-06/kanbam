@@ -96,7 +96,9 @@ function AlertDialogTitle({
   return (
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
-      className={cn('text-base leading-none font-semibold text-foreground', className)}
+      // Same as DialogTitle: leading-none cuts a descender such as the "g" in
+      // "Delete column?".
+      className={cn('text-base font-semibold text-foreground', className)}
       {...props}
     />
   )

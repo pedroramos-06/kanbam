@@ -15,7 +15,7 @@ export default function CardDragPreview({ card, width }: CardDragPreviewProps) {
         width,
         maxWidth: 'calc(100vw - 1rem)',
       }}
-      className="w-64 cursor-grabbing rounded-lg border border-border bg-card px-4 py-2 text-card-foreground shadow-card ring-1 ring-ring/30"
+      className="w-64 cursor-grabbing rounded-lg border border-border bg-card px-4 py-2 text-card-foreground shadow-card ring-1 ring-ring/30 dark:shadow-[0_4px_12px_rgb(0_0_0/0.5),0_1px_3px_rgb(0_0_0/0.4)]"
     >
       <p className="text-sm font-medium break-words">{card.title}</p>
 

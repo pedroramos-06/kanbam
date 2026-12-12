@@ -43,8 +43,10 @@ function Toaster({ ...props }: ToasterProps) {
         } as CSSProperties
       }
       toastOptions={{
+        // A toast in an app shell lands in the corner of a working surface, so
+        // it takes the control radius rather than the panel one.
         classNames: {
-          toast: 'font-sans',
+          toast: 'font-sans rounded-md',
         },
       }}
       {...props}

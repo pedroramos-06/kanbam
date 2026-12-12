@@ -16,6 +16,8 @@ colors:
   muted-surface-dark: "#10161e"
   input-line-light: "#64748b"
   input-line-dark: "#7c8a9e"
+  field-fill-light: "#f8fafc"
+  field-fill-dark: "#0b0f14"
   capacity-empty-light: "#7b8695"
   capacity-empty-dark: "#5f6a79"
   accent-light: "#2563eb"
@@ -153,6 +155,7 @@ The palette is a cool, low-noise workspace: paper ground, snow surfaces, ink tex
 - **Hairline** (`#e2e8f0` light / `#232b36` dark): borders and separators. Decorative only; never the only cue for an input boundary.
 - **Capacity Empty** (`#7b8695` light / `#5f6a79` dark): the unfilled slots of the capacity meter. It encodes the limit, so it is information rather than decoration and clears 3:1 on Quiet Muted where Hairline does not.
 - **Input Line** (`#64748b` light / `#7c8a9e` dark): the stronger boundary on form controls, so a field is identifiable without relying on the hairline.
+- **Field Fill** (`#f8fafc` light / `#0b0f14` dark): the inside of a field. It equals Paper Ground on light, where a field sits on the lighter dialog; on dark it drops to ground, because a near-black fill on a card-coloured dialog erases the field's boundary.
 - **Ink** (`#0f172a` light / `#e6eaf0` dark): primary text.
 - **Muted Ink** (`#475569` light / `#9aa6b6` dark): secondary text, labels, empty states.
 
@@ -207,7 +210,7 @@ From 1024px up the board owns the viewport: the shell becomes a fixed-height col
 The system is flat with one soft card shadow: `0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08)`. Cards, board rows, and menus use it. Menus add a 1px `foreground/10` ring on top, which is a boundary, not a second shadow. Everything else separates with a 1px hairline or a tonal surface change. There are no glows, no coloured halos, and no second shadow vocabulary.
 
 ### Shadow Vocabulary
-- **Card** (`0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08)`): board rows, cards, and popover menus.
+- **Card** (`0 1px 2px rgb(15 23 42 / 0.06), 0 1px 3px rgb(15 23 42 / 0.08)`): board rows, cards, and popover menus. On dark the same offsets and blur are drawn in black (`0 1px 2px rgb(0 0 0 / 0.4), 0 1px 3px rgb(0 0 0 / 0.32)`), because a slate shadow on a near-black ground is invisible; the card stays seated rather than pasted on. The lifted drag preview deepens the same recipe while it is in the air.
 
 ### Named Rules
 **The One Shadow Rule.** If it is not a raised card or menu, it does not cast a shadow.
@@ -225,14 +228,15 @@ Controls are 6px, cards and menus are 8px, panels are 10px. Borders are full, 1p
 - **Outline:** Paper Ground background, 1px Hairline border, Ink text; hover fills Quiet Muted.
 - **Ghost / Icon:** transparent at rest, Quiet Muted on hover, 32px square. The theme trigger is a ghost icon button with `aria-label="Theme"`.
 - **Destructive:** Error Red background with `--destructive-foreground` text, hover at 90%. Only the confirm action inside a destructive dialog is filled; the delete affordances in the card, column and board headers stay ghost buttons whose label is Error Red.
+- **Press on touch:** the quiet header actions (card, lane and board Edit/Delete) fill on press (`active`) rather than on hover only, because a touch press on a card belongs to the lane's scroller and its hover state fades while the finger is still down. Pointer users still get the hover fill.
 - **Focus:** a 3px solid ring in the ring colour on `:focus-visible`; disabled at 60% opacity.
 
 ### Toasts
-- **Surface:** Snow Surface, 1px Hairline, one Card shadow, 14px text.
+- **Surface:** Snow Surface, 1px Hairline, one Card shadow, 6px control radius (a toast sits inside the working surface, not above it as a panel), 14px text.
 - **Error:** Error Red text and icon on a 10% Error Red tint with a 30% Error Red border. An error reads as an error before its icon does; every other toast stays neutral.
 
 ### Inputs / Fields
-- **Style:** Paper Ground background, 1px Input Line, 6px radius, 6px 12px padding, Ink text.
+- **Style:** Field Fill background, 1px Input Line, 6px radius, 6px 12px padding, Ink text. The native date picker's glyph is tinted from Muted Ink so it stays visible on both fills.
 - **Focus:** border shifts to Signal Blue and a 3px solid ring in the ring colour appears.
 - **Error:** Error Red text; the message is always text, never a red border alone.
 
@@ -244,8 +248,9 @@ Controls are 6px, cards and menus are 8px, panels are 10px. Borders are full, 1p
 - **Internal Padding:** 8px 16px for a board row and for a card in a lane; 16px for a panel.
 
 ### Navigation and Menus
-- **Theme menu:** Snow Surface popover, 8px radius, 4px padding, one Card shadow and a 1px `foreground/10` ring. Items are 6px radius, 14px, with a 12px/500 muted `Theme` label. Selected items show a check mark, not colour alone.
-- **Board list:** Title `Boards`, 8px stack, full-width rows. Each row is a button that opens the board view (Task 22b).
+- **Theme menu:** Snow Surface popover, 8px radius, 4px padding, one Card shadow and a 1px `foreground/10` ring, sized to its labels rather than to the 32px icon trigger. Items are 6px radius, 14px, with a 12px/500 muted `Theme` label. Selected items show a check mark, not colour alone.
+- **Board list:** Title `Boards` at the Heading step, 32px below the app title, then the create form and an 8px stack of full-width rows. Each row is a button that opens the board view (Task 22b).
+- **Dialog titles:** Title weight at 16px with the typeface's own line box; no `leading-none`, which clips a descender ("Delete column?").
 
 ### Signature Patterns (board view, Task 22b)
 - **Capacity meter:** the one signature move. Segmented, one segment per slot: a filled slot is solid Signal Blue, an unfilled slot is a 1px Capacity Empty outline, so the limit is countable in both states. Past 16 slots a segment stands for a group of slots and the fill becomes proportional, because a segment narrower than about 6px stops reading as one and would force the lane wider than its share. A full column turns the meter and the pill amber and adds the word `Full` plus an icon. The `Full` pill sits in the header text row, beside the count, so it never changes the meter's width.
@@ -280,6 +285,7 @@ The CSS variables below are the normative source; the frontmatter records the va
 | `--destructive` / `--destructive-foreground` | Error action and its text |
 | `--border` | Hairline separators |
 | `--input` | Form-control boundary |
+| `--field` | Form-control fill; equals `--background` on light, drops to ground on dark so the field reads on a dialog |
 | `--ring` | Focus ring |
 | `--full` / `--full-surface` / `--full-foreground` | Full-column marker (board view, Task 22b) |
 | `--capacity-empty` | Unfilled capacity-meter slots; clears 3:1 on `--muted` |

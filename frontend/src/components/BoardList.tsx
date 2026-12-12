@@ -36,11 +36,13 @@ export default function BoardList({ onSelectBoard }: BoardListProps) {
   }
 
   return (
-    <section aria-labelledby="boards-heading" className="mt-8">
+    // The boards, not a card, are the page's content, so the heading owns the
+    // gap below the app title and the rows run to the page's full measure.
+    <section aria-labelledby="boards-heading" className="mt-12">
       <h2
         id="boards-heading"
         tabIndex={-1}
-        className="rounded-sm text-lg font-semibold text-foreground focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
+        className="rounded-sm text-2xl font-semibold tracking-tight text-foreground focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
       >
         Boards
       </h2>

@@ -108,7 +108,9 @@ function DialogTitle({
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn('text-base leading-none font-semibold text-foreground', className)}
+      // leading-none clips the descender of the "g"/"y" in "Rename board" and
+      // "Delete column?"; the title keeps its own line box instead.
+      className={cn('text-base font-semibold text-foreground', className)}
       {...props}
     />
   )

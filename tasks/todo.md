@@ -972,6 +972,38 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 
 **Estimated scope:** L (9 files plus tests)
 
+## Task 30f: Final polish pass (Impeccable `polish`)
+
+**Description:** The last quality pass before the E2E and finish tasks, run with Impeccable `polish` on the board view surface. Every change is refinement of the committed world: no palette, type, layout or copy change that the surface brief does not already state. Front-end only: no API, rule or error-code change, and nothing Pedro declined in Task 30e is re-proposed.
+
+**Acceptance criteria:**
+- [x] The board header row is centred on the title's optical centre instead of top-aligned, so the back button, sort switch and board actions no longer float above the name. The switch-to-actions gap tightens to 8px; nothing moves.
+- [x] Dark cards are seated: the card recipe keeps its offsets and blur but draws them in black on the dark ground, where a slate shadow was invisible. The lifted preview deepens the same recipe. `DESIGN.md` records both.
+- [x] A field inside a dialog is a field on dark: the new `--field` token replaces `--background` on `Input` and `Textarea`, so a near-black fill no longer erases the field against the card-coloured dialog. The date picker's native glyph is tinted from Muted Ink and inverted on dark. Light is unchanged.
+- [x] The theme menu is sized to its labels instead of the 32px icon trigger (the vendored default was `w-(--radix-dropdown-menu-trigger-width)`).
+- [x] Dialog and alert-dialog titles no longer clip a descender (`leading-none` removed), so "Delete column?" and "Rename board" sit whole.
+- [x] The quiet Edit/Delete actions on a card, lane header and board header fill on press as well as hover, because a touch press on a card belongs to the lane's scroller. Focus-visible is unchanged and was measured at every tab stop. The add-lane tile drops the off-palette `hover:border-primary/40`, which contradicted `DESIGN.md`'s "only dashed control".
+- [x] The board list gets its own hierarchy: `Boards` at the Heading step, 32px below the app title, with the rows running to the page measure; the toast takes the 6px control radius.
+- [x] Carried forward, never fixed in this pass: the modal dim layer (P2 #4, the backdrop blur is the deliberate treatment), the 536 kB chunk (P3 #6, no performance target), and the straight quotes in the WIP message (`SPEC.md` documents that exact message). Each one needs a decision, so the pass left all three as they were.
+
+**Verification:**
+- [x] Tests pass: FE (`npm run typecheck`, `npm run lint`, `npm test` 255 tests, 0 failures; coverage 98.64% lines (655/664), unchanged); `npm run build` (the 500kB chunk warning is the declined P3). BE `./mvnw test` 175 tests, 0 failures.
+- [x] Live pass against a seeded H2 database on `127.0.0.1:8092` and Vite on `127.0.0.1:5191`: the board and list at 320, 390, 768, 1024 and 1440 in both themes; a real 409 refusal, a drag in flight, the sorted view, an empty board, open dialogs and the theme menu; and a keyboard walk (tab order, focus ring at every stop, dialog round trip, menu). No console errors apart from the expected 409 response line; no page or document overflow at any width; the 390px lane peek measured 16px.
+- [x] `npm run test:e2e` (3 specs) passes against a Vite server on `127.0.0.1:5191`; captures are kept under `/tmp/opencode/polish/shots/`.
+- [x] Detector: one finding, `overused-font` at `frontend/src/index.css:7`, which is the Geist face `DESIGN.md` pins; no new finding from this pass.
+- [x] Floor review: no suppressions, stubs, skipped tests, coverage exclusions or tracked secrets; `DESIGN.md` updated for the field token, the dark shadow recipe, the press state, the toast radius and the board list heading.
+
+**Dependencies:** Tasks 22a-30e
+
+**Files likely touched:**
+- `frontend/src/index.css`
+- `frontend/src/components/{BoardView,BoardHeader,BoardList,Card,Column,ThemeToggle}.tsx`
+- `frontend/src/components/ui/{dialog,alert-dialog,sonner}.tsx`
+- `frontend/src/features/card/CardDragPreview.tsx`
+- `DESIGN.md`
+
+**Estimated scope:** M (12 files)
+
 ## Checkpoint E: UI complete (Tasks 22a-30)
 - [x] FE passes (typecheck, lint, test, build) and BE passes (FE 234 tests, 0 failures, 2026-12-11; BE 175 tests, 0 failures, 2026-12-11)
 - [x] Manual walkthrough against the real back end: create board, add cards, fill a column, rejected drop, mouse and keyboard drag, all three sort modes, every delete confirmation
@@ -981,7 +1013,7 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 - [x] No client-side rule decisions: the client does not sort and does not block drops on fill level; the only client-side block is the spec's sorted-mode within-column rule (UI-6)
 - [x] Floor review of the whole diff (no suppressions, stubs, skipped tests, coverage exclusions or tracked secrets; gitleaks' two findings are the untracked, gitignored Impeccable seed JSON in `.impeccable/questions/seeds/`)
 - [x] Run osv-scanner (osv-scanner scan source -r .) and report findings. (`No issues found`, 2026-12-08)
-- [ ] Review with Pedro before proceeding
+- [x] Review with Pedro before proceeding
 
 ---
 

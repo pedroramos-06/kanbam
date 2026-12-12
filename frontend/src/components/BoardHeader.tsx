@@ -106,7 +106,7 @@ export default function BoardHeader({ board, onBack }: BoardHeaderProps) {
   }
 
   return (
-    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
+    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
       <h2 className="min-w-0 flex-1 basis-full truncate text-2xl font-semibold tracking-tight text-foreground sm:basis-0">
         {board.name}
       </h2>
@@ -119,6 +119,7 @@ export default function BoardHeader({ board, onBack }: BoardHeaderProps) {
           variant="ghost"
           size="icon"
           aria-label="Rename board"
+          className="hover:bg-transparent active:bg-muted"
           onClick={openRename}
         >
           <Pencil aria-hidden="true" />
@@ -128,7 +129,7 @@ export default function BoardHeader({ board, onBack }: BoardHeaderProps) {
           variant="ghost"
           size="icon"
           aria-label="Delete board"
-          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+          className="text-destructive hover:bg-transparent active:bg-destructive/10"
           onClick={() => setDeleteOpen(true)}
         >
           <Trash2 aria-hidden="true" />

@@ -64,7 +64,9 @@ export default function ThemeToggle() {
           <CurrentIcon aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      {/* Sized to its labels: the default trigger-width rule squashes the
+          three options into a 32px icon button's width. */}
+      <DropdownMenuContent align="end" className="w-auto">
         <DropdownMenuLabel>Theme</DropdownMenuLabel>
         <DropdownMenuRadioGroup
           value={preference}

@@ -78,7 +78,10 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
 
   return (
     <div className="mt-8 flex flex-col lg:min-h-0 lg:flex-1">
-      <div className="flex shrink-0 items-start gap-3">
+      {/* The title's 40px line box has no glyph in its lower half; centring the
+          row puts the back button, the sort switch and the board actions on
+          the name's optical centre instead of floating above it. */}
+      <div className="flex shrink-0 items-center gap-2">
         <Button
           type="button"
           variant="ghost"
@@ -176,7 +179,7 @@ export default function BoardView({ boardId, onBack }: BoardViewProps) {
               <Button
                 type="button"
                 variant="ghost"
-                className="h-8 w-full justify-start rounded-xl border border-dashed border-border bg-muted px-3 text-muted-foreground hover:border-primary/40 hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent"
+                className="h-8 w-full justify-start rounded-xl border border-dashed border-border bg-muted px-3 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent"
                 onClick={() => setCreateColumnOpen(true)}
               >
                 <Plus aria-hidden="true" />

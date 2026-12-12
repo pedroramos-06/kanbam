@@ -152,6 +152,8 @@ export default function Column({
           ))}
         </div>
 
+        {/* Pointer-only hover for the header actions, as on a card: a touch
+            press belongs to the lane, so the quiet state holds through it. */}
         <div className="mt-2 flex items-center gap-1">
           <Button
             type="button"
@@ -166,7 +168,7 @@ export default function Column({
             variant="ghost"
             size="icon"
             aria-label="Edit column"
-            className="ml-auto"
+            className="ml-auto hover:bg-transparent active:bg-muted"
             onClick={() => setEditOpen(true)}
           >
             <Pencil aria-hidden="true" />
@@ -176,7 +178,7 @@ export default function Column({
             variant="ghost"
             size="icon"
             aria-label="Delete column"
-            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            className="text-destructive hover:bg-transparent active:bg-destructive/10"
             onClick={() => setDeleteOpen(true)}
           >
             <Trash2 aria-hidden="true" />

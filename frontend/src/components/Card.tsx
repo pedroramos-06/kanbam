@@ -106,7 +106,10 @@ export default function Card({
       }}
       aria-labelledby={titleId}
       className={cn(
-        'relative rounded-lg border border-border bg-card px-4 py-2 text-card-foreground shadow-card',
+        // The card shadow is cast by the ground it sits on. On the dark ground
+        // it would be invisible, so dark keeps the offset and blur and deepens
+        // the wash until the card is still seated rather than pasted on.
+        'relative rounded-lg border border-border bg-card px-4 py-2 text-card-foreground shadow-card dark:shadow-[0_1px_2px_rgb(0_0_0/0.4),0_1px_3px_rgb(0_0_0/0.32)]',
         isDragging && 'opacity-40',
       )}
     >
@@ -141,11 +144,15 @@ export default function Card({
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
         <PriorityBadge priority={card.priority} />
         {card.dueDate ? <DueDate date={card.dueDate} overdue={overdue} /> : null}
+        {/* A press on a card action belongs to the lane scroller on touch, so
+            the ghost fill stays through the press; hover is a pointer-only
+            idea and would flash off under the finger. */}
         <div className="ml-auto flex items-center gap-1">
           <Button
             type="button"
             variant="ghost"
             aria-label={`Edit ${card.title}`}
+            className="hover:bg-transparent active:bg-muted hover:text-foreground active:text-foreground"
             onClick={() => setEditOpen(true)}
           >
             <Pencil aria-hidden="true" />
@@ -155,7 +162,7 @@ export default function Card({
             type="button"
             variant="ghost"
             aria-label={`Delete ${card.title}`}
-            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            className="text-destructive hover:bg-transparent active:bg-destructive/10"
             onClick={() => setDeleteOpen(true)}
           >
             <Trash2 aria-hidden="true" />
