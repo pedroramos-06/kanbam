@@ -1,14 +1,15 @@
 import { expect, test } from '@playwright/test'
-import type { APIRequestContext, Page } from '@playwright/test'
+import type { APIRequestContext } from '@playwright/test'
 import {
   apiUrlFrom,
   boardFromApi,
-  card,
   columnCardTitles,
   createBoard,
   createCard,
   deleteBoard,
+  dragCardTo,
   lane,
+  titlesIn,
   uniqueBoardName,
   type SeededBoard,
 } from './helpers'
@@ -52,27 +53,6 @@ test.afterEach(async ({ request }, testInfo) => {
   }
   created = []
 })
-
-/** A real pointer drag: press the card body, cross the 8px threshold, glide over the lane, release. */
-async function dragCardTo(page: Page, title: string, into: string) {
-  await card(page, title).hover()
-  await page.mouse.down()
-  const target = await lane(page, into).boundingBox()
-  if (!target) throw new Error(`The lane "${into}" has no box`)
-  // Into the lane's lower half: a drop on a card would insert around that card,
-  // while the empty space below the last card means the end of the column.
-  await page.mouse.move(target.x + target.width / 2, target.y + target.height - 24, { steps: 20 })
-  await page.mouse.up()
-}
-
-/** Card titles inside one lane, top to bottom, as the DOM shows them. */
-async function titlesIn(page: Page, columnName: string): Promise<string[]> {
-  return lane(page, columnName)
-    .getByRole('article')
-    .evaluateAll((articles) =>
-      articles.map((article) => (article as HTMLElement).innerText.split('\n')[0]),
-    )
-}
 
 test('a card dragged to another column stays there after a reload', async ({
   page,

@@ -129,3 +129,55 @@ export function lane(page: Page, name: string) {
 export function card(page: Page, title: string) {
   return page.getByRole('article', { name: title })
 }
+
+/**
+ * A real pointer drag: press the card body, cross the 8px threshold, glide over
+ * the lane and release. The release lands in the lane's lower half, which is
+ * the end of the column: dropping on a card would insert around that card.
+ */
+export async function dragCardTo(page: Page, title: string, into: string) {
+  await card(page, title).hover()
+  await page.mouse.down()
+  const target = await lane(page, into).boundingBox()
+  if (!target) throw new Error(`The lane "${into}" has no box`)
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height - 24, {
+    steps: 20,
+  })
+  await page.mouse.up()
+}
+
+/** Card titles inside one lane, top to bottom, as the DOM shows them. */
+export async function titlesIn(page: Page, columnName: string): Promise<string[]> {
+  return lane(page, columnName)
+    .getByRole('article')
+    .evaluateAll((articles) =>
+      articles.map((article) => (article as HTMLElement).innerText.split('\n')[0]),
+    )
+}
+
+/**
+ * Boards a spec creates are deleted when it ends, including after a failure.
+ * Each spec owns its boards and never clears the list, so spec files cannot
+ * delete each other's fixtures.
+ */
+export function boardTracker() {
+  let created: number[] = []
+
+  return {
+    async make(
+      request: APIRequestContext,
+      apiUrl: string,
+      label: string,
+    ): Promise<SeededBoard> {
+      const board = await createBoard(request, apiUrl, uniqueBoardName(label))
+      created.push(board.id)
+      return board
+    },
+    async cleanup(request: APIRequestContext, apiUrl: string): Promise<void> {
+      for (const boardId of created) {
+        await deleteBoard(request, apiUrl, boardId)
+      }
+      created = []
+    },
+  }
+}

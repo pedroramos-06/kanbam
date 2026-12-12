@@ -1048,15 +1048,17 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Description:** The remaining spec scenarios that only a running app can show.
 
 **Acceptance criteria:**
-- [ ] Two-tab: both tabs load a board; tab A fills the last slot of `In Progress`; tab B (stale) drops into it, sees the refusal message, the card returns, and tab B re-syncs to show the column as full (WIP-6, UI-3).
-- [ ] Sorted view: in `priority` mode a within-column drag does nothing and a cross-column drag lands the card at the bottom of the target column.
-- [ ] Keyboard: a card is moved to another column using the keyboard only (UI-7).
+- [x] Two-tab: both tabs load a board; tab A fills the last slot of `In Progress`; tab B (stale) drops into it, sees the refusal message, the card returns, and tab B re-syncs to show the column as full (WIP-6, UI-3). (`two-tab.spec.ts`: one browser context, two pages; tab B still shows `2/3` after tab A's create, the drop returns `Column 'In Progress' is full (3/3).`, the card is back in `Done`, and tab B then shows `3/3`, `Full` and the card tab A created; the server never took the card.)
+- [x] Sorted view: in `priority` mode a within-column drag does nothing and a cross-column drag lands the card at the bottom of the target column. (`sorted.spec.ts`: the within-column drop sends no move, the whole board JSON is unchanged and the info toast names the mode; the cross-column drop of the low-priority card leaves `In Progress` at `Busy one (0), Busy two (1), Later polish (2)` and `To Do` at `Urgent fix (0), Medium work (1)`, with the assertive outcome reading `Moved to In Progress, position 3 of 3.`)
+- [x] Keyboard: a card is moved to another column using the keyboard only (UI-7). (`keyboard.spec.ts`: focus the grip, `Space` to lift, `ArrowRight` to the next lane, `Space` to drop; no pointer event anywhere, the polite region names `In Progress`, and the outcome is `Moved to In Progress, position 1 of 1.`)
 
 **Verification:**
-- [ ] Tests pass: `npm run test:e2e` (with the back end running)
-- [ ] Build succeeds: FE
-- [ ] Manual check: run the specs twice in a row to confirm they are repeatable
-- [ ] Screenshots: the two-tab refusal and re-sync, the sorted-mode within-column no-op and cross-column result, and the keyboard-only move, at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/32/` with a short README naming each file
+- [x] Tests pass: `npm run test:e2e` (with the back end running). 9/9 specs passed twice in a row against the `e2e` profile on `127.0.0.1:18080` through a throwaway Vite server, using a throwaway config that mirrors the repo's (`fullyParallel: true`, `workers: 1`) and points at those servers; the dev back end on 8080 was not touched, because the documented proxy would have aimed the suite at the dev file database. Each new spec was proven able to fail: removing the failed-move re-sync made the two-tab spec stay at 2 cards, unblocking sorted within-column drops removed the info toast, and dropping the `KeyboardSensor` left the polite region empty.
+- [x] Build succeeds: FE (`npm run typecheck`, `npm run lint`, `npm run test` 255 tests, `npm run build`; the 539 kB chunk warning is the declined P3). BE `./mvnw test` 175 tests, 0 failures, unchanged.
+- [x] Manual check: the two full-suite runs above were consecutive and both 9/9.
+- [x] Screenshots: the two-tab refusal and re-sync, the sorted-mode within-column no-op and cross-column result, and the keyboard-only move, at 320, 768, 1024 and 1440, light and dark, saved in `.impeccable/review/32/` with a README naming each file (40 captures; the 320 captures use the keyboard path because one lane is wider than the viewport, and the two-tab and sorted captures wait for the drag overlay and toast to settle).
+
+**Approved change (Pedro, 2026-12-12):** `frontend/playwright.config.ts` now sets `workers: 1`. Five spec files share one back end and `main-flow.spec.ts` clears the board list in `beforeEach`; under the default worker count the new board-creating specs collided with that wipe (reproduced with `--workers=5`: `main-flow` failed and its serial siblings were skipped). One worker keeps each spec's boards its own; the suite takes about 25 s. The new specs never clear the list, so they also run safely in any order.
 
 **Dependencies:** Task 31
 
