@@ -104,7 +104,7 @@ Details, acceptance criteria and verification for each task are in `tasks/todo.m
 **Phase 6: End-to-end and finish**
 31. E2E profile and main flow ✔
 32. Two-tab, sorted-view and keyboard E2E ✔
-33. Final audit, README and traceability
+33. Final audit, README and traceability ✔
 
 *Checkpoint F: V1 complete*
 

@@ -1093,8 +1093,8 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Java feature slic
 **Estimated scope:** S (2-3 files)
 
 ## Checkpoint F: V1 complete
-- [ ] Every Success Criteria ID in `SPEC.md` is met and traced to a test
-- [ ] All checks pass from a clean checkout; the Floor holds across the full diff
-- [ ] No row was added to the `CONSTRAINTS.md` Exceptions table without discussion
-- [ ] Run osv-scanner (osv-scanner scan source -r .) and report findings.
-- [ ] Ready for review by Pedro
+- [x] Every Success Criteria ID in `SPEC.md` is met and traced to a test (all 29 IDs in `tasks/traceability.md`; every named back-end method and front-end/E2E title in that file exists in the suite, checked 2026-12-12)
+- [x] All checks pass from a clean checkout; the Floor holds across the full diff (working tree clean; BE `./mvnw clean verify` 188 tests/0 skipped, FE `npm ci`, typecheck, lint, 255 tests at 98.64% lines, build, E2E 9 passed; no suppressions, stubs, skipped tests, coverage exclusions or `FreezingArchRule`; gitleaks' only findings are the untracked, gitignored Impeccable seed JSON under `.impeccable/questions/seeds/`)
+- [x] No row was added to the `CONSTRAINTS.md` Exceptions table without discussion (table still holds only `none`; coverage ratchet entries moved up, never down)
+- [x] Run osv-scanner (osv-scanner scan source -r .) and report findings. (`No issues found`, 2026-12-12: 10 Maven and 367 npm packages scanned)
+- [x] Ready for review by Pedro
