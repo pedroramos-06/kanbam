@@ -85,7 +85,7 @@ Coverage thresholds and any other quality gates are defined later in `CONSTRAINT
 SPEC.md                  → this document
 CONSTRAINTS.md           → quality bar (created in a later step)
 AGENTS.md                → agent instructions (created in a later step)
-tasks/                   → plan.md, todo.md (created in later steps)
+tasks/                   → plan.md, todo.md for the current cycle; archive/<version>/ for closed ones
 
 backend/
   pom.xml

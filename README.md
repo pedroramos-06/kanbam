@@ -8,8 +8,8 @@ React + TypeScript front end, Spring Boot + Java back end, H2 in file mode, Flyw
 Single user, no login, bound to `127.0.0.1` only.
 
 The rules and the API contract live in [`SPEC.md`](SPEC.md). The quality bar is
-[`CONSTRAINTS.md`](CONSTRAINTS.md), the visual contract is [`DESIGN.md`](DESIGN.md), and the task
-plan is [`tasks/plan.md`](tasks/plan.md).
+[`CONSTRAINTS.md`](CONSTRAINTS.md), the visual contract is [`DESIGN.md`](DESIGN.md), and the V1 task
+plan and checklist are archived in [`tasks/archive/v1/`](tasks/archive/v1/).
 
 ## Requirements
 

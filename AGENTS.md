@@ -10,10 +10,14 @@ Single user, no login, everything on `127.0.0.1`. Learning and portfolio project
 |---|---|---|
 | `SPEC.md` | Rules, API contract, success criteria (IDs like `WIP-7`, `UI-3`) | A rule, error code or criterion is unclear |
 | `CONSTRAINTS.md` | Quality bar, floor rules, exceptions | Before writing code, and before calling a task done |
-| `tasks/plan.md` | Architecture decisions, task order, risks, spec coverage | Starting a task, or when the spec is silent |
-| `tasks/todo.md` | Per-task acceptance criteria and verification; the only place tasks are checked off | Picking and closing a task |
+| `tasks/plan.md` | Architecture decisions, task order, risks, spec coverage for the current cycle | Starting a task, or when the spec is silent |
+| `tasks/todo.md` | Per-task acceptance criteria and verification for the current cycle; the only place tasks are checked off | Picking and closing a task |
+| `tasks/traceability.md` | Every spec criterion mapped to a named test; extended per version, never archived | Checking that a criterion is covered |
+| `tasks/archive/<version>/` | Closed cycles (`plan.md`, `todo.md`); read-only history | Looking up how an earlier version was built |
 
-Work in task-number order. Tasks marked `(plan)` in `tasks/plan.md` are proposals that Pedro approved as written: change them only by asking first.
+Work in task-number order. Tasks marked `(plan)` in the current `tasks/plan.md` are proposals that Pedro approved as written: change them only by asking first.
+
+**Task artifacts cover one build cycle.** When the final checkpoint is checked, close the cycle with `git mv tasks/plan.md tasks/todo.md tasks/archive/<version>/`. The current cycle always lives at `tasks/plan.md` and `tasks/todo.md`; never append a new feature's tasks to a closed cycle. Never overwrite a cycle that still has unchecked boxes: if a new plan collides with one, stop and ask. `tasks/traceability.md` stays at the top level and is extended, not archived. V1 is at `tasks/archive/v1/`.
 
 ## Stack
 
