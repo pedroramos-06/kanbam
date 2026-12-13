@@ -11,6 +11,35 @@ The rules and the API contract live in [`SPEC.md`](SPEC.md). The quality bar is
 [`CONSTRAINTS.md`](CONSTRAINTS.md), the visual contract is [`DESIGN.md`](DESIGN.md), and the V1 task
 plan and checklist are archived in [`tasks/archive/v1/`](tasks/archive/v1/).
 
+## Why this project exists
+
+This is a learning project for **agentic coding**: building a real feature with an AI agent whose
+work can be checked rather than trusted. The board is deliberately small so the interesting part is
+the process around it — a written spec, a written quality bar, and tests that prove the hard rule
+instead of describing it.
+
+The repo carries that process as files:
+
+- [`SPEC.md`](SPEC.md) — rules and API contract, written before the code.
+- [`CONSTRAINTS.md`](CONSTRAINTS.md) — the quality bar: floor rules, thresholds, no suppressions.
+- `tasks/plan.md` / `tasks/todo.md` — the current cycle's decisions and acceptance criteria;
+  `tasks/archive/v1/` keeps closed cycles read-only.
+- [`tasks/traceability.md`](tasks/traceability.md) — every spec criterion mapped to a named test.
+- [`AGENTS.md`](AGENTS.md) — how an agent is expected to work in this repo.
+
+The WIP rule is the testable core: it is enforced in one place, under a database lock, and the
+concurrency tests are only trusted once they have been shown to fail with the lock removed. No rule
+is enforced only in the UI, and no check is skipped to reach green.
+
+Tooling and process:
+
+| Item | Detail |
+|---|---|
+| Harness | <picture><source media="(prefers-color-scheme: dark)" srcset="https://cdn.simpleicons.org/opencode/ffffff"><img src="https://cdn.simpleicons.org/opencode/000000" alt="" width="16" height="16"></picture> OpenCode |
+| Model | <img src="https://cdn.simpleicons.org/deepseek" alt="" width="16" height="16"> DeepSeek V4.1 Flash 1017 |
+| Workflow | Spec first, then plan and todo; tasks in order, tests before "done" |
+| Verification | `scripts/check.sh` (fast, task, full) locally; the same bar in CI |
+
 ## Requirements
 
 - Java 21 or newer (the build targets Java 21)
