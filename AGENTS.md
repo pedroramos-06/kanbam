@@ -127,6 +127,14 @@ Validation: board name 1–60, column name 1–40, card title 1–120 (all trimm
 - **Front end behavior:** the client never sorts, never counts for rule decisions, never blocks a drop because a column looks full. It displays what the server returns, shows the server's `message` on rejection, and refetches after every failed move. Board delete lives in the board view (the list has no card counts for the confirmation).
 - **Accessibility in UI:** `count/limit` in column headers; full state and priority/overdue marks must not be color-only; cards draggable by mouse and keyboard.
 
+## Branches and PRs
+
+`main` is protected: direct pushes and force-pushes are rejected. Every change lands through a PR that passes the five required checks (`Back end`, `Front end`, `End to end`, `Floor and secrets`, `Security`). There is no bypass, including for the repo owner.
+
+- Branch from `main` as `<type>/<short-description>` (`chore/`, `feat/`, `fix/`, `refactor/`), keep it short-lived, and delete it after merge.
+- Never force-push a shared branch; rebase or merge `main` into it instead.
+- The GitHub ruleset is the source of truth. If it changes, update this section in the same change.
+
 ## Boundaries
 
 **Always**
