@@ -10,10 +10,14 @@ Single user, no login, everything on `127.0.0.1`. Learning and portfolio project
 |---|---|---|
 | `SPEC.md` | Rules, API contract, success criteria (IDs like `WIP-7`, `UI-3`) | A rule, error code or criterion is unclear |
 | `CONSTRAINTS.md` | Quality bar, floor rules, exceptions | Before writing code, and before calling a task done |
-| `tasks/plan.md` | Architecture decisions, task order, risks, spec coverage | Starting a task, or when the spec is silent |
-| `tasks/todo.md` | Per-task acceptance criteria and verification; the only place tasks are checked off | Picking and closing a task |
+| `tasks/plan.md` | Architecture decisions, task order, risks, spec coverage for the current cycle | Starting a task, or when the spec is silent |
+| `tasks/todo.md` | Per-task acceptance criteria and verification for the current cycle; the only place tasks are checked off | Picking and closing a task |
+| `tasks/traceability.md` | Every spec criterion mapped to a named test; extended per version, never archived | Checking that a criterion is covered |
+| `tasks/archive/<version>/` | Closed cycles (`plan.md`, `todo.md`); read-only history | Looking up how an earlier version was built |
 
-Work in task-number order. Tasks marked `(plan)` in `tasks/plan.md` are proposals that Pedro approved as written: change them only by asking first.
+Work in task-number order. Tasks marked `(plan)` in the current `tasks/plan.md` are proposals that Pedro approved as written: change them only by asking first.
+
+**Task artifacts cover one build cycle.** When the final checkpoint is checked, close the cycle with `git mv tasks/plan.md tasks/todo.md tasks/archive/<version>/`. The current cycle always lives at `tasks/plan.md` and `tasks/todo.md`; never append a new feature's tasks to a closed cycle. Never overwrite a cycle that still has unchecked boxes: if a new plan collides with one, stop and ask. `tasks/traceability.md` stays at the top level and is extended, not archived. V1 is at `tasks/archive/v1/`.
 
 ## Stack
 
@@ -122,6 +126,14 @@ Validation: board name 1–60, column name 1–40, card title 1–120 (all trimm
 - **Entity naming:** `Column` clashes with `jakarta.persistence.Column`, and `columns`/`position` may be SQL keywords. Verify on H2 and rename (e.g. `BoardColumn`, `board_columns`) if needed.
 - **Front end behavior:** the client never sorts, never counts for rule decisions, never blocks a drop because a column looks full. It displays what the server returns, shows the server's `message` on rejection, and refetches after every failed move. Board delete lives in the board view (the list has no card counts for the confirmation).
 - **Accessibility in UI:** `count/limit` in column headers; full state and priority/overdue marks must not be color-only; cards draggable by mouse and keyboard.
+
+## Branches and PRs
+
+`main` is protected: direct pushes and force-pushes are rejected. Every change lands through a PR that passes the five required checks (`Back end`, `Front end`, `End to end`, `Floor and secrets`, `Security`). There is no bypass, including for the repo owner.
+
+- Branch from `main` as `<type>/<short-description>` (`chore/`, `feat/`, `fix/`, `refactor/`), keep it short-lived, and delete it after merge.
+- Never force-push a shared branch; rebase or merge `main` into it instead.
+- The GitHub ruleset is the source of truth. If it changes, update this section in the same change.
 
 ## Boundaries
 
