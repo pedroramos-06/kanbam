@@ -20,16 +20,16 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Description:** Add the `users` table, the `User` entity/repository, and the Spring Security foundation: BCrypt password encoder, session cookie and CSRF configuration, JSON 401/403 handlers in the standard error shape, new error codes and the `CurrentUser` component. Existing board endpoints remain temporarily open until Task 3c; auth endpoints are built in 1b.
 
 **Acceptance criteria:**
-- [ ] `V3__users.sql` creates `users` with `id`, unique lowercase `username`, required `display_name`, required `password_hash`, nullable `avatar_key`; Flyway validate passes on a fresh schema.
-- [ ] `spring-boot-starter-security` and test-scope `spring-boot-starter-security-test` are added; versions come from the pinned Spring Boot parent (no guessed versions).
-- [ ] Security config uses BCrypt, server sessions (`JSESSIONID`, HttpOnly, SameSite=Lax, session fixation protection), CSRF cookie/header (`XSRF-TOKEN` / `X-XSRF-TOKEN`) and JSON `UNAUTHENTICATED` 401 / `FORBIDDEN` 403 handlers; `ErrorCode` gains `UNAUTHENTICATED`, `INVALID_CREDENTIALS`, `USERNAME_TAKEN`, `FORBIDDEN`, `ALREADY_MEMBER`.
-- [ ] `CurrentUser` resolves the authenticated user id from the security context; no password/hash is ever exposed or logged.
-- [ ] Existing V1 suite remains green (board endpoints still open in this intermediate task).
+- [x] `V3__users.sql` creates `users` with `id`, unique lowercase `username`, required `display_name`, required `password_hash`, nullable `avatar_key`; Flyway validate passes on a fresh schema.
+- [x] `spring-boot-starter-security` and test-scope `spring-boot-starter-security-test` are added; versions come from the pinned Spring Boot parent (no guessed versions).
+- [x] Security config uses BCrypt, server sessions (`JSESSIONID`, HttpOnly, SameSite=Lax, session fixation protection), CSRF cookie/header (`XSRF-TOKEN` / `X-XSRF-TOKEN`) and JSON `UNAUTHENTICATED` 401 / `FORBIDDEN` 403 handlers; `ErrorCode` gains `UNAUTHENTICATED`, `INVALID_CREDENTIALS`, `USERNAME_TAKEN`, `FORBIDDEN`, `ALREADY_MEMBER`.
+- [x] `CurrentUser` resolves the authenticated user id from the security context; no password/hash is ever exposed or logged.
+- [x] Existing V1 suite remains green (board endpoints still open in this intermediate task).
 
 **Verification:**
-- [ ] Tests pass: BE (new security/user persistence tests; existing suite unchanged)
-- [ ] Build succeeds: BE
-- [ ] Manual check: context starts with Flyway V3 on a fresh H2 database; `users` table exists with expected constraints
+- [x] Tests pass: BE (new security/user persistence tests; existing suite unchanged)
+- [x] Build succeeds: BE
+- [x] Manual check: context starts with Flyway V3 on a fresh H2 database; `users` table exists with expected constraints
 
 **Dependencies:** None
 
