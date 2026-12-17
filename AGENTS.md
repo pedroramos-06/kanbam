@@ -14,6 +14,8 @@ Single user, no login, everything on `127.0.0.1`. Learning and portfolio project
 | `tasks/todo.md` | Per-task acceptance criteria and verification for the current cycle; the only place tasks are checked off | Picking and closing a task |
 | `tasks/traceability.md` | Every spec criterion mapped to a named test; extended per version, never archived | Checking that a criterion is covered |
 | `tasks/archive/<version>/` | Closed cycles (`plan.md`, `todo.md`); read-only history | Looking up how an earlier version was built |
+| `.agents/skills/verify-kanban/SKILL.md` | Live-app verification workflow: launch an isolated instance, doctor, drive Playwright/API flows, capture proof under `artifacts/`, clean up | Before declaring a user-facing change done, or when a change touches mapped behavior |
+| `.agents/skills/verify-kanban/features/README.md` | Feature map and per-feature verification recipes for Kanban's user-facing flows | Before driving a mapped flow; update the map when a user-facing flow changes |
 
 Work in task-number order. Tasks marked `(plan)` in the current `tasks/plan.md` are proposals that Pedro approved as written: change them only by asking first.
 
