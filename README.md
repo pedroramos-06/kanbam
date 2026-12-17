@@ -26,6 +26,10 @@ The repo carries that process as files:
   `tasks/archive/v1/` keeps closed cycles read-only.
 - [`tasks/traceability.md`](tasks/traceability.md) — every spec criterion mapped to a named test.
 - [`AGENTS.md`](AGENTS.md) — how an agent is expected to work in this repo.
+- `.agents/skills/verify-kanban/` — live-app verification skill and feature map: drive the real
+  UI/API and capture proof under ignored `artifacts/`.
+- `.agents/skills/verify-placement/` — TLA+ model and check for placement invariants I1/I2/I3 and
+  deadlock freedom.
 
 The WIP rule is the testable core: it is enforced in one place, under a database lock, and the
 concurrency tests are only trusted once they have been shown to fail with the lock removed. No rule
@@ -39,11 +43,14 @@ Tooling and process:
 | Model | <img src="https://cdn.simpleicons.org/deepseek" alt="" width="16" height="16"> DeepSeek V4.1 Flash 1017 |
 | Workflow | Spec first, then plan and todo; tasks in order, tests before "done" |
 | Verification | `scripts/check.sh` (fast, task, full) locally; the same bar in CI |
+| Live-app verification | `verify-kanban` skill: isolated e2e instance, real Playwright/API flows, proof in ignored `artifacts/` |
+| Formal verification | `verify-placement` skill: TLA+ 1.7.4/TLC model of concurrent placement (31,257 states, ~2 s); results read with `statechart` |
 
 ## Requirements
 
 - Java 21 or newer (the build targets Java 21)
 - Node.js 22.12 or newer (Vitest 5 supports 22.12+, 24 and 26+; verified on 26.13.0)
+- TLA+ tools 1.7.4 via `mise` (or set `TLA_TOOLS_JAR` to `tla2tools.jar`) for the formal placement check
 
 No database server is needed: H2 runs in file mode and creates `backend/data/` on first start.
 
@@ -100,6 +107,16 @@ npm run test:e2e
 
 Playwright browsers are installed once with `npx playwright install chromium`.
 
+### Formal verification check
+
+```bash
+.agents/skills/verify-placement/scripts/check
+```
+
+Exit `3` means covered placement code changed since the recorded sync commit: review the model,
+rerun, and only then move the sync commit. A TLC violation is a real finding — read it with the
+`statechart` skill.
+
 ## Quality bar
 
 The bar itself is [`CONSTRAINTS.md`](CONSTRAINTS.md). These commands install and run it locally:
@@ -131,6 +148,8 @@ frontend/src/lib/        pure helpers (drop targets, overdue check, due-date for
 frontend/e2e/            Playwright specs
 
 scripts/                 floor guard, check stages, pre-commit hook
+.agents/skills/verify-kanban/     live-app verification skill + feature map
+.agents/skills/verify-placement/  TLA+ model, config and check for placement invariants
 .github/workflows/       the CI bar
 ```
 
