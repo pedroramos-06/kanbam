@@ -1,0 +1,6 @@
+# Code whose change must be compared against the TLA+ model.
+backend/src/main/java/com/example/kanban/placement
+backend/src/main/java/com/example/kanban/column/ColumnRepository.java
+backend/src/main/java/com/example/kanban/card/CardRepository.java
+backend/src/main/java/com/example/kanban/card/Card.java
+backend/src/main/java/com/example/kanban/column/BoardColumn.java

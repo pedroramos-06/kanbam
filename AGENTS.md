@@ -16,6 +16,7 @@ Single user, no login, everything on `127.0.0.1`. Learning and portfolio project
 | `tasks/archive/<version>/` | Closed cycles (`plan.md`, `todo.md`); read-only history | Looking up how an earlier version was built |
 | `.agents/skills/verify-kanban/SKILL.md` | Live-app verification workflow: launch an isolated instance, doctor, drive Playwright/API flows, capture proof under `artifacts/`, clean up | Before declaring a user-facing change done, or when a change touches mapped behavior |
 | `.agents/skills/verify-kanban/features/README.md` | Feature map and per-feature verification recipes for Kanban's user-facing flows | Before driving a mapped flow; update the map when a user-facing flow changes |
+| `.agents/skills/verify-placement/SKILL.md` | TLA+ model and check for placement invariants I1/I2/I3 and deadlock freedom under concurrent placement transactions | Before declaring a change done when it touches `placement/`, the column/card locking repositories, or card/column placement mutators; read TLC results with the `statechart` skill; keep the model and check in sync with code changes |
 
 Work in task-number order. Tasks marked `(plan)` in the current `tasks/plan.md` are proposals that Pedro approved as written: change them only by asking first.
 
@@ -167,6 +168,7 @@ Validation: board name 1–60, column name 1–40, card title 1–120 (all trimm
 
 * Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.
 * Before saying a task is done, run the commands in CONSTRAINTS.md that exist in the repo and report the real results. If a check fails, fix the code. Never add a suppression, skip a test or lower a threshold; stop and ask instead.
+* Placement invariants I1/I2/I3 and deadlock freedom are formally checked by `.agents/skills/verify-placement/SKILL.md`: run its check before declaring a change done when it touches `PlacementService`, the column/card locking repositories, or placement mutators, read TLC results with the `statechart` skill, and keep the TLA+ model and check in sync with code changes.
 
 ## Test rules specific to this project
 

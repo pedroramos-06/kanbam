@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+skill_dir=$(cd -- "$script_dir/.." && pwd)
+repo_root=$(cd -- "$skill_dir/../../.." && pwd)
+model_dir="$skill_dir/model"
+
+sync_commit=$(tr -d '[:space:]' < "$model_dir/sync-commit.txt")
+if [ -z "$sync_commit" ]; then
+  echo "FAIL: $model_dir/sync-commit.txt is empty." >&2
+  exit 2
+fi
+
+covered=()
+while IFS= read -r line; do
+  line=${line%%#*}
+  line=${line#"${line%%[![:space:]]*}"}
+  line=${line%"${line##*[![:space:]]}"}
+  [ -n "$line" ] && covered+=("$line")
+done < "$model_dir/covered-files.txt"
+
+cd "$repo_root"
+
+if ! git cat-file -e "${sync_commit}^{commit}" 2>/dev/null; then
+  echo "FAIL: sync commit $sync_commit is not in this git clone; fetch it or update the coverage record after reviewing the model." >&2
+  exit 2
+fi
+
+changed=$(
+  {
+    git diff --name-only "$sync_commit" -- "${covered[@]}" || true
+    git ls-files --others --exclude-standard -- "${covered[@]}" || true
+  } | sort -u
+)
+if [ -n "$changed" ]; then
+  echo "FAIL: covered placement code changed since sync commit $sync_commit:" >&2
+  echo "$changed" | sed 's/^/  /' >&2
+  echo "Compare the changed code with .agents/skills/verify-placement/model/PlacementConcurrency.tla," >&2
+  echo "update the model if the protocol changed, rerun this check, and only then move the sync commit." >&2
+  exit 3
+fi
+
+find_tla_tools() {
+  if [ -n "${TLA_TOOLS_JAR:-}" ]; then
+    if [ -f "$TLA_TOOLS_JAR" ]; then
+      printf '%s\n' "$TLA_TOOLS_JAR"
+      return 0
+    fi
+    echo "FAIL: TLA_TOOLS_JAR=$TLA_TOOLS_JAR does not exist." >&2
+    return 1
+  fi
+  local candidate
+  for candidate in \
+    "$(command -v tla2tools.jar 2>/dev/null || true)" \
+    "$(mise where http:tla2tools@1.7.4 2>/dev/null || true)/tla2tools.jar" \
+    "${HOME:-}/.local/share/mise/installs/http-tla2tools/1.7.4/tla2tools.jar"; do
+    if [ -n "$candidate" ] && [ -f "$candidate" ]; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  done
+  echo "FAIL: tla2tools.jar (TLA+ tools 1.7.4) not found. Install it or set TLA_TOOLS_JAR." >&2
+  return 1
+}
+
+jar=$(find_tla_tools)
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/kanban-placement-tlc.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+
+set +e
+java -XX:+UseParallelGC -cp "$jar" tlc2.TLC \
+  -workers 1 -metadir "$tmp" -nowarning \
+  -config "$model_dir/PlacementConcurrency.cfg" \
+  "$model_dir/PlacementConcurrency.tla"
+status=$?
+set -e
+
+if [ "$status" -eq 0 ]; then
+  echo "PASS: I1, I2, I3 and deadlock freedom hold in the bounded placement model."
+else
+  echo "FAIL: TLC reported a violation or could not check the model (exit $status). Read the result with the statechart skill before changing code or the model." >&2
+fi
+exit "$status"
