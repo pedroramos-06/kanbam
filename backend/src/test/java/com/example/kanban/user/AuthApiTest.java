@@ -210,6 +210,21 @@ class AuthApiTest {
     }
 
     @Test
+    void signupRejectsAPasswordOver72Utf8Bytes() throws Exception {
+        String multibytePassword = "\uD83D\uDE00".repeat(20);
+
+        mockMvc.perform(withCsrf(post("/api/auth/signup"), csrfToken())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(signupJson("alice", "Alice Example", multibytePassword)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.message").isString());
+
+        assertThat(users.count()).isZero();
+    }
+
+    @Test
     void loginWithValidCredentialsReturnsUserResponseAndStartsASession() throws Exception {
         Cookie csrf = csrfToken();
         signUp("alice", "Alice Example", PASSWORD, csrf);
@@ -379,6 +394,19 @@ class AuthApiTest {
         mockMvc.perform(get("/api/auth/me").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.username").value("alice"));
+    }
+
+    @Test
+    void logoutWithoutASessionReturnsUnauthenticated() throws Exception {
+        mockMvc.perform(withCsrf(post("/api/auth/logout"), csrfToken()))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"))
+                .andExpect(jsonPath("$.message").isString())
+                .andExpect(jsonPath("$.columnId").doesNotExist())
+                .andExpect(jsonPath("$.limit").doesNotExist())
+                .andExpect(jsonPath("$.count").doesNotExist());
     }
 
     @Test

@@ -8,7 +8,9 @@ import com.example.kanban.user.UserDtos.UserResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
@@ -32,6 +34,15 @@ public class AuthService {
 
     private static final String USERNAME_TAKEN_MESSAGE = "Username is already taken";
 
+    private static final String PASSWORD_TOO_LONG_MESSAGE = "password must be at most 72 bytes";
+
+    /** BCrypt hashes at most 72 bytes; exceeding that throws instead of hashing. */
+    private static final int MAX_PASSWORD_BYTES = 72;
+
+    /** A valid BCrypt hash matched against when the username is unknown, so timing stays uniform. */
+    private static final String DUMMY_PASSWORD_HASH =
+            "$2a$10$szKZCGgcxj5oONYS1cOhkeDn5JOfDjcn.PQqn8kGsa7N0CBerLlJm";
+
     private final UserRepository users;
 
     private final PasswordEncoder passwordEncoder;
@@ -40,20 +51,27 @@ public class AuthService {
 
     private final SecurityContextRepository securityContextRepository;
 
+    private final String sessionCookieName;
+
     public AuthService(
             UserRepository users,
             PasswordEncoder passwordEncoder,
             CurrentUser currentUser,
-            SecurityContextRepository securityContextRepository) {
+            SecurityContextRepository securityContextRepository,
+            @Value("${server.servlet.session.cookie.name:JSESSIONID}") String sessionCookieName) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.currentUser = currentUser;
         this.securityContextRepository = securityContextRepository;
+        this.sessionCookieName = sessionCookieName;
     }
 
     @Transactional
     public UserResponse signup(
             SignupRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
+        if (request.password().getBytes(StandardCharsets.UTF_8).length > MAX_PASSWORD_BYTES) {
+            throw new BusinessException(ErrorCode.VALIDATION_FAILED, PASSWORD_TOO_LONG_MESSAGE);
+        }
         if (users.existsByUsername(request.username())) {
             throw new BusinessException(ErrorCode.USERNAME_TAKEN, USERNAME_TAKEN_MESSAGE);
         }
@@ -73,8 +91,10 @@ public class AuthService {
     @Transactional(readOnly = true)
     public UserResponse login(
             LoginRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
-        User user = users.findByUsername(request.username()).orElseThrow(AuthService::invalidCredentials);
-        if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
+        User user = users.findByUsername(request.username()).orElse(null);
+        String passwordHash = user == null ? DUMMY_PASSWORD_HASH : user.getPasswordHash();
+        boolean passwordMatches = passwordEncoder.matches(request.password(), passwordHash);
+        if (user == null || !passwordMatches) {
             throw invalidCredentials();
         }
         startSession(user, httpRequest, httpResponse);
@@ -88,7 +108,7 @@ public class AuthService {
         }
         SecurityContextHolder.clearContext();
         String path = request.getContextPath().isEmpty() ? "/" : request.getContextPath();
-        ResponseCookie cleared = ResponseCookie.from("JSESSIONID", "")
+        ResponseCookie cleared = ResponseCookie.from(sessionCookieName, "")
                 .path(path)
                 .maxAge(0)
                 .httpOnly(true)

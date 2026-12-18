@@ -69,10 +69,10 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Estimated scope:** M (5-6 files)
 
 ## Checkpoint A: Auth API works (Tasks 1a-1b)
-- [ ] `./mvnw test` is green; zero skipped tests
-- [ ] Signup/login/logout/csrf/me verified through MockMvc with standard error shapes
-- [ ] Flyway V3 applies on a clean schema; no applied migration edited
-- [ ] Floor review of the diff; review with Pedro before proceeding
+- [x] `./mvnw test` is green; zero skipped tests
+- [x] Signup/login/logout/csrf/me verified through MockMvc with standard error shapes
+- [x] Flyway V3 applies on a clean schema; no applied migration edited
+- [x] Floor review of the diff; review with Pedro before proceeding
 
 ## Task 2: Back-end auth test harness (MockMvc sessions/CSRF, HTTP cookie jar)
 
