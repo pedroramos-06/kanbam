@@ -388,15 +388,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Description:** Add member endpoints and rules: list members (owner first), owner adds a user by id from the full user list, owner removes a member, member leaves; duplicates/owner/unknown handling; owner cannot leave or be removed.
 
 **Acceptance criteria:**
-- [ ] `GET /api/boards/{id}/members` returns `MemberResponse` list (owner first, then display name/id) to owner and members.
-- [ ] `POST /api/boards/{id}/members` (owner only) adds an existing registered user as `member`, returns 201; adding owner/existing member returns 409 `ALREADY_MEMBER`; unknown `userId` returns 400 `VALIDATION_FAILED`.
-- [ ] `DELETE /api/boards/{id}/members/{userId}` (owner only) removes member (204); `DELETE /api/boards/{id}/members/me` (member) leaves (204); owner leave/removal returns 400 `VALIDATION_FAILED`; non-member gets 403; unknown membership returns 404.
-- [ ] Tests cover all cases, role checks, board visibility changes after add/remove, and cascade on board delete (SHARE-4, SHARE-5, SHARE-9, SHARE-10 partial, SHARE-11, SHARE-12); auto-unassign behavior is completed in Task 15.
+- [x] `GET /api/boards/{id}/members` returns `MemberResponse` list (owner first, then display name/id) to owner and members.
+- [x] `POST /api/boards/{id}/members` (owner only) adds an existing registered user as `member`, returns 201; adding owner/existing member returns 409 `ALREADY_MEMBER`; unknown `userId` returns 400 `VALIDATION_FAILED`.
+- [x] `DELETE /api/boards/{id}/members/{userId}` (owner only) removes member (204); `DELETE /api/boards/{id}/members/me` (member) leaves (204); owner leave/removal returns 400 `VALIDATION_FAILED`; non-member gets 403; unknown membership returns 404.
+- [x] Tests cover all cases, role checks, board visibility changes after add/remove, and cascade on board delete (SHARE-4, SHARE-5, SHARE-9, SHARE-10 partial, SHARE-11, SHARE-12); auto-unassign behavior is completed in Task 15.
 
 **Verification:**
-- [ ] Tests pass: BE (`MemberApiTest` etc.)
-- [ ] Build succeeds: BE
-- [ ] Manual check: owner adds user; user sees board; owner removes; user's next request gets 403
+- [x] Tests pass: BE (`MemberApiTest` etc.)
+- [x] Build succeeds: BE
+- [x] Manual check: owner adds user; user sees board; owner removes; user's next request gets 403
 
 **Dependencies:** Task 9
 
