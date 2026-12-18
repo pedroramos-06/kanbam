@@ -104,14 +104,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Description:** Mechanically migrate existing board, column and common/error MockMvc tests to use the Task 2 auth helper: each test creates/uses an authenticated owner and sends CSRF on mutations. No assertions are weakened; behavior is unchanged because endpoints remain open until 3c.
 
 **Acceptance criteria:**
-- [ ] Board API/edit-delete/repository/sort tests and column create/delete/patch tests authenticate with the shared helper; mutations include CSRF.
-- [ ] `GlobalExceptionHandlerTest` and other common tests still pass with standard error shapes; no test is skipped/deleted or assertion weakened.
-- [ ] All tests pass both before and after enforcement is flipped in 3c (the helper makes requests valid in both states).
+- [x] Board API/edit-delete/repository/sort tests and column create/delete/patch tests authenticate with the shared helper; mutations include CSRF.
+- [x] `GlobalExceptionHandlerTest` and other common tests still pass with standard error shapes; no test is skipped/deleted or assertion weakened.
+- [x] All tests pass both before and after enforcement is flipped in 3c (the helper makes requests valid in both states).
 
 **Verification:**
-- [ ] Tests pass: BE (`board/*`, `column/*`, `common/*`)
-- [ ] Build succeeds: BE
-- [ ] Manual check: none beyond tests
+- [x] Tests pass: BE (`board/*`, `column/*`, `common/*`)
+- [x] Build succeeds: BE
+- [x] Manual check: none beyond tests
 
 **Dependencies:** Task 2
 

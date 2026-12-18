@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.kanban.support.AuthTestSupport;
+import com.example.kanban.support.AuthTestSupport.AuthSession;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,14 +40,18 @@ class BoardApiTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    private AuthSession owner;
+
     @BeforeEach
-    void clearBoards() {
+    void setUp() throws Exception {
         jdbc.update("delete from boards");
+        jdbc.update("delete from users");
+        owner = new AuthTestSupport(mockMvc, objectMapper, jdbc).signUp("owner");
     }
 
     @Test
     void createBoardTrimsTheNameAndCreatesTheThreeDefaultColumnsInOrder() throws Exception {
-        mockMvc.perform(post("/api/boards")
+        mockMvc.perform(owner.authorize(post("/api/boards"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"  Sprint  \"}"))
                 .andExpect(status().isCreated())
@@ -66,7 +72,7 @@ class BoardApiTest {
 
     @Test
     void createBoardRejectsABlankName() throws Exception {
-        mockMvc.perform(post("/api/boards")
+        mockMvc.perform(owner.authorize(post("/api/boards"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"   \"}"))
                 .andExpect(status().isBadRequest())
@@ -78,7 +84,7 @@ class BoardApiTest {
 
     @Test
     void createBoardRejectsAMissingName() throws Exception {
-        mockMvc.perform(post("/api/boards")
+        mockMvc.perform(owner.authorize(post("/api/boards"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest())
@@ -92,7 +98,7 @@ class BoardApiTest {
     void createBoardRejectsANameLongerThanSixtyCharacters() throws Exception {
         String name = "a".repeat(61);
 
-        mockMvc.perform(post("/api/boards")
+        mockMvc.perform(owner.authorize(post("/api/boards"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"" + name + "\"}"))
                 .andExpect(status().isBadRequest())
@@ -107,7 +113,7 @@ class BoardApiTest {
     void createBoardAcceptsANameOfExactlySixtyCharacters() throws Exception {
         String name = "a".repeat(60);
 
-        mockMvc.perform(post("/api/boards")
+        mockMvc.perform(owner.authorize(post("/api/boards"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"" + name + "\"}"))
                 .andExpect(status().isCreated())
@@ -119,7 +125,7 @@ class BoardApiTest {
         createBoard("First");
         createBoard("Second");
 
-        mockMvc.perform(get("/api/boards"))
+        mockMvc.perform(owner.authorize(get("/api/boards")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(2))
                 .andExpect(jsonPath("$[0].id").isNumber())
@@ -133,7 +139,7 @@ class BoardApiTest {
     void getBoardReturnsTheFullBoardWithColumnsInCreationOrder() throws Exception {
         long boardId = createBoard("Sprint");
 
-        mockMvc.perform(get("/api/boards/{id}", boardId))
+        mockMvc.perform(owner.authorize(get("/api/boards/{id}", boardId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(boardId))
                 .andExpect(jsonPath("$.name").value("Sprint"))
@@ -149,7 +155,7 @@ class BoardApiTest {
 
     @Test
     void unknownBoardReturns404NotFoundInTheStandardShape() throws Exception {
-        mockMvc.perform(get("/api/boards/{id}", 999_999))
+        mockMvc.perform(owner.authorize(get("/api/boards/{id}", 999_999)))
                 .andExpect(status().isNotFound())
                 .andExpect(content().json("""
                         {"status":404,"code":"NOT_FOUND","message":"Board 999999 not found"}""",
@@ -176,7 +182,7 @@ class BoardApiTest {
     }
 
     private long createBoard(String name) throws Exception {
-        String body = mockMvc.perform(post("/api/boards")
+        String body = mockMvc.perform(owner.authorize(post("/api/boards"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"" + name + "\"}"))
                 .andExpect(status().isCreated())
