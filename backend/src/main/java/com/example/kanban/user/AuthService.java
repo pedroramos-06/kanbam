@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpHeaders;
@@ -39,10 +40,6 @@ public class AuthService {
     /** BCrypt hashes at most 72 bytes; exceeding that throws instead of hashing. */
     private static final int MAX_PASSWORD_BYTES = 72;
 
-    /** A valid BCrypt hash matched against when the username is unknown, so timing stays uniform. */
-    private static final String DUMMY_PASSWORD_HASH =
-            "$2a$10$szKZCGgcxj5oONYS1cOhkeDn5JOfDjcn.PQqn8kGsa7N0CBerLlJm";
-
     private final UserRepository users;
 
     private final PasswordEncoder passwordEncoder;
@@ -52,6 +49,9 @@ public class AuthService {
     private final SecurityContextRepository securityContextRepository;
 
     private final String sessionCookieName;
+
+    /** A valid BCrypt hash matched against when the username is unknown, so timing stays uniform. */
+    private final String dummyPasswordHash;
 
     public AuthService(
             UserRepository users,
@@ -64,6 +64,7 @@ public class AuthService {
         this.currentUser = currentUser;
         this.securityContextRepository = securityContextRepository;
         this.sessionCookieName = sessionCookieName;
+        this.dummyPasswordHash = passwordEncoder.encode(UUID.randomUUID().toString());
     }
 
     @Transactional
@@ -92,7 +93,7 @@ public class AuthService {
     public UserResponse login(
             LoginRequest request, HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
         User user = users.findByUsername(request.username()).orElse(null);
-        String passwordHash = user == null ? DUMMY_PASSWORD_HASH : user.getPasswordHash();
+        String passwordHash = user == null ? dummyPasswordHash : user.getPasswordHash();
         boolean passwordMatches = passwordEncoder.matches(request.password(), passwordHash);
         if (user == null || !passwordMatches) {
             throw invalidCredentials();
