@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { cn } from '@/lib/utils'
+import { avatarImageSrc, avatarToneIndex, initialsFor, markAvatarSeen } from '../lib/avatar'
 import type { User } from '../api/types'
 
 type AvatarUser = Pick<User, 'id' | 'username' | 'displayName' | 'avatarUrl'>
@@ -23,39 +25,27 @@ const TONE_CLASSES = [
 const SIZE_CLASSES: Record<AvatarSize, string> = {
   sm: 'size-6 text-xs',
   md: 'size-8 text-sm',
-  lg: 'size-16 text-lg',
-}
-
-export const AVATAR_TONE_COUNT = TONE_CLASSES.length
-
-/** 1–2 uppercase initials from the first and last name parts, or the first two letters of one part. */
-export function initialsFor(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  if (parts.length === 0) {
-    return '?'
-  }
-  if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase()
-  }
-  return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase()
-}
-
-/** Stable palette index derived from the user id so an avatar keeps its tone. */
-export function avatarToneIndex(userId: number): number {
-  const id = Number.isFinite(userId) ? Math.trunc(userId) : 0
-  const hash = Math.imul(id, 2654435761) >>> 0
-  return hash % AVATAR_TONE_COUNT
+  lg: 'size-16 text-2xl',
 }
 
 export default function Avatar({ user, size = 'md', className }: AvatarProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
   const name = user.displayName.trim() || user.username.trim()
   const accessibleName = `${name || 'User'} avatar`
+  const imageSrc = user.avatarUrl ? avatarImageSrc(user.avatarUrl) : null
 
-  if (user.avatarUrl) {
+  useEffect(() => {
+    if (user.avatarUrl && imageSrc) {
+      markAvatarSeen(user.avatarUrl)
+    }
+  }, [user.avatarUrl, imageSrc])
+
+  if (imageSrc && failedSrc !== imageSrc) {
     return (
       <img
-        src={user.avatarUrl}
+        src={imageSrc}
         alt={accessibleName}
+        onError={() => setFailedSrc(imageSrc)}
         className={cn(
           'shrink-0 rounded-full border border-border object-cover',
           SIZE_CLASSES[size],

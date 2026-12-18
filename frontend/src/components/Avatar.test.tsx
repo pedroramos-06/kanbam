@@ -1,7 +1,15 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { User } from '../api/types'
-import Avatar, { AVATAR_TONE_COUNT, avatarToneIndex, initialsFor } from './Avatar'
+import {
+  AVATAR_TONE_COUNT,
+  avatarImageSrc,
+  avatarToneIndex,
+  bumpAvatarRevision,
+  initialsFor,
+  resetAvatarRevisions,
+} from '../lib/avatar'
+import Avatar from './Avatar'
 
 const user: User = {
   id: 7,
@@ -13,6 +21,7 @@ const user: User = {
 describe('Avatar', () => {
   afterEach(() => {
     cleanup()
+    resetAvatarRevisions()
   })
 
   it('renders the uploaded image with an accessible name when avatarUrl is present', () => {
@@ -107,5 +116,46 @@ describe('Avatar', () => {
     expect(initialsFor('')).toBe('?')
     expect(initialsFor('  ')).toBe('?')
     expect(initialsFor('  grace   brewster   hopper ')).toBe('GH')
+  })
+
+  it('keeps surrogate pairs intact when taking initials', () => {
+    expect(initialsFor('😀 Smith')).toBe('😀S')
+    expect(initialsFor('😀')).toBe('😀')
+  })
+
+  it('falls back to the initials avatar when the uploaded image fails to load', () => {
+    render(<Avatar user={{ ...user, avatarUrl: '/api/users/7/avatar' }} />)
+
+    fireEvent.error(screen.getByRole('img', { name: 'Pedro Ramos avatar' }))
+
+    const fallback = screen.getByRole('img', { name: 'Pedro Ramos avatar' })
+    expect(fallback).toHaveTextContent('PR')
+    expect(document.querySelector('img')).not.toBeInTheDocument()
+  })
+
+  it('cache-busts an uploaded avatar URL when its revision is bumped', () => {
+    const url = '/api/users/701/avatar'
+    expect(avatarImageSrc(url)).toBe(url)
+    bumpAvatarRevision(url)
+    expect(avatarImageSrc(url)).toBe(`${url}?v=1`)
+    bumpAvatarRevision(url)
+    expect(avatarImageSrc(url)).toBe(`${url}?v=2`)
+
+    render(<Avatar user={{ ...user, id: 701, avatarUrl: url }} />)
+    expect(screen.getByRole('img', { name: 'Pedro Ramos avatar' })).toHaveAttribute(
+      'src',
+      `${url}?v=2`,
+    )
+  })
+
+  it('appends the revision to a URL that already has a query string', () => {
+    const url = '/api/users/702/avatar?size=lg'
+    bumpAvatarRevision(url)
+    expect(avatarImageSrc(url)).toBe(`${url}&v=1`)
+  })
+
+  it('falls back to tone zero for non-finite user ids', () => {
+    expect(avatarToneIndex(Number.NaN)).toBe(0)
+    expect(avatarToneIndex(Number.POSITIVE_INFINITY)).toBe(0)
   })
 })

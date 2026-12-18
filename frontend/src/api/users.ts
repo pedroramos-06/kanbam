@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { bumpAvatarRevisionIfSeen } from '@/lib/avatar'
 import { meQueryKey } from './auth'
 import { boardsQueryKey } from './boards'
 import { apiRequest } from './client'
@@ -37,11 +38,15 @@ export function useUsers() {
 
 function useProfileMutation<TVariables>(
   mutationFn: (variables: TVariables) => Promise<User>,
+  options: { bustAvatar?: boolean } = {},
 ) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn,
     onSuccess: (user) => {
+      if (options.bustAvatar && user.avatarUrl) {
+        bumpAvatarRevisionIfSeen(user.avatarUrl)
+      }
       queryClient.setQueryData(meQueryKey, user)
       void queryClient.invalidateQueries({ queryKey: usersQueryKey })
       void queryClient.invalidateQueries({ queryKey: boardsQueryKey })
@@ -54,7 +59,7 @@ export function useUpdateProfile() {
 }
 
 export function useUploadAvatar() {
-  return useProfileMutation(uploadAvatar)
+  return useProfileMutation(uploadAvatar, { bustAvatar: true })
 }
 
 export function useRemoveAvatar() {

@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import Avatar from '@/components/Avatar'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { cn } from '@/lib/utils'
 import { ApiError, apiErrorMessage } from '../../api/client'
 import type { User } from '../../api/types'
 import { useRemoveAvatar, useUpdateProfile, useUploadAvatar } from '../../api/users'
@@ -17,7 +18,11 @@ const ALLOWED_AVATAR_TYPES = ['image/png', 'image/jpeg', 'image/webp']
 const DISPLAY_NAME_RULE_MESSAGE = 'Display name must be between 1 and 60 characters.'
 
 function displayNameErrorMessage(error: unknown): string {
-  if (error instanceof ApiError && error.code === 'VALIDATION_FAILED') {
+  if (
+    error instanceof ApiError &&
+    error.code === 'VALIDATION_FAILED' &&
+    /^displayName\b/.test(error.message)
+  ) {
     return DISPLAY_NAME_RULE_MESSAGE
   }
   return apiErrorMessage(error, 'Could not update your display name.')
@@ -41,6 +46,7 @@ export default function ProfileScreen({ user, onBack }: ProfileScreenProps) {
   const headingRef = useRef<HTMLHeadingElement>(null)
   const nameInputRef = useRef<HTMLInputElement>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const focusFileAfterBusyRef = useRef(false)
 
   const [displayName, setDisplayName] = useState(user.displayName)
   const [nameError, setNameError] = useState<string | null>(null)
@@ -53,20 +59,38 @@ export default function ProfileScreen({ user, onBack }: ProfileScreenProps) {
   const uploadAvatar = useUploadAvatar()
   const removeAvatar = useRemoveAvatar()
   const avatarBusy = uploadAvatar.isPending || removeAvatar.isPending
+  const busy = updateProfile.isPending || avatarBusy
+  const avatarFileInvalid = avatarFile ? validateAvatarFile(avatarFile) !== null : false
 
   const nameId = `${id}-display-name`
+  const nameHintId = `${id}-display-name-hint`
   const nameErrorId = `${id}-display-name-error`
   const fileId = `${id}-avatar-file`
   const fileHintId = `${id}-avatar-hint`
   const avatarErrorId = `${id}-avatar-error`
 
+  const liveStatus = updateProfile.isPending
+    ? 'Saving display name.'
+    : uploadAvatar.isPending
+      ? 'Uploading avatar.'
+      : removeAvatar.isPending
+        ? 'Removing avatar.'
+        : (nameStatus ?? avatarStatus ?? '')
+
   useEffect(() => {
     headingRef.current?.focus()
   }, [])
 
+  useEffect(() => {
+    if (!busy && focusFileAfterBusyRef.current) {
+      focusFileAfterBusyRef.current = false
+      fileInputRef.current?.focus()
+    }
+  }, [busy])
+
   function handleDisplayNameSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (updateProfile.isPending) {
+    if (busy) {
       return
     }
 
@@ -103,14 +127,26 @@ export default function ProfileScreen({ user, onBack }: ProfileScreenProps) {
   }
 
   function handleFileChange(file: File | null) {
+    if (busy) {
+      return
+    }
     setAvatarFile(file)
-    setAvatarError(null)
     setAvatarStatus(null)
+    setNameStatus(null)
+    if (!file) {
+      setAvatarError(null)
+      return
+    }
+    const validationError = validateAvatarFile(file)
+    setAvatarError(validationError)
+    if (validationError) {
+      fileInputRef.current?.focus()
+    }
   }
 
   function handleAvatarUpload(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (avatarBusy) {
+    if (busy) {
       return
     }
     if (!avatarFile) {
@@ -134,35 +170,40 @@ export default function ProfileScreen({ user, onBack }: ProfileScreenProps) {
     setAvatarStatus(null)
     setNameStatus(null)
     uploadAvatar.mutate(avatarFile, {
-      onSuccess: (updated) => {
+      onSuccess: () => {
         setAvatarFile(null)
         if (fileInputRef.current) {
           fileInputRef.current.value = ''
         }
-        setAvatarStatus(updated.avatarUrl ? 'Avatar updated.' : 'Avatar removed.')
+        setAvatarStatus('Avatar updated.')
+        focusFileAfterBusyRef.current = true
         fileInputRef.current?.focus()
       },
       onError: (error) => {
         setAvatarError(apiErrorMessage(error, 'Could not update the avatar.'))
+        focusFileAfterBusyRef.current = true
         fileInputRef.current?.focus()
       },
     })
   }
 
   function handleRemoveAvatar() {
-    if (avatarBusy) {
-      return
-    }
     setAvatarError(null)
     setAvatarStatus(null)
     setNameStatus(null)
     removeAvatar.mutate(undefined, {
       onSuccess: () => {
+        setAvatarFile(null)
+        if (fileInputRef.current) {
+          fileInputRef.current.value = ''
+        }
         setAvatarStatus('Avatar removed.')
+        focusFileAfterBusyRef.current = true
         fileInputRef.current?.focus()
       },
       onError: (error) => {
         setAvatarError(apiErrorMessage(error, 'Could not remove the avatar.'))
+        focusFileAfterBusyRef.current = true
         fileInputRef.current?.focus()
       },
     })
@@ -185,14 +226,21 @@ export default function ProfileScreen({ user, onBack }: ProfileScreenProps) {
         </h2>
       </div>
 
-      <div className="mt-4 grid max-w-md gap-6 rounded-xl border border-border bg-card p-6 shadow-card">
-        <div className="flex items-center gap-4">
-          <Avatar user={user} size="lg" />
+      <div className="mt-4 grid max-w-md grid-cols-1 gap-6 rounded-xl border border-border bg-card p-6 shadow-card">
+        <p aria-live="polite" aria-atomic="true" className="sr-only">
+          {liveStatus}
+        </p>
+        <div className="flex min-w-0 items-center gap-4" aria-busy={avatarBusy}>
+          <Avatar
+            user={user}
+            size="lg"
+            className={avatarBusy ? 'opacity-70' : undefined}
+          />
           <div className="min-w-0">
-            <p className="break-words text-base font-medium text-foreground">
+            <p className="wrap-anywhere text-base font-medium text-foreground">
               {user.displayName}
             </p>
-            <p className="truncate text-sm text-muted-foreground">@{user.username}</p>
+            <p className="wrap-anywhere text-sm text-muted-foreground">@{user.username}</p>
           </div>
         </div>
 
@@ -218,22 +266,29 @@ export default function ProfileScreen({ user, onBack }: ProfileScreenProps) {
               autoComplete="name"
               maxLength={60}
               required
-              readOnly={updateProfile.isPending}
+              readOnly={busy}
               aria-invalid={nameError ? true : undefined}
-              aria-describedby={nameError ? nameErrorId : undefined}
+              aria-describedby={nameError ? nameErrorId : nameHintId}
             />
             {nameError ? (
               <p id={nameErrorId} role="alert" className="text-sm text-destructive">
                 {nameError}
               </p>
-            ) : null}
+            ) : (
+              <p id={nameHintId} className="text-xs text-muted-foreground">
+                1–60 characters.
+              </p>
+            )}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="submit" disabled={updateProfile.isPending}>
+            <Button
+              type="submit"
+              disabled={busy || displayName.trim() === user.displayName}
+            >
               Save changes
             </Button>
             {updateProfile.isPending || nameStatus ? (
-              <p role="status" className="text-sm text-muted-foreground">
+              <p role="status" aria-live="off" className="text-sm text-muted-foreground">
                 {updateProfile.isPending ? 'Saving…' : nameStatus}
               </p>
             ) : null}
@@ -250,18 +305,44 @@ export default function ProfileScreen({ user, onBack }: ProfileScreenProps) {
             <label htmlFor={fileId} className="text-sm font-medium text-foreground">
               Avatar image
             </label>
-            <Input
-              ref={fileInputRef}
-              id={fileId}
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              onChange={(event) => handleFileChange(event.target.files?.[0] ?? null)}
-              aria-invalid={avatarError ? true : undefined}
-              aria-describedby={
-                avatarError ? `${fileHintId} ${avatarErrorId}` : fileHintId
-              }
-              className="h-auto cursor-pointer py-1.5 file:mr-3 file:rounded-sm file:border-0 file:bg-muted file:px-2 file:py-1 file:text-sm file:font-medium file:text-foreground hover:file:bg-accent"
-            />
+            <div className="flex min-w-0 items-center gap-2">
+              <input
+                ref={fileInputRef}
+                id={fileId}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={(event) => handleFileChange(event.target.files?.[0] ?? null)}
+                disabled={busy}
+                aria-invalid={avatarError ? true : undefined}
+                aria-describedby={
+                  avatarError ? `${fileHintId} ${avatarErrorId}` : fileHintId
+                }
+                className="peer sr-only"
+              />
+              <span
+                aria-hidden="true"
+                onClick={() => {
+                  if (!busy) {
+                    fileInputRef.current?.click()
+                  }
+                }}
+                className={cn(
+                  'inline-flex h-8 shrink-0 items-center justify-center rounded-md border bg-background px-3 text-sm font-medium text-foreground transition-colors duration-fast ease-standard peer-focus-visible:border-ring peer-focus-visible:ring-3 peer-focus-visible:ring-ring',
+                  avatarError ? 'border-destructive' : 'border-border',
+                  busy
+                    ? 'pointer-events-none opacity-60'
+                    : 'cursor-pointer hover:bg-muted',
+                )}
+              >
+                Choose image
+              </span>
+              <span
+                className="min-w-0 flex-1 truncate text-sm text-muted-foreground"
+                title={avatarFile?.name}
+              >
+                {avatarFile?.name ?? 'No image chosen'}
+              </span>
+            </div>
             <p id={fileHintId} className="text-xs text-muted-foreground">
               PNG, JPEG or WebP, up to 2 MB.
             </p>
@@ -275,7 +356,7 @@ export default function ProfileScreen({ user, onBack }: ProfileScreenProps) {
             <Button
               type="submit"
               variant="outline"
-              disabled={!avatarFile || avatarBusy}
+              disabled={!avatarFile || avatarFileInvalid || busy}
             >
               <Upload aria-hidden="true" />
               Upload avatar
@@ -284,8 +365,8 @@ export default function ProfileScreen({ user, onBack }: ProfileScreenProps) {
               <Button
                 type="button"
                 variant="ghost"
-                className="text-destructive hover:bg-transparent active:bg-destructive/10"
-                disabled={avatarBusy}
+                className="text-destructive hover:bg-muted hover:text-destructive active:bg-destructive/10"
+                disabled={busy}
                 onClick={handleRemoveAvatar}
               >
                 <Trash2 aria-hidden="true" />
@@ -294,7 +375,7 @@ export default function ProfileScreen({ user, onBack }: ProfileScreenProps) {
             ) : null}
           </div>
           {avatarBusy || avatarStatus ? (
-            <p role="status" className="text-sm text-muted-foreground">
+            <p role="status" aria-live="off" className="text-sm text-muted-foreground">
               {uploadAvatar.isPending
                 ? 'Uploading…'
                 : removeAvatar.isPending

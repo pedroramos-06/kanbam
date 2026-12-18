@@ -53,7 +53,14 @@ export function getMe(): Promise<User> {
 }
 
 export function useMe() {
-  return useQuery<User | null>({ queryKey: meQueryKey, queryFn: getMe, retry: false })
+  return useQuery<User | null>({
+    queryKey: meQueryKey,
+    queryFn: getMe,
+    retry: false,
+    // A replaced avatar keeps the same avatarUrl, so the user object must not be
+    // structurally shared away before observers (header/profile) re-render.
+    structuralSharing: false,
+  })
 }
 
 export function useSignup() {

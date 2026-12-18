@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { resetAvatarRevisions } from './lib/avatar'
 import App from './App'
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -60,6 +61,7 @@ describe('App', () => {
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
+    resetAvatarRevisions()
   })
 
   it('renders the application heading and the board list when authenticated', async () => {
@@ -513,6 +515,46 @@ describe('App', () => {
       const headerProfile = screen.getByRole('button', { name: 'Profile: Pedro' })
       expect(within(headerProfile).getByRole('img', { name: 'Pedro avatar' })).toHaveTextContent(
         'PE',
+      )
+    })
+  })
+
+  it('refreshes the header image when an uploaded avatar is replaced', async () => {
+    const withAvatar = { ...me, avatarUrl: '/api/users/7/avatar' }
+    const fetchMock = vi.fn().mockImplementation((path: string, init?: RequestInit) => {
+      const method = init?.method ?? 'GET'
+      if (path === '/api/auth/me') {
+        return Promise.resolve(jsonResponse({ ...withAvatar }))
+      }
+      if (path === '/api/users/me/avatar' && method === 'PUT') {
+        return Promise.resolve(jsonResponse({ ...withAvatar }))
+      }
+      return Promise.resolve(jsonResponse([]))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(<App />)
+
+    const headerProfile = await screen.findByRole('button', { name: 'Profile: Pedro' })
+    expect(within(headerProfile).getByRole('img', { name: 'Pedro avatar' })).toHaveAttribute(
+      'src',
+      '/api/users/7/avatar',
+    )
+    fireEvent.click(headerProfile)
+    await screen.findByRole('heading', { name: 'Profile' })
+    fireEvent.change(screen.getByLabelText('Avatar image'), {
+      target: {
+        files: [new File(['png'], 'replacement.png', { type: 'image/png' })],
+      },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Upload avatar' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Avatar updated.')
+    await waitFor(() => {
+      const profileControl = screen.getByRole('button', { name: 'Profile: Pedro' })
+      expect(within(profileControl).getByRole('img', { name: 'Pedro avatar' })).toHaveAttribute(
+        'src',
+        '/api/users/7/avatar?v=1',
       )
     })
   })

@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { getMe, meQueryKey } from '../../api/auth'
 import type { User } from '../../api/types'
+import { resetAvatarRevisions } from '../../lib/avatar'
 import ProfileScreen from './ProfileScreen'
 
 const user: User = {
@@ -67,6 +68,7 @@ describe('ProfileScreen', () => {
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()
+    resetAvatarRevisions()
   })
 
   it('shows the display name, username, initials and labelled back control', () => {
@@ -399,5 +401,264 @@ describe('ProfileScreen', () => {
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Remove avatar' })).not.toBeInTheDocument(),
     )
+  })
+
+  it('shows the display-name rule hint and enables saving only when the trimmed name changes', () => {
+    renderProfile()
+
+    expect(screen.getByText('1–60 characters.')).toBeInTheDocument()
+    const save = screen.getByRole('button', { name: 'Save changes' })
+    expect(save).toBeDisabled()
+
+    const input = screen.getByLabelText('Display name')
+    fireEvent.change(input, { target: { value: '  Pedro Ramos  ' } })
+    expect(save).toBeDisabled()
+
+    fireEvent.change(input, { target: { value: 'Pedro R.' } })
+    expect(save).toBeEnabled()
+
+    fireEvent.change(input, { target: { value: 'Pedro Ramos' } })
+    expect(save).toBeDisabled()
+  })
+
+  it('replaces an uploaded avatar with a cache-busted image URL', async () => {
+    const updated = { ...user, avatarUrl: '/api/users/7/avatar' }
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, updated))
+    vi.stubGlobal('fetch', fetchMock)
+    renderProfile({ avatarUrl: '/api/users/7/avatar' })
+
+    expect(screen.getByRole('img', { name: 'Pedro Ramos avatar' })).toHaveAttribute(
+      'src',
+      '/api/users/7/avatar',
+    )
+
+    const input = screen.getByLabelText('Avatar image')
+    fireEvent.change(input, { target: { files: [pngFile('replacement.png')] } })
+    fireEvent.click(screen.getByRole('button', { name: 'Upload avatar' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Avatar updated.')
+    await waitFor(() => {
+      const image = screen.getByRole('img', { name: 'Pedro Ramos avatar' })
+      expect(image.getAttribute('src')).toMatch(/^\/api\/users\/7\/avatar\?v=\d+$/)
+    })
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('validates the avatar file as soon as it is chosen and blocks upload until it is valid', () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    renderProfile()
+
+    const input = screen.getByLabelText('Avatar image')
+    const upload = screen.getByRole('button', { name: 'Upload avatar' })
+
+    fireEvent.change(input, {
+      target: { files: [new File(['gif'], 'avatar.gif', { type: 'image/gif' })] },
+    })
+    expect(screen.getByRole('alert')).toHaveTextContent('Choose a PNG, JPEG or WebP image.')
+    expect(upload).toBeDisabled()
+    expect(screen.getByText('avatar.gif')).toBeInTheDocument()
+
+    fireEvent.change(input, { target: { files: [pngFile('ok.png')] } })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByText('ok.png')).toBeInTheDocument()
+    expect(upload).toBeEnabled()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('asks for an image when the avatar form is submitted without a file', () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    renderProfile()
+
+    const input = screen.getByLabelText('Avatar image')
+    fireEvent.submit(input.closest('form') as HTMLFormElement)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Choose an image to upload.')
+    expect(input).toHaveFocus()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('clears a chosen file after removing the avatar and focuses the file input', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, user))
+    vi.stubGlobal('fetch', fetchMock)
+    renderProfile({ avatarUrl: '/api/users/7/avatar' })
+
+    const input = screen.getByLabelText('Avatar image')
+    fireEvent.change(input, { target: { files: [pngFile('pending.png')] } })
+    expect(screen.getByRole('button', { name: 'Upload avatar' })).toBeEnabled()
+    fireEvent.click(screen.getByRole('button', { name: 'Remove avatar' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Avatar removed.')
+    await waitFor(() => expect(input).toHaveValue(''))
+    expect(screen.getByRole('button', { name: 'Upload avatar' })).toBeDisabled()
+    expect(input).toHaveFocus()
+    expect(screen.getByText('No image chosen')).toBeInTheDocument()
+  })
+
+  it('serializes display-name and avatar mutations and ignores duplicate submissions', async () => {
+    let resolveUpload: (response: Response) => void = () => {}
+    let resolveSave: (response: Response) => void = () => {}
+    const fetchMock = vi
+      .fn()
+      .mockReturnValueOnce(
+        new Promise<Response>((resolve) => {
+          resolveUpload = resolve
+        }),
+      )
+      .mockReturnValueOnce(
+        new Promise<Response>((resolve) => {
+          resolveSave = resolve
+        }),
+      )
+    vi.stubGlobal('fetch', fetchMock)
+    renderProfile()
+
+    const nameInput = screen.getByLabelText('Display name')
+    const fileInput = screen.getByLabelText('Avatar image')
+    const avatarForm = fileInput.closest('form') as HTMLFormElement
+    const nameForm = nameInput.closest('form') as HTMLFormElement
+    fireEvent.change(nameInput, { target: { value: 'Ada' } })
+    fireEvent.change(fileInput, { target: { files: [pngFile()] } })
+    fireEvent.click(screen.getByRole('button', { name: 'Upload avatar' }))
+
+    expect(screen.getByRole('status')).toHaveTextContent('Uploading…')
+    expect(fileInput).toBeDisabled()
+    expect(nameInput).toHaveAttribute('readonly')
+    expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled()
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1))
+    fireEvent.submit(avatarForm)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+
+    resolveUpload(jsonResponse(200, { ...user, avatarUrl: '/api/users/7/avatar' }))
+    await screen.findByRole('button', { name: 'Remove avatar' })
+    await waitFor(() => expect(fileInput).toBeEnabled())
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Saving…')
+    expect(fileInput).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Remove avatar' })).toBeDisabled()
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2))
+    fireEvent.submit(nameForm)
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+
+    resolveSave(jsonResponse(200, { ...user, displayName: 'Ada', avatarUrl: '/api/users/7/avatar' }))
+    expect(await screen.findByRole('status')).toHaveTextContent('Display name saved.')
+  })
+
+  it('keeps one persistent polite live region updated with the current status', async () => {
+    let resolveFetch: (response: Response) => void = () => {}
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockReturnValue(
+        new Promise<Response>((resolve) => {
+          resolveFetch = resolve
+        }),
+      ),
+    )
+    renderProfile()
+
+    const liveRegion = document.querySelector('[aria-live="polite"]')
+    expect(liveRegion).toBeInTheDocument()
+    expect(liveRegion).toHaveTextContent('')
+
+    fireEvent.change(screen.getByLabelText('Display name'), { target: { value: 'Ada' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+    expect(liveRegion).toHaveTextContent('Saving display name.')
+    expect(screen.getByRole('status')).toHaveTextContent('Saving…')
+
+    resolveFetch(jsonResponse(200, { ...user, displayName: 'Ada' }))
+    await waitFor(() => expect(liveRegion).toHaveTextContent('Display name saved.'))
+  })
+
+  it('renders long unbroken names and usernames without losing the text', () => {
+    const longName = 'MaximilianaAlexandraFeatherstonehaughTheThirdSixtyCharacters'
+    const longUsername = 'avery_long_username_thirty_ch'
+    renderProfile({ displayName: longName, username: longUsername })
+
+    expect(screen.getByText(longName)).toBeInTheDocument()
+    expect(screen.getByText(`@${longUsername}`)).toBeInTheDocument()
+  })
+
+  it('shows server validation detail when the error is not the display-name rule', async () => {
+    const message = 'Malformed or invalid request value'
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        jsonResponse(400, { status: 400, code: 'VALIDATION_FAILED', message }),
+      ),
+    )
+    renderProfile()
+
+    fireEvent.change(screen.getByLabelText('Display name'), { target: { value: 'Ada' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(message)
+  })
+
+  it('clears the avatar error and chosen file when the selection is cleared', () => {
+    renderProfile()
+
+    const input = screen.getByLabelText('Avatar image')
+    fireEvent.change(input, {
+      target: { files: [new File(['gif'], 'avatar.gif', { type: 'image/gif' })] },
+    })
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+
+    fireEvent.change(input, { target: { files: [] } })
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByText('No image chosen')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Upload avatar' })).toBeDisabled()
+  })
+
+  it('revalidates an invalid file if the avatar form is submitted directly', () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    renderProfile()
+
+    const input = screen.getByLabelText('Avatar image')
+    fireEvent.change(input, {
+      target: { files: [new File(['gif'], 'avatar.gif', { type: 'image/gif' })] },
+    })
+    fireEvent.submit(input.closest('form') as HTMLFormElement)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Choose a PNG, JPEG or WebP image.')
+    expect(input).toHaveFocus()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('opens the file picker from the Choose image control', () => {
+    renderProfile()
+
+    const input = screen.getByLabelText('Avatar image')
+    const clickSpy = vi.spyOn(input, 'click').mockImplementation(() => {})
+    fireEvent.click(screen.getByText('Choose image'))
+
+    expect(clickSpy).toHaveBeenCalledTimes(1)
+    clickSpy.mockRestore()
+  })
+
+  it('ignores file changes while an avatar upload is in flight', async () => {
+    let resolveUpload: (response: Response) => void = () => {}
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockReturnValue(
+        new Promise<Response>((resolve) => {
+          resolveUpload = resolve
+        }),
+      ),
+    )
+    renderProfile()
+
+    const input = screen.getByLabelText('Avatar image')
+    fireEvent.change(input, { target: { files: [pngFile('first.png')] } })
+    fireEvent.click(screen.getByRole('button', { name: 'Upload avatar' }))
+    await waitFor(() => expect(input).toBeDisabled())
+
+    fireEvent.change(input, { target: { files: [pngFile('second.png')] } })
+    expect(screen.getByText('first.png')).toBeInTheDocument()
+
+    resolveUpload(jsonResponse(200, { ...user, avatarUrl: '/api/users/7/avatar' }))
+    expect(await screen.findByRole('status')).toHaveTextContent('Avatar updated.')
   })
 })

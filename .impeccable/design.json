@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-18T17:57:42Z",
+  "generatedAt": "2026-12-18T19:05:38Z",
   "title": "Design System: Kanban",
   "extensions": {
     "colorMeta": {
@@ -39,7 +39,31 @@
       "priority-high-light": { "role": "semantic", "displayName": "Priority High (light)", "canonical": "#c2410c", "tonalRamp": ["#300000", "#580000", "#810800", "#a82800", "#ca4b1c", "#e7714a", "#fe9979", "#ffc2a9"] },
       "priority-high-dark": { "role": "semantic", "displayName": "Priority High (dark)", "canonical": "#f97316", "tonalRamp": ["#310000", "#590000", "#820600", "#a92800", "#cc4b00", "#e97128", "#ff9a65", "#ffc39c"] },
       "priority-urgent-light": { "role": "semantic", "displayName": "Priority Urgent (light)", "canonical": "#9333ea", "tonalRamp": ["#200042", "#3e0072", "#5d00a2", "#7c07ce", "#993ef1", "#b56aff", "#cf96ff", "#e9c1ff"] },
-      "priority-urgent-dark": { "role": "semantic", "displayName": "Priority Urgent (dark)", "canonical": "#c084fc", "tonalRamp": ["#1c0032", "#39095b", "#571f84", "#7639aa", "#9458cb", "#b07be6", "#cca1fa", "#e7c8ff"] }
+      "priority-urgent-dark": { "role": "semantic", "displayName": "Priority Urgent (dark)", "canonical": "#c084fc", "tonalRamp": ["#1c0032", "#39095b", "#571f84", "#7639aa", "#9458cb", "#b07be6", "#cca1fa", "#e7c8ff"] },
+      "avatar-blue-light": { "role": "identity", "displayName": "Avatar Blue (light)", "canonical": "#dbeafe", "tonalRamp": ["#1c2530", "#253c5b", "#24528e", "#1b66cb", "#217df8", "#519afa", "#83b7fc", "#b5d4fd"] },
+      "avatar-blue-ink-light": { "role": "identity", "displayName": "Avatar Blue Ink (light)", "canonical": "#1e3a8a", "tonalRamp": ["#20232d", "#2d3752", "#35487d", "#3756af", "#4369d5", "#6c8adf", "#96ace8", "#c0cdf1"] },
+      "avatar-blue-dark": { "role": "identity", "displayName": "Avatar Blue (dark)", "canonical": "#1b2a47", "tonalRamp": ["#22252b", "#333c4d", "#405172", "#49659c", "#597cbf", "#7e99ce", "#a3b6dc", "#c8d3ea"] },
+      "avatar-blue-ink-dark": { "role": "identity", "displayName": "Avatar Blue Ink (dark)", "canonical": "#bfd3ff", "tonalRamp": ["#1c2231", "#23355c", "#214491", "#1650d0", "#1b62fe", "#4d84ff", "#80a7ff", "#b3caff"] },
+      "avatar-teal-light": { "role": "identity", "displayName": "Avatar Teal (light)", "canonical": "#ccfbf1", "tonalRamp": ["#1d2f2b", "#27584e", "#298975", "#23c2a0", "#2bedc4", "#59f2d2", "#89f6df", "#b8f9ec"] },
+      "avatar-teal-ink-light": { "role": "identity", "displayName": "Avatar Teal Ink (light)", "canonical": "#115e59", "tonalRamp": ["#1f2d2c", "#2c5451", "#32807b", "#32b3ab", "#3ddbd1", "#68e4dc", "#93ebe6", "#bef3f0"] },
+      "avatar-teal-dark": { "role": "identity", "displayName": "Avatar Teal (dark)", "canonical": "#123330", "tonalRamp": ["#212b2a", "#324d4b", "#3e746f", "#469f97", "#56c3b9", "#7bd0c9", "#a1ded8", "#c6ebe8"] },
+      "avatar-teal-ink-dark": { "role": "identity", "displayName": "Avatar Teal Ink (dark)", "canonical": "#99f6e4", "tonalRamp": ["#1e2f2c", "#28584e", "#2a8876", "#25c1a2", "#2debc7", "#5bf1d4", "#8af5e0", "#b9f9ec"] },
+      "avatar-green-light": { "role": "identity", "displayName": "Avatar Green (light)", "canonical": "#dcfce7", "tonalRamp": ["#1e2f24", "#285838", "#2a894a", "#24c15a", "#2dec6e", "#5bf18e", "#8af5ae", "#b9f9cf"] },
+      "avatar-green-ink-light": { "role": "identity", "displayName": "Avatar Green Ink (light)", "canonical": "#166534", "tonalRamp": ["#202d25", "#2d523b", "#357d51", "#37ae64", "#43d57b", "#6cdf98", "#96e8b5", "#c0f1d3"] },
+      "avatar-green-dark": { "role": "identity", "displayName": "Avatar Green (dark)", "canonical": "#142e1f", "tonalRamp": ["#222a26", "#344b3e", "#436f56", "#4e976d", "#5fb985", "#83c9a0", "#a6d8bb", "#cae8d6"] },
+      "avatar-green-ink-dark": { "role": "identity", "displayName": "Avatar Green Ink (dark)", "canonical": "#86efac", "tonalRamp": ["#1e2e24", "#2a563a", "#2e844d", "#2cba5f", "#35e374", "#61ea93", "#8ef0b2", "#bbf6d1"] },
+      "avatar-rose-light": { "role": "identity", "displayName": "Avatar Rose (light)", "canonical": "#ffe4e6", "tonalRamp": ["#311c1d", "#5c2327", "#912129", "#d01624", "#fe1b2b", "#ff4d5a", "#ff8089", "#ffb3b8"] },
+      "avatar-rose-ink-light": { "role": "identity", "displayName": "Avatar Rose Ink (light)", "canonical": "#9f1239", "tonalRamp": ["#2e1e23", "#572936", "#862c45", "#bd2952", "#e73264", "#ed5f86", "#f28ca9", "#f7bacb"] },
+      "avatar-rose-dark": { "role": "identity", "displayName": "Avatar Rose (dark)", "canonical": "#351a22", "tonalRamp": ["#2a2325", "#4a363c", "#6c4651", "#935366", "#b3657c", "#c48799", "#d5a9b6", "#e6ccd3"] },
+      "avatar-rose-ink-dark": { "role": "identity", "displayName": "Avatar Rose Ink (dark)", "canonical": "#fda4af", "tonalRamp": ["#301c1f", "#5b242b", "#8f2331", "#cc1a30", "#f9203a", "#fb5065", "#fc8291", "#fdb4bd"] },
+      "avatar-indigo-light": { "role": "identity", "displayName": "Avatar Indigo (light)", "canonical": "#e0e7ff", "tonalRamp": ["#1c2131", "#23305c", "#213a91", "#1640d0", "#1b4efe", "#4d75ff", "#809cff", "#b3c4ff"] },
+      "avatar-indigo-ink-light": { "role": "identity", "displayName": "Avatar Indigo Ink (light)", "canonical": "#3730a3", "tonalRamp": ["#21212c", "#32304f", "#3e3b78", "#4640a5", "#564eca", "#7b75d6", "#a19de2", "#c6c4ee"] },
+      "avatar-indigo-dark": { "role": "identity", "displayName": "Avatar Indigo (dark)", "canonical": "#1e2346", "tonalRamp": ["#22232a", "#34374b", "#434870", "#4e5798", "#5f6aba", "#828bc9", "#a6acd9", "#c9cde8"] },
+      "avatar-indigo-ink-dark": { "role": "identity", "displayName": "Avatar Indigo Ink (dark)", "canonical": "#c7d2fe", "tonalRamp": ["#1c2030", "#242f5b", "#233990", "#193dcc", "#1f4afa", "#5072fc", "#829afd", "#b4c3fe"] },
+      "avatar-sand-light": { "role": "identity", "displayName": "Avatar Sand (light)", "canonical": "#f5ecd4", "tonalRamp": ["#2d2920", "#52482e", "#7c6936", "#ad8d39", "#d3ac46", "#ddbf6e", "#e7d198", "#f1e4c1"] },
+      "avatar-sand-ink-light": { "role": "identity", "displayName": "Avatar Sand Ink (light)", "canonical": "#6b4e16", "tonalRamp": ["#2d281f", "#53462d", "#7e6534", "#b08636", "#d7a441", "#e1b86b", "#e9cd95", "#f2e1c0"] },
+      "avatar-sand-dark": { "role": "identity", "displayName": "Avatar Sand (dark)", "canonical": "#2d2617", "tonalRamp": ["#2a2723", "#494336", "#6b6047", "#917e55", "#b19a67", "#c3b089", "#d4c7ab", "#e5ddcc"] },
+      "avatar-sand-ink-dark": { "role": "identity", "displayName": "Avatar Sand Ink (dark)", "canonical": "#e6cc8f", "tonalRamp": ["#2d2920", "#52472e", "#7d6836", "#ae8a38", "#d4a944", "#debd6d", "#e8d097", "#f1e3c0"] }
     },
     "typographyMeta": {
       "heading": { "displayName": "Heading", "purpose": "App title and board name." },
@@ -121,9 +145,23 @@
     {
       "name": "Header Identity Control",
       "kind": "custom",
-      "description": "Bordered profile chip with initials avatar and truncated display name, paired with the Log out ghost button and Theme trigger in one right-aligned header cluster.",
-      "html": "<div class=\"ds-header-right\"><button class=\"ds-profile\" aria-label=\"Profile: Pedro Ramos\" aria-current=\"page\"><span class=\"ds-avatar\" aria-hidden=\"true\">PR</span><span class=\"ds-profile-name\">Pedro Ramos</span></button><button class=\"ds-logout\">Log out</button><button class=\"ds-theme\" aria-label=\"Theme\">&#9680;</button></div>",
-      "css": ".ds-header-right { display: flex; align-items: center; gap: 4px; font-family: var(--font-sans); } .ds-profile { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--card); color: var(--foreground); font-family: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; } .ds-profile[aria-current=\"page\"] { background: var(--muted); } .ds-profile:hover { background: var(--muted); } .ds-profile:focus-visible, .ds-logout:focus-visible, .ds-theme:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); } .ds-avatar { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 9999px; background: var(--muted); color: var(--muted-foreground); font-size: 0.75rem; font-weight: 500; } .ds-profile-name { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-logout { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--foreground); font-family: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; } .ds-logout:hover { background: var(--muted); } .ds-theme { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--foreground); cursor: pointer; } .ds-theme:hover { background: var(--muted); }"
+      "description": "Bordered profile chip with the 24px shared Avatar and truncated display name, paired with the Log out ghost button and Theme trigger in one right-aligned header cluster.",
+      "html": "<div class=\"ds-header-right\"><button class=\"ds-profile\" aria-label=\"Profile: Pedro Ramos\" aria-current=\"page\"><span class=\"ds-avatar\" role=\"img\" aria-label=\"Pedro Ramos avatar\">PR</span><span class=\"ds-profile-name\">Pedro Ramos</span></button><button class=\"ds-logout\">Log out</button><button class=\"ds-theme\" aria-label=\"Theme\">&#9680;</button></div>",
+      "css": ".ds-header-right { display: flex; align-items: center; gap: 4px; font-family: var(--font-sans); } .ds-profile { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--card); color: var(--foreground); font-family: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; } .ds-profile[aria-current=\"page\"] { background: var(--muted); } .ds-profile:hover { background: var(--muted); } .ds-profile:focus-visible, .ds-logout:focus-visible, .ds-theme:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ring); } .ds-avatar { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border: 1px solid var(--border); border-radius: 9999px; background: var(--avatar-2); color: var(--avatar-2-foreground); font-size: 0.75rem; font-weight: 500; } .ds-profile-name { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ds-logout { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--foreground); font-family: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; } .ds-logout:hover { background: var(--muted); } .ds-theme { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--foreground); cursor: pointer; } .ds-theme:hover { background: var(--muted); }"
+    },
+    {
+      "name": "Avatar",
+      "kind": "custom",
+      "description": "One shared circular avatar: uploaded image or 1–2 initials on a deterministic identity tone, with an accessible name.",
+      "html": "<span class=\"ds-avatar-lg\" role=\"img\" aria-label=\"Pedro Ramos avatar\">PR</span>",
+      "css": ".ds-avatar-lg { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; flex: none; border: 1px solid var(--border); border-radius: 9999px; background: var(--avatar-2); color: var(--avatar-2-foreground); font-family: var(--font-sans); font-size: 1.5rem; font-weight: 500; line-height: 2rem; user-select: none; }"
+    },
+    {
+      "name": "Profile Panel",
+      "kind": "card",
+      "description": "Profile screen panel: 64px Avatar, wrapping display name, read-only @username, display-name form and avatar upload/remove form.",
+      "html": "<section class=\"ds-profile-screen\"><h2 class=\"ds-profile-heading\">Profile</h2><div class=\"ds-profile-panel\"><div class=\"ds-profile-identity\"><span class=\"ds-avatar-lg\" role=\"img\" aria-label=\"Pedro Ramos avatar\">PR</span><div><p class=\"ds-profile-name-full\">Pedro Ramos</p><p class=\"ds-profile-username\">@pedro_review</p></div></div><label class=\"ds-profile-label\">Display name</label><input class=\"ds-profile-input\" value=\"Pedro Ramos\"><p class=\"ds-profile-hint\">1–60 characters.</p><div class=\"ds-profile-actions\"><button class=\"ds-profile-save\">Save changes</button></div><label class=\"ds-profile-label\">Avatar image</label><div class=\"ds-profile-actions\"><span class=\"ds-profile-file\">Choose image</span><span class=\"ds-profile-hint\">No image chosen</span></div><p class=\"ds-profile-hint\">PNG, JPEG or WebP, up to 2 MB.</p><div class=\"ds-profile-actions\"><button class=\"ds-profile-upload\">Upload avatar</button><button class=\"ds-profile-remove\">Remove avatar</button></div></div></section>",
+      "css": ".ds-profile-screen { max-width: 448px; font-family: var(--font-sans); } .ds-profile-heading { margin: 0; font-size: 1.5rem; font-weight: 600; line-height: 2rem; letter-spacing: -0.025em; color: var(--foreground); } .ds-profile-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 16px; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--card); color: var(--card-foreground); box-shadow: var(--shadow-card); } .ds-profile-identity { display: flex; align-items: center; gap: 16px; min-width: 0; } .ds-profile-name-full { margin: 0; font-size: 1rem; font-weight: 500; line-height: 1.5rem; overflow-wrap: anywhere; } .ds-profile-username { margin: 0; font-size: 0.875rem; line-height: 1.25rem; color: var(--muted-foreground); overflow-wrap: anywhere; } .ds-profile-label { display: block; margin-bottom: 4px; font-size: 0.875rem; font-weight: 500; color: var(--foreground); } .ds-profile-input { box-sizing: border-box; width: 100%; height: 32px; padding: 6px 12px; border: 1px solid var(--input); border-radius: var(--radius-control); background: var(--background); color: var(--foreground); font-family: inherit; font-size: 0.875rem; } .ds-profile-input:focus-visible, .ds-profile-file:focus-visible { border-color: var(--ring); outline: none; box-shadow: 0 0 0 3px var(--ring); } .ds-profile-hint { margin: 4px 0 0; font-size: 0.75rem; line-height: 1rem; color: var(--muted-foreground); } .ds-profile-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; } .ds-profile-save { height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-control); background: var(--primary); color: var(--primary-foreground); font-family: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; } .ds-profile-file { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--background); color: var(--foreground); font-size: 0.875rem; font-weight: 500; cursor: pointer; } .ds-profile-upload { height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--background); color: var(--foreground); font-family: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; } .ds-profile-remove { height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--destructive); font-family: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; } .ds-profile-remove:hover { background: var(--muted); }"
     }
   ],
   "narrative": {
@@ -136,9 +174,11 @@
       "The priority ladder is blue → mustard → orange → purple, carried by the dot while the word stays.",
       "Both themes ship; System, Light and Dark are all first-class.",
       "State is never colour alone; every mark carries text or an icon.",
+      "Avatars use one shared component: the uploaded image, or 1–2 initials on a quiet identity tone from a stable user-id hash.",
       "The capacity meter is the only signature move; it does not grow into decoration."
     ],
     "rules": [
+      { "name": "The Initials Rule", "body": "Avatar tones are identity, never state. The shared Avatar shows the uploaded image or 1–2 initials (fallback username, `?` when blank) on a tone from the user-id hash; the accessible name always carries the person's name. Never use an avatar tone to signal priority, capacity or error.", "section": "colors" },
       { "name": "The One Accent Rule", "body": "Signal Blue is the only action accent. Its rarity is what makes it read as an action, not decoration. It is also the quietest priority dot: the badge's dot-plus-word shape and the capacity meter's weight keep the hue from turning into a second action colour.", "section": "colors" },
       { "name": "The Amber Means Capacity Rule", "body": "Amber is reserved for full columns, overdue dates, and the `medium` priority dot. Each of those states always carries its own word (`Full`, `Overdue`, `medium`), so the shared hue never has to be decoded on its own. Red never stands in for capacity.", "section": "colors" },
       { "name": "The One Voice Rule", "body": "One typeface, no display face, no monospace costume. Emphasis comes from weight and size, never from a second family.", "section": "typography" },
@@ -153,6 +193,7 @@
       "Do make every action reachable by keyboard with a visible focus ring and an accessible name.",
       "Do keep auth and header inside the standing shell: title left, identity and theme grouped right, same panel and control tokens; move focus to the destination heading or first invalid field after a view or error transition.",
       "Do write auth errors as human sentence-case copy and map server field errors to the field they name.",
+      "Do render every avatar through the shared Avatar component with its initials/identity-tone fallback and accessible name.",
       "Do self-host assets; first paint makes no third-party requests."
     ],
     "donts": [
@@ -164,6 +205,7 @@
       "Don't style an over-limit or soft-warning state. It does not exist in this product.",
       "Don't hide an action behind hover alone; every affordance is labelled and keyboard-reachable.",
       "Don't let a selected auth mode rely on a subtle shade alone; pair the primary ring with a check icon in both themes.",
+      "Don't use avatar identity tones for priority, capacity or error state, or hide the person's name behind colour alone.",
       "Don't use an icon-only control where a verb fits, such as the profile screen's Back to boards action."
     ]
   }
