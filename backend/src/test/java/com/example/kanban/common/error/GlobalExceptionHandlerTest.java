@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.kanban.security.SecurityConfig;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.assertj.core.api.Assertions;
@@ -27,7 +28,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @WebMvcTest(controllers = GlobalExceptionHandlerTest.TestErrorController.class)
-@Import(GlobalExceptionHandlerTest.TestErrorController.class)
+@Import({ GlobalExceptionHandlerTest.TestErrorController.class, SecurityConfig.class })
 class GlobalExceptionHandlerTest {
 
     @Autowired
@@ -37,8 +38,10 @@ class GlobalExceptionHandlerTest {
     @EnumSource(ErrorCode.class)
     void errorCodesCarryTheSpecHttpStatuses(ErrorCode code) {
         HttpStatus expected = switch (code) {
-            case WIP_LIMIT_EXCEEDED, LIMIT_BELOW_CARD_COUNT, REORDER_NOT_ALLOWED_WHILE_SORTED -> HttpStatus.CONFLICT;
+            case WIP_LIMIT_EXCEEDED, LIMIT_BELOW_CARD_COUNT, REORDER_NOT_ALLOWED_WHILE_SORTED, USERNAME_TAKEN, ALREADY_MEMBER -> HttpStatus.CONFLICT;
+            case UNAUTHENTICATED, INVALID_CREDENTIALS -> HttpStatus.UNAUTHORIZED;
             case VALIDATION_FAILED -> HttpStatus.BAD_REQUEST;
+            case FORBIDDEN -> HttpStatus.FORBIDDEN;
             case NOT_FOUND -> HttpStatus.NOT_FOUND;
         };
 

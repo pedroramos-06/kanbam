@@ -309,6 +309,11 @@ describe('BoardView', () => {
     expect(deleteCall?.[0]).toBe('/api/cards/1')
     const boardCalls = fetchMock.mock.calls.filter(([path]) => path === '/api/boards/1')
     expect(boardCalls).toHaveLength(2)
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole('heading', { level: 3, name: 'In Progress' }),
+      ),
+    )
   })
 
   it('shows the server message and re-syncs when the card is already gone', async () => {
@@ -466,6 +471,11 @@ describe('BoardView', () => {
     )
     expect(deleteCall?.[0]).toBe('/api/columns/12')
     expect(fetchMock.mock.calls.filter(([path]) => path === '/api/boards/1')).toHaveLength(2)
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole('region', { name: 'Board columns' }),
+      ),
+    )
   })
 
   it('puts focus on the lane heading after a card is deleted', async () => {
