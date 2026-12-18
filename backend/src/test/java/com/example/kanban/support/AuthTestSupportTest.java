@@ -36,6 +36,7 @@ class AuthTestSupportTest {
 
     @BeforeEach
     void setUp() {
+        jdbc.update("delete from boards");
         jdbc.update("delete from users");
         auth = new AuthTestSupport(mockMvc, objectMapper);
     }

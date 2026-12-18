@@ -10,6 +10,9 @@ import com.example.kanban.card.CardRepository;
 import com.example.kanban.column.BoardColumn;
 import com.example.kanban.common.error.BusinessException;
 import com.example.kanban.common.error.ErrorCode;
+import com.example.kanban.user.CurrentUser;
+import com.example.kanban.user.User;
+import com.example.kanban.user.UserRepository;
 import java.util.List;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
@@ -22,14 +25,25 @@ public class BoardService {
 
     private final CardRepository cards;
 
-    public BoardService(BoardRepository boards, CardRepository cards) {
+    private final CurrentUser currentUser;
+
+    private final UserRepository users;
+
+    public BoardService(
+            BoardRepository boards,
+            CardRepository cards,
+            CurrentUser currentUser,
+            UserRepository users) {
         this.boards = boards;
         this.cards = cards;
+        this.currentUser = currentUser;
+        this.users = users;
     }
 
     @Transactional
     public BoardResponse create(String name) {
-        Board board = new Board(name);
+        User owner = users.getReferenceById(currentUser.requireId());
+        Board board = new Board(name, owner);
         board.addColumn("To Do", 10);
         board.addColumn("In Progress", 3);
         board.addColumn("Done", 10);

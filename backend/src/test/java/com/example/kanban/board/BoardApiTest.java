@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.example.kanban.support.AuthTestSupport;
 import com.example.kanban.support.AuthTestSupport.AuthSession;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +19,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.orm.jpa.JpaSystemException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
@@ -168,12 +171,15 @@ class BoardApiTest {
                 CREATE TRIGGER fail_on_done BEFORE INSERT ON board_columns
                 FOR EACH ROW CALL 'com.example.kanban.board.FailOnDoneTrigger'
                 """);
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(owner.userId(), null, List.of()));
         try {
             assertThatThrownBy(() -> boardService.create("Atomic board"))
                     .isInstanceOf(JpaSystemException.class)
                     .hasMessageContaining("forced failure while creating the third column");
         }
         finally {
+            SecurityContextHolder.clearContext();
             jdbc.execute("DROP TRIGGER fail_on_done");
         }
 

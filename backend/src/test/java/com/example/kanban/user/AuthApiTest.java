@@ -56,6 +56,7 @@ class AuthApiTest {
 
     @BeforeEach
     void clearUsers() {
+        jdbc.update("delete from boards");
         jdbc.update("delete from users");
     }
 

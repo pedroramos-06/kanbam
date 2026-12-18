@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.example.kanban.card.Card;
 import com.example.kanban.card.Priority;
 import com.example.kanban.column.BoardColumn;
+import com.example.kanban.user.User;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
@@ -16,7 +17,9 @@ import org.junit.jupiter.api.Test;
  */
 class CardViewOrderTest {
 
-    private static final BoardColumn COLUMN = new Board("Board").addColumn("Column", 10);
+    private static final BoardColumn COLUMN = new Board(
+                    "Board", new User("owner", "Owner", "$2a$10$hash"))
+            .addColumn("Column", 10);
 
     @Test
     void customOrdersByPosition() {
