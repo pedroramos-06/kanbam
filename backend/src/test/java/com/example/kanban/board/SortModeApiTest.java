@@ -6,6 +6,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.kanban.support.AuthTestSupport;
+import com.example.kanban.support.AuthTestSupport.AuthSession;
 import com.example.kanban.support.InvariantAssertions;
 import com.example.kanban.support.MockMvcBoardApi;
 import com.example.kanban.support.MockMvcBoardApi.BoardFixture;
@@ -38,12 +40,16 @@ class SortModeApiTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    private AuthSession owner;
+
     private MockMvcBoardApi api;
 
     @BeforeEach
-    void clearBoards() {
+    void setUp() throws Exception {
         jdbc.update("delete from boards");
-        api = new MockMvcBoardApi(mockMvc, objectMapper, jdbc);
+        jdbc.update("delete from users");
+        owner = new AuthTestSupport(mockMvc, objectMapper, jdbc).signUp("owner");
+        api = new MockMvcBoardApi(mockMvc, objectMapper, jdbc, owner);
     }
 
     @Test
@@ -56,10 +62,10 @@ class SortModeApiTest {
                 .andExpect(jsonPath("$.sortMode").value("priority"));
 
         assertThat(storedSortMode(board.id())).isEqualTo("priority");
-        mockMvc.perform(get("/api/boards/{id}", board.id()))
+        mockMvc.perform(owner.authorize(get("/api/boards/{id}", board.id())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sortMode").value("priority"));
-        mockMvc.perform(get("/api/boards"))
+        mockMvc.perform(owner.authorize(get("/api/boards")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].sortMode").value("priority"));
         InvariantAssertions.assertInvariants(jdbc, board.id());
@@ -168,12 +174,12 @@ class SortModeApiTest {
 
         assertThat(storedSortMode(first.id())).isEqualTo("date");
         assertThat(storedSortMode(second.id())).isEqualTo("priority");
-        mockMvc.perform(get("/api/boards/{id}", first.id()))
+        mockMvc.perform(owner.authorize(get("/api/boards/{id}", first.id())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sortMode").value("date"))
                 .andExpect(jsonPath("$.columns[0].cards[*].title")
                         .value(contains("first earlier", "first later")));
-        mockMvc.perform(get("/api/boards/{id}", second.id()))
+        mockMvc.perform(owner.authorize(get("/api/boards/{id}", second.id())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sortMode").value("priority"))
                 .andExpect(jsonPath("$.columns[0].cards[*].title")
@@ -192,7 +198,7 @@ class SortModeApiTest {
         createCard(column, "tie", "2026-12-10", "high");
         setSortMode(board.id(), "date");
 
-        mockMvc.perform(get("/api/boards/{id}", board.id()))
+        mockMvc.perform(owner.authorize(get("/api/boards/{id}", board.id())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sortMode").value("date"))
                 .andExpect(jsonPath("$.columns[0].cards[*].title")
@@ -213,7 +219,7 @@ class SortModeApiTest {
         createCard(column, "high second", null, "high");
         setSortMode(board.id(), "priority");
 
-        mockMvc.perform(get("/api/boards/{id}", board.id()))
+        mockMvc.perform(owner.authorize(get("/api/boards/{id}", board.id())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sortMode").value("priority"))
                 .andExpect(jsonPath("$.columns[0].cards[*].title")
@@ -241,7 +247,7 @@ class SortModeApiTest {
         assertThat(api.positionsInColumn(column)).containsExactly(0, 1, 2, 3);
         assertThat(api.titlesInColumn(column))
                 .containsExactly("first", "second", "third", "fourth");
-        mockMvc.perform(get("/api/boards/{id}", board.id()))
+        mockMvc.perform(owner.authorize(get("/api/boards/{id}", board.id())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.columns[0].cards[*].title")
                         .value(contains("first", "second", "third", "fourth")))
@@ -270,7 +276,7 @@ class SortModeApiTest {
     }
 
     private void readBoard(long boardId) throws Exception {
-        mockMvc.perform(get("/api/boards/{id}", boardId))
+        mockMvc.perform(owner.authorize(get("/api/boards/{id}", boardId)))
                 .andExpect(status().isOk());
     }
 

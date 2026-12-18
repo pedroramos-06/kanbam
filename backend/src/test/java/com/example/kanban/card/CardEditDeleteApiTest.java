@@ -5,6 +5,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.kanban.support.AuthTestSupport;
+import com.example.kanban.support.AuthTestSupport.AuthSession;
 import com.example.kanban.support.InvariantAssertions;
 import com.example.kanban.support.MockMvcBoardApi;
 import com.example.kanban.support.MockMvcBoardApi.BoardFixture;
@@ -39,9 +41,11 @@ class CardEditDeleteApiTest {
     private MockMvcBoardApi api;
 
     @BeforeEach
-    void clearBoards() {
+    void setUp() throws Exception {
         jdbc.update("delete from boards");
-        api = new MockMvcBoardApi(mockMvc, objectMapper, jdbc);
+        jdbc.update("delete from users");
+        AuthSession owner = new AuthTestSupport(mockMvc, objectMapper, jdbc).signUp("owner");
+        api = new MockMvcBoardApi(mockMvc, objectMapper, jdbc, owner);
     }
 
     @Test

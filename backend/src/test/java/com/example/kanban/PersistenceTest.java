@@ -15,14 +15,20 @@ import com.example.kanban.card.Priority;
 import com.example.kanban.column.ColumnDtos.UpdateColumnRequest;
 import com.example.kanban.placement.PlacementService;
 import com.example.kanban.support.InvariantAssertions;
+import com.example.kanban.user.User;
+import com.example.kanban.user.UserRepository;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.List;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 /**
  * PERSIST-1: boards, columns, cards, limits, positions and sort modes survive a
@@ -35,6 +41,11 @@ class PersistenceTest {
     @TempDir
     Path tempDir;
 
+    @AfterEach
+    void clearSecurityContext() {
+        SecurityContextHolder.clearContext();
+    }
+
     @Test
     void everythingSurvivesRestartingTheApplicationOnTheSameFileDatabase() {
         String databaseUrl = "jdbc:h2:file:" + tempDir.resolve("kanban") + ";LOCK_TIMEOUT=10000";
@@ -42,6 +53,7 @@ class PersistenceTest {
         long boardId;
         BoardResponse before;
         try (ConfigurableApplicationContext first = start(databaseUrl)) {
+            authenticate(first);
             boardId = seed(first);
             before = first.getBean(BoardService.class).get(boardId);
             InvariantAssertions.assertInvariants(first.getBean(JdbcTemplate.class), boardId);
@@ -52,9 +64,22 @@ class PersistenceTest {
                 .isRegularFile();
 
         try (ConfigurableApplicationContext second = start(databaseUrl)) {
+            authenticate(second);
             assertStateAfterRestart(second, boardId, before);
             InvariantAssertions.assertInvariants(second.getBean(JdbcTemplate.class), boardId);
         }
+    }
+
+    /**
+     * Sets the security context the service layer reads through {@code CurrentUser}.
+     * The user is created once on the first run and looked up again after the restart.
+     */
+    private static void authenticate(ConfigurableApplicationContext context) {
+        UserRepository users = context.getBean(UserRepository.class);
+        User user = users.findByUsername("owner")
+                .orElseGet(() -> users.saveAndFlush(new User("owner", "Owner", "$2a$10$hash")));
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken(user.getId(), null, List.of()));
     }
 
     private static ConfigurableApplicationContext start(String databaseUrl) {

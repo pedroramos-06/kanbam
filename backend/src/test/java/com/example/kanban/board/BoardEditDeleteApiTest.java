@@ -6,6 +6,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.kanban.support.AuthTestSupport;
+import com.example.kanban.support.AuthTestSupport.AuthSession;
 import com.example.kanban.support.InvariantAssertions;
 import com.example.kanban.support.MockMvcBoardApi;
 import com.example.kanban.support.MockMvcBoardApi.BoardFixture;
@@ -34,12 +36,16 @@ class BoardEditDeleteApiTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    private AuthSession owner;
+
     private MockMvcBoardApi api;
 
     @BeforeEach
-    void clearBoards() {
+    void setUp() throws Exception {
         jdbc.update("delete from boards");
-        api = new MockMvcBoardApi(mockMvc, objectMapper, jdbc);
+        jdbc.update("delete from users");
+        owner = new AuthTestSupport(mockMvc, objectMapper, jdbc).signUp("owner");
+        api = new MockMvcBoardApi(mockMvc, objectMapper, jdbc, owner);
     }
 
     @Test
@@ -55,7 +61,7 @@ class BoardEditDeleteApiTest {
                 .andExpect(jsonPath("$.columns.length()").value(3));
 
         assertThat(api.boardName(board.id())).isEqualTo("New name");
-        mockMvc.perform(get("/api/boards/{id}", board.id()))
+        mockMvc.perform(owner.authorize(get("/api/boards/{id}", board.id())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("New name"));
         InvariantAssertions.assertInvariants(jdbc, board.id());
@@ -152,13 +158,13 @@ class BoardEditDeleteApiTest {
         api.deleteBoard(board.id())
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/boards/{id}", board.id()))
+        mockMvc.perform(owner.authorize(get("/api/boards/{id}", board.id())))
                 .andExpect(status().isNotFound())
                 .andExpect(content().json("""
                         {"status":404,"code":"NOT_FOUND","message":"Board %d not found"}"""
                         .formatted(board.id()),
                         JsonCompareMode.STRICT));
-        mockMvc.perform(get("/api/boards"))
+        mockMvc.perform(owner.authorize(get("/api/boards")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
 

@@ -1,13 +1,15 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
 /**
- * The back end the suite drives: 127.0.0.1:8080, reached through the Vite
- * proxy, on the e2e profile's fresh in-memory database, as the documented
- * `npm run test:e2e` does. A run that must not stop a dev back end points the
- * suite elsewhere by declaring `apiUrl` in its Playwright `metadata`.
+ * The back end the suite drives, reached through the Vite proxy on the e2e
+ * profile's fresh in-memory database, as the documented `npm run test:e2e`
+ * does. Going through the proxy keeps API requests on the same origin as the
+ * browser so the session cookie is shared. A run that must not stop a dev back
+ * end points the suite elsewhere by declaring `apiUrl` in its Playwright
+ * `metadata`.
  */
 export const apiUrlFrom = (config: { metadata: Record<string, string> }): string =>
-  config.metadata.apiUrl ?? 'http://127.0.0.1:8080'
+  config.metadata.apiUrl ?? 'http://localhost:5173'
 
 export interface SeededCard {
   id: number

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('loads the app with the local Geist face and no third-party requests', async ({ page }) => {
   const thirdPartyRequests: string[] = []

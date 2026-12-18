@@ -6,6 +6,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.kanban.support.AuthTestSupport;
+import com.example.kanban.support.AuthTestSupport.AuthSession;
 import com.example.kanban.support.InvariantAssertions;
 import com.example.kanban.support.MockMvcBoardApi;
 import com.example.kanban.support.MockMvcBoardApi.BoardFixture;
@@ -37,12 +39,16 @@ class ColumnCreateDeleteApiTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    private AuthSession owner;
+
     private MockMvcBoardApi api;
 
     @BeforeEach
-    void clearBoards() {
+    void setUp() throws Exception {
         jdbc.update("delete from boards");
-        api = new MockMvcBoardApi(mockMvc, objectMapper, jdbc);
+        jdbc.update("delete from users");
+        owner = new AuthTestSupport(mockMvc, objectMapper, jdbc).signUp("owner");
+        api = new MockMvcBoardApi(mockMvc, objectMapper, jdbc, owner);
     }
 
     @Test
@@ -64,7 +70,7 @@ class ColumnCreateDeleteApiTest {
         assertThat(api.wipLimitInColumn(review)).isEqualTo(4);
         assertThat(api.cardCount(review)).isZero();
 
-        mockMvc.perform(get("/api/boards/{id}", board.id()))
+        mockMvc.perform(owner.authorize(get("/api/boards/{id}", board.id())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.columns.length()").value(4))
                 .andExpect(jsonPath("$.columns[3].id").value(review))
@@ -192,7 +198,7 @@ class ColumnCreateDeleteApiTest {
         assertThat(api.titlesInColumn(toDo)).containsExactly("Stays in To Do");
         assertThat(api.titlesInColumn(done)).containsExactly("Stays in Done");
 
-        mockMvc.perform(get("/api/boards/{id}", board.id()))
+        mockMvc.perform(owner.authorize(get("/api/boards/{id}", board.id())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.columns.length()").value(2))
                 .andExpect(jsonPath("$.columns[0].name").value("To Do"))
