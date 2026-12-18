@@ -1,8 +1,23 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import type { QueryClient } from '@tanstack/react-query'
 import { apiRequest } from './client'
 import type { User } from './types'
 
 export const meQueryKey = ['auth', 'me'] as const
+
+/**
+ * Mark the session as ended: cached board/user queries that are not being
+ * observed are dropped and the current user is explicitly null, so the auth
+ * gate returns to the login screen without refetching `/auth/me`. The gate
+ * drops any remaining queries once the authenticated views have unmounted.
+ */
+export function clearAuthenticatedState(queryClient: QueryClient): void {
+  queryClient.removeQueries({
+    predicate: (query) => query.queryKey[0] !== 'auth',
+    type: 'inactive',
+  })
+  queryClient.setQueryData(meQueryKey, null)
+}
 
 export interface SignupInput {
   username: string
@@ -38,7 +53,7 @@ export function getMe(): Promise<User> {
 }
 
 export function useMe() {
-  return useQuery({ queryKey: meQueryKey, queryFn: getMe, retry: false })
+  return useQuery<User | null>({ queryKey: meQueryKey, queryFn: getMe, retry: false })
 }
 
 export function useSignup() {

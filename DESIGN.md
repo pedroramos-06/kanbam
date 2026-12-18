@@ -128,7 +128,7 @@ components:
 
 Kanban is an Operate surface: the user is between builds, glancing at what is in flight, moving a card, and trusting the server's answer. The design is the category standard played straight — the most familiar, best-built version of a kanban board — so the one unusual thing, the hard WIP limit, reads as a fact rather than a feature. Familiarity is not blandness here; it is the point. Every affordance should feel like it has always worked this way.
 
-The system is quiet and precise. One workhorse sans, one accent, one soft shadow, and hairline separation. Light and dark are two complete token sets, not one inverted into the other: semantic colours are chosen per theme and checked for contrast in both. Nothing is decorative for its own sake. The shell, the board list, and the theme control already carry this system; the board view (Task 22b) inherits it and adds the one signature move, the capacity meter.
+The system is quiet and precise. One workhorse sans, one accent, one soft shadow, and hairline separation. Light and dark are two complete token sets, not one inverted into the other: semantic colours are chosen per theme and checked for contrast in both. Nothing is decorative for its own sake. The shell, the auth gate, the authenticated header, the board list, and the theme control carry this system; the board view (Task 22b) inherits it and adds the one signature move, the capacity meter.
 
 **Key Characteristics:**
 - One typeface, Geist, at a small, confident scale.
@@ -197,7 +197,7 @@ The ladder is a separate semantic scale, used only on the priority dot inside th
 
 ## Layout
 
-The shell is a centered column, max-width 80rem, with 2rem (32px) page padding at `sm` and above and 1.5rem (24px) below it. The header holds the title at the left and the theme control at the right, with a 16px gap. The board list sits 32px below the header as a single column of full-width rows with an 8px stack gap; the create form uses a 12px inner gap and switches from stacked to inline at `sm`.
+The shell is a centered column, max-width 80rem, with 2rem (32px) page padding at `sm` and above and 1.5rem (24px) below it. The header holds the title at the left and one right-aligned cluster at the right: the profile control, Log out and the theme control when signed in, or just the theme control when signed out. Below `sm` that cluster wraps to a right-aligned second row rather than clipping the display name. The auth gate uses the same shell and centers one panel (max-width 24rem) 32px below the header; the profile destination sits 32px below the header in the same content column. The board list sits 32px below the header as a single column of full-width rows with an 8px stack gap; the create form uses a 12px inner gap and switches from stacked to inline at `sm`.
 
 The board view (Task 22b) uses equal columns with a 16px gutter. A lane never narrows below 16rem, so adding a column never squeezes the ones already there: the lanes grow to fill the space while they fit, and the board scrolls horizontally once they do not, at every width. Below 1024px the scroller snaps lane to lane; above it, scrolling is continuous. On a phone a lane always leaves a 16px sliver of the next lane visible, so the second column is discoverable without guessing a swipe. The scroller is keyboard-focusable with a visible focus ring, so columns beyond the first stay reachable without a pointer. Columns are never stacked on a phone: a kanban board that becomes a vertical list stops being a board.
 
@@ -245,12 +245,19 @@ Controls are 6px, cards and menus are 8px, panels are 10px. Borders are full, 1p
 - **Background:** Snow Surface.
 - **Shadow Strategy:** the one Card shadow.
 - **Border:** 1px Hairline.
-- **Internal Padding:** 8px 16px for a board row and for a card in a lane; 16px for a panel.
+- **Internal Padding:** 8px 16px for a board row and for a card in a lane; 16px for a panel; 24px for the auth gate and profile panels.
 
 ### Navigation and Menus
 - **Theme menu:** Snow Surface popover, 8px radius, 4px padding, one Card shadow and a 1px `foreground/10` ring, sized to its labels rather than to the 32px icon trigger. Items are 6px radius, 14px, with a 12px/500 muted `Theme` label. Selected items show a check mark, not colour alone.
 - **Board list:** Title `Boards` at the Heading step, 32px below the app title, then the create form and an 8px stack of full-width rows. Each row is a button that opens the board view (Task 22b).
 - **Dialog titles:** Title weight at 16px with the typeface's own line box; no `leading-none`, which clips a descender ("Delete column?").
+
+### Auth Gate, Header and Profile
+- **Auth gate:** one Snow Surface panel, 10px panel radius, 24px inset, one Card shadow and 1px Hairline, centered in the standing shell. A 28px segmented `Log in` / `Sign up` toggle sits at the top; the selected segment carries a Snow Surface fill, a 1px Signal Blue ring and a check icon, so the mode is never colour alone. The Title heading reads `Welcome back` for login and `Create your account` for signup; the toggle and submit button both use `Log in` / `Sign up`.
+- **Auth fields:** labelled 32px fields with the same Input Line boundary and 3px focus ring as the board forms. Signup hints (`3–30 lowercase letters, digits or underscores.` and `8–72 characters.`) are visible only until that field has an error; the error replaces the hint in Error Red. The password field carries a 32px ghost reveal button inside its right edge with `aria-pressed` and a `Show password` / `Hide password` name. Errors use human sentence-case copy mapped to the field the server named; invalid login uses the single generic message at form level.
+- **Auth feedback:** the full-width primary submit button keeps its `Log in` / `Sign up` label and disables while pending; a quiet `Logging in…` / `Signing up…` status line appears while the request is in flight. Client validation mirrors the server rules before the request and surfaces all field errors together; focus moves to the first invalid field or the form error alert. A mid-session 401 shows a Quiet Muted notice (`Your session ended. Log in to continue.`) above the toggle and preserves the username.
+- **Header identity:** the profile control is a bordered Snow Surface chip holding the avatar or initials and the truncated display name; when the profile view is open it fills Quiet Muted and sets `aria-current="page"`. `Log out` is a ghost button with the LogOut icon plus its label, switching to `Logging out…` while pending; the Theme trigger stays the 32px ghost icon button. Display names truncate only in the header and wrap on the profile screen.
+- **Profile destination (Task 6 minimal; Task 7 expands):** a labelled ghost `Back to boards` button with the ArrowLeft icon and visible text sits beside the `Profile` Title heading; a Snow Surface panel shows the avatar or initials, display name (wrapping) and read-only `@username`. Opening the profile focuses its heading; Back returns focus to the header profile control.
 
 ### Signature Patterns (board view, Task 22b)
 - **Capacity meter:** the one signature move. Segmented, one segment per slot: a filled slot is solid Signal Blue, an unfilled slot is a 1px Capacity Empty outline, so the limit is countable in both states. Past 16 slots a segment stands for a group of slots and the fill becomes proportional, because a segment narrower than about 6px stops reading as one and would force the lane wider than its share. A full column turns the meter and the pill amber and adds the word `Full` plus an icon. The `Full` pill sits in the header text row, beside the count, so it never changes the meter's width.
@@ -306,6 +313,8 @@ The CSS variables below are the normative source; the frontmatter records the va
 - **Do** pair every state colour with text or an icon: `Full`, `Overdue`, a priority word, an error message.
 - **Do** keep one shadow and full 1px borders.
 - **Do** make every action reachable by keyboard with a visible focus ring and an accessible name.
+- **Do** keep auth and header inside the standing shell: title left, identity and theme grouped right, same panel and control tokens; move focus to the destination heading or first invalid field after a view or error transition.
+- **Do** write auth errors as human sentence-case copy and map server field errors to the field they name.
 - **Do** self-host assets; first paint makes no third-party requests.
 
 ### Don't:
@@ -316,3 +325,5 @@ The CSS variables below are the normative source; the frontmatter records the va
 - **Don't** animate reflow or layout on a draggable card; `@dnd-kit` owns its transform.
 - **Don't** style an over-limit or soft-warning state. It does not exist in this product.
 - **Don't** hide an action behind hover alone; every affordance is labelled and keyboard-reachable.
+- **Don't** let a selected auth mode rely on a subtle shade alone; pair the primary ring with a check icon in both themes.
+- **Don't** use an icon-only control where a verb fits, such as the profile screen's Back to boards action.

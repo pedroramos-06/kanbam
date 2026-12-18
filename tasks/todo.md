@@ -238,17 +238,19 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 - Before closing: run `/impeccable critique` on the auth screen/header, triage findings (fix P0/P1, record decisions for P2/P3); run `/impeccable audit` (advisory triage per `CONSTRAINTS.md`); capture screenshots at 320, 768, 1024 and 1440 in light and dark under `.impeccable/review/identity-auth/` with a README naming each file; run `/impeccable polish` on the touched surfaces; run `/impeccable document` if the header/auth introduces new tokens or component rules and update `DESIGN.md`.
 
 **Acceptance criteria:**
-- [ ] On load, `App` calls `GET /api/auth/me`; 401 shows login/signup screen with a toggle, field errors from server and generic login error; successful signup/login stores the user in auth state and shows the boards list.
-- [ ] Header shows current user's avatar, display name, profile control and logout; logout calls API, clears auth state and query cache, returns to login/signup.
-- [ ] Any 401 from any API call clears authenticated state and query cache and returns to login/signup (ID-13); 403 messages are shown from the server.
-- [ ] Existing V1 UI tests are updated to authenticated baseline without weakening assertions; new tests cover auth gate, signup/login, logout, 401 redirect, header rendering.
-- [ ] Impeccable steps completed and artifacts recorded (`.impeccable/review/identity-auth/`).
+- [x] On load, `App` calls `GET /api/auth/me`; 401 shows login/signup screen with a toggle, field errors from server and generic login error; successful signup/login stores the user in auth state and shows the boards list.
+- [x] Header shows current user's avatar, display name, profile control and logout; logout calls API, clears auth state and query cache, returns to login/signup.
+- [x] Any 401 from any API call clears authenticated state and query cache and returns to login/signup (ID-13); 403 messages are shown from the server.
+- [x] Existing V1 UI tests are updated to authenticated baseline without weakening assertions; new tests cover auth gate, signup/login, logout, 401 redirect, header rendering.
+- [x] Impeccable steps completed and artifacts recorded (`.impeccable/review/identity-auth/`).
 
 **Verification:**
-- [ ] Tests pass: FE (new auth tests + updated App tests; full suite)
-- [ ] Build succeeds: FE (`typecheck`, `lint`, `build`)
-- [ ] Manual check: signup → create board → logout → login → board still visible
-- [ ] Impeccable: critique/audit findings triaged and recorded; screenshots + README saved; `DESIGN.md` updated if needed
+- [x] Tests pass: FE (new auth tests + updated App tests; full suite)
+- [x] Build succeeds: FE (`typecheck`, `lint`, `build`)
+- [x] Manual check: signup → create board → logout → login → board still visible
+- [x] Impeccable: critique/audit findings triaged and recorded; screenshots + README saved; `DESIGN.md` updated if needed
+
+**Task notes:** Impeccable run in `Operate` mode: `context` and `shape` brief recorded at `.impeccable/surfaces/frontend-src-features-auth-authscreen-tsx.md`; dual-agent `critique` scored 25/40 (3 P1, 12 P2, 5 P3; snapshot `.impeccable/critique/2026-12-18T17-24-52Z__frontend-src-features-auth-authscreen-tsx.md`, closed after fixes); Pedro chose header/profile affordance first, P1 + all P2 plus F16, copy normalized to `Log in` / `Sign up` with `Welcome back` / `Create your account`, minimal profile + session-expired notice, and merge/refresh for DESIGN.md. Fixed F1–F15, F16 and F20 (including right-aligned header cluster, pending/error focus, profile back label/focus/name wrap, selected toggle check+ring, arrow-key mode switch, password hint/reveal, client validation, human error copy, "Log in instead", session-expired notice with preserved username, plain gate error); deferred P3 F17 (panel padding, now documented as 24px for auth/profile panels), F18 (loading geometry), F19 (mode switch clears password). `audit` scored 19/20 (0 P0/P1/P2, 4 P3; report `.impeccable/audit/2026-12-18T17-49-10Z__frontend-src-features-auth-authscreen-tsx.md`); 32 captures + README under `.impeccable/review/identity-auth/`; `polish` and `document` merged into `DESIGN.md` (new Auth Gate/Header/Profile component rules, no new tokens) and refreshed `.impeccable/design.json`; Impeccable updated to v4.13.16 and doctor run. FE: 32 files / 317 tests, lines 99.0% (up from 98.64%), changed lines 98%, floor-guard clean.
 
 **Dependencies:** Tasks 5, 1b, 3c
 
