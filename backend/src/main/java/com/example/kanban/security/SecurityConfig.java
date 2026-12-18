@@ -18,9 +18,9 @@ import org.springframework.security.web.util.matcher.AndRequestMatcher;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Session-and-cookie security for the JSON API. V1 endpoints stay open until
- * Task 3c flips authentication enforcement on; CSRF is staged the same way and
- * currently guards auth mutations only.
+ * Session-and-cookie security for the JSON API. Every {@code /api/**} endpoint
+ * requires an authenticated session except signup, login and CSRF bootstrap,
+ * and every API mutation requires the CSRF cookie/header pair.
  */
 @Configuration
 @EnableWebSecurity
@@ -51,7 +51,7 @@ public class SecurityConfig {
                         .spa()
                         .requireCsrfProtectionMatcher(new AndRequestMatcher(
                                 CsrfFilter.DEFAULT_CSRF_MATCHER,
-                                PathPatternRequestMatcher.pathPattern("/api/auth/**"))))
+                                PathPatternRequestMatcher.pathPattern("/api/**"))))
                 .securityContext(context -> context.securityContextRepository(securityContextRepository))
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
@@ -59,7 +59,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
-                        .requestMatchers("/api/auth/me", "/api/auth/logout").authenticated()
+                        .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll())
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(handlers)

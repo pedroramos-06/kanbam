@@ -30,7 +30,7 @@ class SessionCookieConfigTest {
     @Test
     void sessionCookieIsJsessionidHttpOnlyAndSameSiteLax() throws Exception {
         HttpResponse<String> response = HttpClient.newHttpClient().send(
-                HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/auth/session-probe"))
+                HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/test/session-probe"))
                         .GET()
                         .build(),
                 HttpResponse.BodyHandlers.ofString());
@@ -51,7 +51,7 @@ class SessionCookieConfigTest {
 
         private boolean sessionCreated;
 
-        @GetMapping("/api/auth/session-probe")
+        @GetMapping("/test/session-probe")
         void createSession(
                 jakarta.servlet.http.HttpServletRequest request,
                 jakarta.servlet.http.HttpServletResponse response) {

@@ -3,25 +3,26 @@ package com.example.kanban.security;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import jakarta.servlet.http.HttpServletRequest;
+import com.example.kanban.support.AuthTestSupport;
+import com.example.kanban.support.AuthTestSupport.AuthSession;
 import jakarta.servlet.http.HttpServletResponse;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
-import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockCookie;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.ObjectMapper;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -35,6 +36,24 @@ class SecurityConfigTest {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    private AuthTestSupport auth;
+
+    private AuthSession alice;
+
+    @BeforeEach
+    void setUp() throws Exception {
+        jdbc.update("delete from boards");
+        jdbc.update("delete from users");
+        auth = new AuthTestSupport(mockMvc, objectMapper, jdbc);
+        alice = auth.signUp("alice");
+    }
+
     @Test
     void passwordEncoderHashesWithBcrypt() {
         String encoded = passwordEncoder.encode("correct horse battery staple");
@@ -46,53 +65,42 @@ class SecurityConfigTest {
     }
 
     @Test
-    void csrfRejectsAnAuthMutationWithoutAToken() throws Exception {
-        mockMvc.perform(post("/api/auth/probe"))
-                .andExpect(status().isForbidden())
-                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.status").value(403))
-                .andExpect(jsonPath("$.code").value("FORBIDDEN"))
-                .andExpect(jsonPath("$.message").isString());
+    void apiRequestWithoutASessionReturns401Unauthenticated() throws Exception {
+        MvcResult result = mockMvc.perform(get("/api/test/probe")).andReturn();
+
+        auth.assertUnauthenticated(result);
     }
 
     @Test
-    void csrfAcceptsAnAuthMutationWithMatchingCookieAndHeader() throws Exception {
-        mockMvc.perform(post("/api/auth/probe")
-                        .cookie(new MockCookie("XSRF-TOKEN", "test-token"))
-                        .header("X-XSRF-TOKEN", "test-token"))
+    void apiRequestWithASessionSucceeds() throws Exception {
+        mockMvc.perform(alice.authorize(get("/api/test/probe")))
                 .andExpect(status().isNoContent());
     }
 
     @Test
-    void csrfDoesNotProtectSafeAuthRequests() throws Exception {
-        mockMvc.perform(get("/api/auth/probe"))
-                .andExpect(status().isNoContent());
+    void apiMutationWithoutCsrfTokenReturns403Forbidden() throws Exception {
+        MvcResult result = mockMvc.perform(post("/api/test/probe").session(alice.session()))
+                .andReturn();
+
+        auth.assertForbidden(result);
     }
 
     @Test
-    void existingApiMutationsStayOpenDuringStagedRollout() throws Exception {
-        mockMvc.perform(post("/api/test/probe"))
+    void apiMutationWithSessionAndMatchingCookieAndHeaderSucceeds() throws Exception {
+        mockMvc.perform(alice.authorize(post("/api/test/probe")))
                 .andExpect(status().isNoContent());
     }
 
     @RestController
     static class ProbeController {
 
-        @GetMapping("/api/auth/probe")
-        void safeAuthProbe(HttpServletRequest request, HttpServletResponse response) {
-            if (request.getSession(false) != null) {
-                request.getSession(false).invalidate();
-            }
-            response.setStatus(HttpServletResponse.SC_NO_CONTENT);
-        }
-
-        @PostMapping("/api/auth/probe")
-        void authProbe(HttpServletResponse response) {
+        @GetMapping("/api/test/probe")
+        void safeProbe(HttpServletResponse response) {
             response.setStatus(HttpServletResponse.SC_NO_CONTENT);
         }
 
         @PostMapping("/api/test/probe")
-        void openProbe(HttpServletResponse response) {
+        void mutationProbe(HttpServletResponse response) {
             response.setStatus(HttpServletResponse.SC_NO_CONTENT);
         }
     }

@@ -152,14 +152,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Description:** Flip the security filter chain so every `/api/**` endpoint except signup/login/csrf requires an authenticated session, and add contract tests proving every V1 endpoint returns 401 `UNAUTHENTICATED` without a session and succeeds with one.
 
 **Acceptance criteria:**
-- [ ] Security config requires authentication for all `/api/**` except `POST /api/auth/signup`, `POST /api/auth/login`, `GET /api/auth/csrf`; unknown `/api/**` paths return standard 401/404 shape as specified.
-- [ ] Integration tests hit every V1 board/column/card endpoint unauthenticated and assert 401 `UNAUTHENTICATED` with standard shape; authenticated requests still pass (ID-5).
-- [ ] Full BE suite (`./mvnw test`) is green after enforcement; stress tests still pass under `./mvnw verify` (or are scheduled for the checkpoint run).
+- [x] Security config requires authentication for all `/api/**` except `POST /api/auth/signup`, `POST /api/auth/login`, `GET /api/auth/csrf`; unknown `/api/**` paths return standard 401/404 shape as specified.
+- [x] Integration tests hit every V1 board/column/card endpoint unauthenticated and assert 401 `UNAUTHENTICATED` with standard shape; authenticated requests still pass (ID-5).
+- [x] Full BE suite (`./mvnw test`) is green after enforcement; stress tests still pass under `./mvnw verify` (or are scheduled for the checkpoint run).
 
 **Verification:**
-- [ ] Tests pass: BE (`./mvnw test`; `./mvnw verify` before checkpoint sign-off)
-- [ ] Build succeeds: BE
-- [ ] Manual check: curl `/api/boards` without cookie returns 401 standard JSON; with session cookie returns 200
+- [x] Tests pass: BE (`./mvnw test`; `./mvnw verify` before checkpoint sign-off)
+- [x] Build succeeds: BE
+- [x] Manual check: curl `/api/boards` without cookie returns 401 standard JSON; with session cookie returns 200
 
 **Dependencies:** Tasks 3a, 3b
 
