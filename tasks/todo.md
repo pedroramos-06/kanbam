@@ -274,17 +274,19 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 - Before closing: `/impeccable critique` on profile/avatar, triage findings; `/impeccable audit` (advisory triage); screenshots at 320, 768, 1024 and 1440 light/dark (uploaded avatar, initials fallback, error state) under `.impeccable/review/profile/` with README; `/impeccable polish`; `/impeccable document` to update `DESIGN.md` with avatar colors/initials rules and profile component rules.
 
 **Acceptance criteria:**
-- [ ] `Avatar` renders the uploaded image when `avatarUrl` is present, otherwise deterministic 1–2 uppercase initials from display name (fallback username) on a palette color derived from a stable user-id hash; legible in both themes and accessible name provided.
-- [ ] Profile screen is a React-state view (`profile` view in App), reachable from header on board list and board view, with back control preserving the selected board when opened from a board.
-- [ ] Display name edit validates and shows server errors; avatar upload shows client hints and server errors; remove returns to initials/color; updates refresh current user and any visible avatars (ID-9, ID-13).
-- [ ] Tests cover Avatar fallback/image/theme tokens, profile form success/validation, upload/remove flows, navigation/back behavior, and existing component tests remain green.
-- [ ] Impeccable steps completed and artifacts recorded (`.impeccable/review/profile/`).
+- [x] `Avatar` renders the uploaded image when `avatarUrl` is present, otherwise deterministic 1–2 uppercase initials from display name (fallback username) on a palette color derived from a stable user-id hash; legible in both themes and accessible name provided.
+- [x] Profile screen is a React-state view (`profile` view in App), reachable from header on board list and board view, with back control preserving the selected board when opened from a board.
+- [x] Display name edit validates and shows server errors; avatar upload shows client hints and server errors; remove returns to initials/color; updates refresh current user and any visible avatars (ID-9, ID-13).
+- [x] Tests cover Avatar fallback/image/theme tokens, profile form success/validation, upload/remove flows, navigation/back behavior, and existing component tests remain green.
+- [x] Impeccable steps completed and artifacts recorded (`.impeccable/review/profile/`).
 
 **Verification:**
-- [ ] Tests pass: FE (Avatar/profile tests + full suite)
-- [ ] Build succeeds: FE (`typecheck`, `lint`, `build`)
-- [ ] Manual check: upload PNG/JPEG/WebP, reject oversize/wrong type, remove returns to initials in both themes
-- [ ] Impeccable: critique/audit findings triaged; screenshots + README saved; `DESIGN.md` updated via `document`
+- [x] Tests pass: FE (Avatar/profile tests + full suite)
+- [x] Build succeeds: FE (`typecheck`, `lint`, `build`)
+- [x] Manual check: upload PNG/JPEG/WebP, reject oversize/wrong type, remove returns to initials in both themes
+- [x] Impeccable: critique/audit findings triaged; screenshots + README saved; `DESIGN.md` updated via `document`
+
+**Task notes:** Impeccable run in `Operate` mode: `context --target frontend/src/features/profile`; surface brief at `.impeccable/surfaces/frontend-src-features-profile-profilescreen-tsx.md`; dual-agent `critique` scored 26/40 (0 P0, 2 P1, 7 P2, 15 P3; snapshot `.impeccable/critique/2026-12-18T19-00-58Z__frontend-src-features-profile-profilescreen-tsx.md`, closed after fixes); fixed P1s (stale avatar after replace via per-URL display revision + `structuralSharing: false`; long username/unbroken name overflow via `grid-cols-1`/`min-w-0`/`wrap-anywhere`) and all P2s plus selected P3s (image-error initials fallback, custom 32px `Choose image` file control, persistent polite live region, validation on file choice, serialized profile mutations, Save disabled until changed, display-name hint, remove hover/focus-ring fixes, grapheme-safe initials, 24px large initials, busy preview). `audit` scored 19/20 (0 P0/P1/P2, 5 P3; report `.impeccable/audit/2026-12-18T19-01-35Z__frontend-src-features-profile-profilescreen-tsx.md`); 26 captures + README under `.impeccable/review/profile/`; `polish` and `document` updated `DESIGN.md` and `.impeccable/design.json` with avatar identity tones, initials/refresh/fallback rules and profile component rules. Pedro’s decisions on deferred P3s: keep fixed `Back to boards`; accept silent draft discard on Back; keep the profile panel left-aligned at 1440; keep `maxLength={60}` with the visible `1–60 characters.` hint. Checks: FE 33 files / 364 tests, lines 99.14% (diff coverage 99%); `typecheck`, `lint`, `build` pass; `scripts/check.sh task` passes (BE clean test, floor/secret clean); detector 0 findings; live check verified PNG/JPEG/WebP uploads, oversize/wrong-type rejection, replace cache-busting, remove returning to initials in both themes, and 320px no-overflow for max-length identity values.
 
 **Dependencies:** Tasks 6, 4
 
