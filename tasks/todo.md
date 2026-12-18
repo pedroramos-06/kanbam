@@ -339,15 +339,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Description:** Update board creation to create the board, default columns, and owner membership in one transaction; filter `GET /api/boards` to owned/shared boards; add `role` and `owner` to board responses; enforce board creation owner invariant.
 
 **Acceptance criteria:**
-- [ ] `POST /api/boards` sets the authenticated user as owner and creates exactly one `owner` membership row in the same transaction as default columns; failure rolls back everything.
-- [ ] `GET /api/boards` returns only boards where current user is owner or member, ordered by id, each with `role` and `owner: UserSummary`.
-- [ ] `GET /api/boards/{id}` returns full board with `role`/`owner`; unknown board remains 404; non-member behavior is completed in Task 9 (temporarily check membership here if natural).
-- [ ] Existing board tests updated for new response fields; new tests cover owner creation, list filtering for multiple users, and response shape (SHARE-1, SHARE-2).
+- [x] `POST /api/boards` sets the authenticated user as owner and creates exactly one `owner` membership row in the same transaction as default columns; failure rolls back everything.
+- [x] `GET /api/boards` returns only boards where current user is owner or member, ordered by id, each with `role` and `owner: UserSummary`.
+- [x] `GET /api/boards/{id}` returns full board with `role`/`owner`; unknown board remains 404; non-member behavior is completed in Task 9 (temporarily check membership here if natural).
+- [x] Existing board tests updated for new response fields; new tests cover owner creation, list filtering for multiple users, and response shape (SHARE-1, SHARE-2).
 
 **Verification:**
-- [ ] Tests pass: BE (`BoardApiTest` etc. + new sharing tests)
-- [ ] Build succeeds: BE
-- [ ] Manual check: two users create boards; each sees only their own in `/api/boards`
+- [x] Tests pass: BE (`BoardApiTest` etc. + new sharing tests)
+- [x] Build succeeds: BE
+- [x] Manual check: two users create boards; each sees only their own in `/api/boards`
 
 **Dependencies:** Task 8a
 

@@ -29,6 +29,15 @@ public interface BoardMemberRepository extends Repository<BoardMember, BoardMemb
             """)
     List<BoardMember> findByBoardIdOrdered(@Param("boardId") Long boardId);
 
+    @Query("""
+            select m from BoardMember m
+            join fetch m.board b
+            join fetch b.owner
+            where m.user.id = :userId
+            order by b.id asc
+            """)
+    List<BoardMember> findByUserIdOrdered(@Param("userId") Long userId);
+
     @Modifying
     @Query("""
             delete from BoardMember m

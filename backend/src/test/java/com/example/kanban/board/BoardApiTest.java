@@ -61,6 +61,9 @@ class BoardApiTest {
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.name").value("Sprint"))
                 .andExpect(jsonPath("$.sortMode").value("custom"))
+                .andExpect(jsonPath("$.role").value("owner"))
+                .andExpect(jsonPath("$.owner.id").value(owner.userId()))
+                .andExpect(jsonPath("$.owner.username").value("owner"))
                 .andExpect(jsonPath("$.columns.length()").value(3))
                 .andExpect(jsonPath("$.columns[0].name").value("To Do"))
                 .andExpect(jsonPath("$.columns[0].wipLimit").value(10))
@@ -134,8 +137,13 @@ class BoardApiTest {
                 .andExpect(jsonPath("$[0].id").isNumber())
                 .andExpect(jsonPath("$[0].name").value("First"))
                 .andExpect(jsonPath("$[0].sortMode").value("custom"))
+                .andExpect(jsonPath("$[0].role").value("owner"))
+                .andExpect(jsonPath("$[0].owner.id").value(owner.userId()))
+                .andExpect(jsonPath("$[0].owner.username").value("owner"))
                 .andExpect(jsonPath("$[0].columns").doesNotExist())
-                .andExpect(jsonPath("$[1].name").value("Second"));
+                .andExpect(jsonPath("$[1].name").value("Second"))
+                .andExpect(jsonPath("$[1].role").value("owner"))
+                .andExpect(jsonPath("$[1].owner.id").value(owner.userId()));
     }
 
     @Test
@@ -147,6 +155,9 @@ class BoardApiTest {
                 .andExpect(jsonPath("$.id").value(boardId))
                 .andExpect(jsonPath("$.name").value("Sprint"))
                 .andExpect(jsonPath("$.sortMode").value("custom"))
+                .andExpect(jsonPath("$.role").value("owner"))
+                .andExpect(jsonPath("$.owner.id").value(owner.userId()))
+                .andExpect(jsonPath("$.owner.username").value("owner"))
                 .andExpect(jsonPath("$.columns.length()").value(3))
                 .andExpect(jsonPath("$.columns[0].name").value("To Do"))
                 .andExpect(jsonPath("$.columns[0].cards").isEmpty())
@@ -185,6 +196,7 @@ class BoardApiTest {
 
         assertThat(boardCount()).isZero();
         assertThat(jdbc.queryForObject("select count(*) from board_columns", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from board_members", Integer.class)).isZero();
     }
 
     private long createBoard(String name) throws Exception {

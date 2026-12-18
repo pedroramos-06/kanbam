@@ -55,7 +55,7 @@ public final class UserDtos {
         return new UserResponse(user.getId(), user.getUsername(), user.getDisplayName(), avatarUrl(user));
     }
 
-    static UserSummary toSummary(User user) {
+    public static UserSummary toSummary(User user) {
         return new UserSummary(user.getId(), user.getUsername(), user.getDisplayName(), avatarUrl(user));
     }
 
