@@ -22,6 +22,7 @@ function card(id: number, position: number): Card {
     dueDate: null,
     priority: 'medium',
     position,
+    assignee: null,
   }
 }
 

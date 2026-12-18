@@ -33,6 +33,8 @@ const board: Board = {
   id: 1,
   name: 'Product',
   sortMode: 'custom',
+  role: 'owner',
+  owner: { id: 1, username: 'pedro', displayName: 'Pedro', avatarUrl: null },
   columns: [
     {
       id: 11,
@@ -41,9 +43,9 @@ const board: Board = {
       // Positions are deliberately out of array order: the view must show the
       // server's order and never sort on the client.
       cards: [
-        { id: 1, title: 'Write tests', description: null, dueDate: null, priority: 'medium', position: 2 },
-        { id: 2, title: 'Ship feature', description: null, dueDate: null, priority: 'high', position: 0 },
-        { id: 3, title: 'Review diff', description: null, dueDate: null, priority: 'low', position: 1 },
+        { id: 1, title: 'Write tests', description: null, dueDate: null, priority: 'medium', position: 2, assignee: null },
+        { id: 2, title: 'Ship feature', description: null, dueDate: null, priority: 'high', position: 0, assignee: null },
+        { id: 3, title: 'Review diff', description: null, dueDate: null, priority: 'low', position: 1, assignee: null },
       ],
     },
     {
@@ -51,8 +53,8 @@ const board: Board = {
       name: 'Done',
       wipLimit: 2,
       cards: [
-        { id: 4, title: 'Set up project', description: null, dueDate: null, priority: 'medium', position: 0 },
-        { id: 5, title: 'Design tokens', description: null, dueDate: null, priority: 'medium', position: 1 },
+        { id: 4, title: 'Set up project', description: null, dueDate: null, priority: 'medium', position: 0, assignee: null },
+        { id: 5, title: 'Design tokens', description: null, dueDate: null, priority: 'medium', position: 1, assignee: null },
       ],
     },
     { id: 13, name: 'To Do', wipLimit: 10, cards: [] },
@@ -97,12 +99,15 @@ describe('BoardView', () => {
         dueDate: null,
         priority: 'medium',
         position: index,
+        assignee: null,
       }))
 
     const wideBoard: Board = {
       id: 2,
       name: 'Wide limits',
       sortMode: 'custom',
+      role: 'owner',
+      owner: { id: 1, username: 'pedro', displayName: 'Pedro', avatarUrl: null },
       columns: [
         { id: 21, name: 'Empty', wipLimit: 99, cards: [] },
         { id: 22, name: 'Single', wipLimit: 99, cards: cards(1) },

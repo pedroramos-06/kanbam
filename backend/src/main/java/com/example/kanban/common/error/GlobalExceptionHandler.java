@@ -2,10 +2,14 @@ package com.example.kanban.common.error;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
@@ -35,6 +39,21 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler({ HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class })
 	public ResponseEntity<ErrorResponse> handleUnreadableRequest() {
 		return validationFailed("Malformed or invalid request value");
+	}
+
+	@ExceptionHandler(MissingServletRequestPartException.class)
+	public ResponseEntity<ErrorResponse> handleMissingPart(MissingServletRequestPartException exception) {
+		return validationFailed(exception.getRequestPartName() + " is required");
+	}
+
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	public ResponseEntity<ErrorResponse> handleUploadTooLarge() {
+		return validationFailed("Uploaded file must be at most 2 MB");
+	}
+
+	@ExceptionHandler({ MultipartException.class, HttpMediaTypeNotSupportedException.class })
+	public ResponseEntity<ErrorResponse> handleInvalidMultipart() {
+		return validationFailed("Malformed multipart request");
 	}
 
 	@ExceptionHandler(NoResourceFoundException.class)

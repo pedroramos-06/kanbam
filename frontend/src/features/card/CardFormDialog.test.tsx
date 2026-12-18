@@ -53,6 +53,7 @@ const savedCard: Card = {
   dueDate: null,
   priority: 'medium',
   position: 0,
+  assignee: null,
 }
 
 describe('CardFormDialog', () => {
@@ -138,6 +139,8 @@ describe('CardFormDialog', () => {
       id: 1,
       name: 'Product',
       sortMode: 'custom',
+      role: 'owner',
+      owner: { id: 1, username: 'pedro', displayName: 'Pedro', avatarUrl: null },
       columns: [{ id: 11, name: 'In Progress', wipLimit: 3, cards: [] }],
     }
     const fetchMock = vi
@@ -207,6 +210,7 @@ describe('CardFormDialog', () => {
       dueDate: '2026-12-20',
       priority: 'high',
       position: 2,
+      assignee: null,
     }
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, existing))
     vi.stubGlobal('fetch', fetchMock)

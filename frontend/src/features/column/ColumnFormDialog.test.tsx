@@ -114,6 +114,8 @@ describe('ColumnFormDialog', () => {
       id: 1,
       name: 'Product',
       sortMode: 'custom',
+      role: 'owner',
+      owner: { id: 1, username: 'pedro', displayName: 'Pedro', avatarUrl: null },
       columns: [{ id: 11, name: 'In Progress', wipLimit: 3, cards: [] }],
     }
     const fetchMock = vi.fn().mockImplementation((_path: string, init?: RequestInit) => {

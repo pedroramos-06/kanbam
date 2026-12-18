@@ -16,6 +16,7 @@ function card(overrides: Partial<CardData> = {}): CardData {
     dueDate: null,
     priority: 'medium',
     position: 0,
+    assignee: null,
     ...overrides,
   }
 }

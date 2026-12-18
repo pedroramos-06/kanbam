@@ -181,16 +181,16 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Description:** Add the authenticated profile endpoints and avatar storage: update display name, upload/replace/remove avatar, serve avatar bytes, and list all registered users for the sharing add-member picker.
 
 **Acceptance criteria:**
-- [ ] `PATCH /api/users/me` updates display name (1–60 trimmed) and returns `UserResponse`; validation errors use 400 `VALIDATION_FAILED`.
-- [ ] `PUT /api/users/me/avatar` accepts multipart `file` only for non-empty PNG/JPEG/WebP ≤ 2 MB (validated by content), stores under `backend/data/avatars/` with a generated filename, deletes the old file on replace, and returns `UserResponse` with `avatarUrl`.
-- [ ] `DELETE /api/users/me/avatar` clears `avatar_key`, deletes the file and returns `avatarUrl: null`; `GET /api/users/{id}/avatar` serves the image with the right content type or 404 `NOT_FOUND`; `GET /api/users` returns all users ordered by display name then id with only `{id, username, displayName, avatarUrl}`.
-- [ ] Invalid/empty/oversized uploads return 400 `VALIDATION_FAILED` and leave the old avatar untouched; avatars survive restart; multipart limits configured for 2 MB (ID-6, ID-7, ID-8, ID-10, ID-12).
-- [ ] Tests cover all endpoints, validation, file cleanup and persistence across restart.
+- [x] `PATCH /api/users/me` updates display name (1–60 trimmed) and returns `UserResponse`; validation errors use 400 `VALIDATION_FAILED`.
+- [x] `PUT /api/users/me/avatar` accepts multipart `file` only for non-empty PNG/JPEG/WebP ≤ 2 MB (validated by content), stores under `backend/data/avatars/` with a generated filename, deletes the old file on replace, and returns `UserResponse` with `avatarUrl`.
+- [x] `DELETE /api/users/me/avatar` clears `avatar_key`, deletes the file and returns `avatarUrl: null`; `GET /api/users/{id}/avatar` serves the image with the right content type or 404 `NOT_FOUND`; `GET /api/users` returns all users ordered by display name then id with only `{id, username, displayName, avatarUrl}`.
+- [x] Invalid/empty/oversized uploads return 400 `VALIDATION_FAILED` and leave the old avatar untouched; avatars survive restart; multipart limits configured for 2 MB (ID-6, ID-7, ID-8, ID-10, ID-12).
+- [x] Tests cover all endpoints, validation, file cleanup and persistence across restart.
 
 **Verification:**
-- [ ] Tests pass: BE (profile/avatar/user-list API + persistence tests)
-- [ ] Build succeeds: BE
-- [ ] Manual check: upload/remove avatar with curl; file exists under `backend/data/avatars/` only while set; `GET /api/users` omits private fields
+- [x] Tests pass: BE (profile/avatar/user-list API + persistence tests)
+- [x] Build succeeds: BE
+- [x] Manual check: upload/remove avatar with curl; file exists under `backend/data/avatars/` only while set; `GET /api/users` omits private fields
 
 **Dependencies:** Tasks 1b, 3c
 
@@ -207,15 +207,17 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Description:** Update the typed API client for cookie sessions and CSRF, and add the auth/profile/user API modules, TypeScript types and TanStack Query hooks. No rendered UI change in this task.
 
 **Acceptance criteria:**
-- [ ] `apiRequest` sends credentials, bootstraps `GET /api/auth/csrf` before the first state-changing request when the token cookie is absent, reads `XSRF-TOKEN` and sends `X-XSRF-TOKEN` on mutations; 401/403 errors still surface as `ApiError` with the standard body.
-- [ ] Types add `User`, `Member`, `Role`, board `role`/`owner`, card `assignee`, and request inputs include `assigneeId` (types only; API calls added where needed).
-- [ ] Auth/profile API functions cover signup, login, logout, me, update display name, upload/remove avatar, list users, avatar URL helper; hooks/query keys are consistent with existing TanStack Query style.
-- [ ] Unit tests cover CSRF bootstrap/header behavior, credentials, 204 handling, error parsing and auth API requests; existing client tests remain green.
+- [x] `apiRequest` sends credentials, bootstraps `GET /api/auth/csrf` before the first state-changing request when the token cookie is absent, reads `XSRF-TOKEN` and sends `X-XSRF-TOKEN` on mutations; 401/403 errors still surface as `ApiError` with the standard body.
+- [x] Types add `User`, `Member`, `Role`, board `role`/`owner`, card `assignee`, and request inputs include `assigneeId` (types only; API calls added where needed).
+- [x] Auth/profile API functions cover signup, login, logout, me, update display name, upload/remove avatar, list users, avatar URL helper; hooks/query keys are consistent with existing TanStack Query style.
+- [x] Unit tests cover CSRF bootstrap/header behavior, credentials, 204 handling, error parsing and auth API requests; existing client tests remain green.
 
 **Verification:**
-- [ ] Tests pass: FE (`client.test.ts`, auth API tests; existing tests)
-- [ ] Build succeeds: FE (`typecheck`, `lint`, `build`)
-- [ ] Manual check: none (no UI); **Impeccable:** no visual surface changed, so no `context`/`critique`/`audit`/`shot`/`polish` steps are required; record this in the task notes
+- [x] Tests pass: FE (`client.test.ts`, auth API tests; existing tests)
+- [x] Build succeeds: FE (`typecheck`, `lint`, `build`)
+- [x] Manual check: none (no UI); **Impeccable:** no visual surface changed, so no `context`/`critique`/`audit`/`shot`/`polish` steps are required; record this in the task notes
+
+**Task notes:** No visual surface changed, so no Impeccable `context`/`critique`/`audit`/`shot`/`polish` steps were required. Existing test fixtures gained the new required response fields; the jsdom test baseline now supplies an `XSRF-TOKEN` cookie and client tests clear it when exercising CSRF bootstrap.
 
 **Dependencies:** Task 4 (contract), Task 1b
 
@@ -236,17 +238,19 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 - Before closing: run `/impeccable critique` on the auth screen/header, triage findings (fix P0/P1, record decisions for P2/P3); run `/impeccable audit` (advisory triage per `CONSTRAINTS.md`); capture screenshots at 320, 768, 1024 and 1440 in light and dark under `.impeccable/review/identity-auth/` with a README naming each file; run `/impeccable polish` on the touched surfaces; run `/impeccable document` if the header/auth introduces new tokens or component rules and update `DESIGN.md`.
 
 **Acceptance criteria:**
-- [ ] On load, `App` calls `GET /api/auth/me`; 401 shows login/signup screen with a toggle, field errors from server and generic login error; successful signup/login stores the user in auth state and shows the boards list.
-- [ ] Header shows current user's avatar, display name, profile control and logout; logout calls API, clears auth state and query cache, returns to login/signup.
-- [ ] Any 401 from any API call clears authenticated state and query cache and returns to login/signup (ID-13); 403 messages are shown from the server.
-- [ ] Existing V1 UI tests are updated to authenticated baseline without weakening assertions; new tests cover auth gate, signup/login, logout, 401 redirect, header rendering.
-- [ ] Impeccable steps completed and artifacts recorded (`.impeccable/review/identity-auth/`).
+- [x] On load, `App` calls `GET /api/auth/me`; 401 shows login/signup screen with a toggle, field errors from server and generic login error; successful signup/login stores the user in auth state and shows the boards list.
+- [x] Header shows current user's avatar, display name, profile control and logout; logout calls API, clears auth state and query cache, returns to login/signup.
+- [x] Any 401 from any API call clears authenticated state and query cache and returns to login/signup (ID-13); 403 messages are shown from the server.
+- [x] Existing V1 UI tests are updated to authenticated baseline without weakening assertions; new tests cover auth gate, signup/login, logout, 401 redirect, header rendering.
+- [x] Impeccable steps completed and artifacts recorded (`.impeccable/review/identity-auth/`).
 
 **Verification:**
-- [ ] Tests pass: FE (new auth tests + updated App tests; full suite)
-- [ ] Build succeeds: FE (`typecheck`, `lint`, `build`)
-- [ ] Manual check: signup → create board → logout → login → board still visible
-- [ ] Impeccable: critique/audit findings triaged and recorded; screenshots + README saved; `DESIGN.md` updated if needed
+- [x] Tests pass: FE (new auth tests + updated App tests; full suite)
+- [x] Build succeeds: FE (`typecheck`, `lint`, `build`)
+- [x] Manual check: signup → create board → logout → login → board still visible
+- [x] Impeccable: critique/audit findings triaged and recorded; screenshots + README saved; `DESIGN.md` updated if needed
+
+**Task notes:** Impeccable run in `Operate` mode: `context` and `shape` brief recorded at `.impeccable/surfaces/frontend-src-features-auth-authscreen-tsx.md`; dual-agent `critique` scored 25/40 (3 P1, 12 P2, 5 P3; snapshot `.impeccable/critique/2026-12-18T17-24-52Z__frontend-src-features-auth-authscreen-tsx.md`, closed after fixes); Pedro chose header/profile affordance first, P1 + all P2 plus F16, copy normalized to `Log in` / `Sign up` with `Welcome back` / `Create your account`, minimal profile + session-expired notice, and merge/refresh for DESIGN.md. Fixed F1–F15, F16 and F20 (including right-aligned header cluster, pending/error focus, profile back label/focus/name wrap, selected toggle check+ring, arrow-key mode switch, password hint/reveal, client validation, human error copy, "Log in instead", session-expired notice with preserved username, plain gate error); deferred P3 F17 (panel padding, now documented as 24px for auth/profile panels), F18 (loading geometry), F19 (mode switch clears password). `audit` scored 19/20 (0 P0/P1/P2, 4 P3; report `.impeccable/audit/2026-12-18T17-49-10Z__frontend-src-features-auth-authscreen-tsx.md`); 32 captures + README under `.impeccable/review/identity-auth/`; `polish` and `document` merged into `DESIGN.md` (new Auth Gate/Header/Profile component rules, no new tokens) and refreshed `.impeccable/design.json`; Impeccable updated to v4.13.16 and doctor run. FE: 32 files / 317 tests, lines 99.0% (up from 98.64%), changed lines 98%, floor-guard clean.
 
 **Dependencies:** Tasks 5, 1b, 3c
 
@@ -270,17 +274,19 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 - Before closing: `/impeccable critique` on profile/avatar, triage findings; `/impeccable audit` (advisory triage); screenshots at 320, 768, 1024 and 1440 light/dark (uploaded avatar, initials fallback, error state) under `.impeccable/review/profile/` with README; `/impeccable polish`; `/impeccable document` to update `DESIGN.md` with avatar colors/initials rules and profile component rules.
 
 **Acceptance criteria:**
-- [ ] `Avatar` renders the uploaded image when `avatarUrl` is present, otherwise deterministic 1–2 uppercase initials from display name (fallback username) on a palette color derived from a stable user-id hash; legible in both themes and accessible name provided.
-- [ ] Profile screen is a React-state view (`profile` view in App), reachable from header on board list and board view, with back control preserving the selected board when opened from a board.
-- [ ] Display name edit validates and shows server errors; avatar upload shows client hints and server errors; remove returns to initials/color; updates refresh current user and any visible avatars (ID-9, ID-13).
-- [ ] Tests cover Avatar fallback/image/theme tokens, profile form success/validation, upload/remove flows, navigation/back behavior, and existing component tests remain green.
-- [ ] Impeccable steps completed and artifacts recorded (`.impeccable/review/profile/`).
+- [x] `Avatar` renders the uploaded image when `avatarUrl` is present, otherwise deterministic 1–2 uppercase initials from display name (fallback username) on a palette color derived from a stable user-id hash; legible in both themes and accessible name provided.
+- [x] Profile screen is a React-state view (`profile` view in App), reachable from header on board list and board view, with back control preserving the selected board when opened from a board.
+- [x] Display name edit validates and shows server errors; avatar upload shows client hints and server errors; remove returns to initials/color; updates refresh current user and any visible avatars (ID-9, ID-13).
+- [x] Tests cover Avatar fallback/image/theme tokens, profile form success/validation, upload/remove flows, navigation/back behavior, and existing component tests remain green.
+- [x] Impeccable steps completed and artifacts recorded (`.impeccable/review/profile/`).
 
 **Verification:**
-- [ ] Tests pass: FE (Avatar/profile tests + full suite)
-- [ ] Build succeeds: FE (`typecheck`, `lint`, `build`)
-- [ ] Manual check: upload PNG/JPEG/WebP, reject oversize/wrong type, remove returns to initials in both themes
-- [ ] Impeccable: critique/audit findings triaged; screenshots + README saved; `DESIGN.md` updated via `document`
+- [x] Tests pass: FE (Avatar/profile tests + full suite)
+- [x] Build succeeds: FE (`typecheck`, `lint`, `build`)
+- [x] Manual check: upload PNG/JPEG/WebP, reject oversize/wrong type, remove returns to initials in both themes
+- [x] Impeccable: critique/audit findings triaged; screenshots + README saved; `DESIGN.md` updated via `document`
+
+**Task notes:** Impeccable run in `Operate` mode: `context --target frontend/src/features/profile`; surface brief at `.impeccable/surfaces/frontend-src-features-profile-profilescreen-tsx.md`; dual-agent `critique` scored 26/40 (0 P0, 2 P1, 7 P2, 15 P3; snapshot `.impeccable/critique/2026-12-18T19-00-58Z__frontend-src-features-profile-profilescreen-tsx.md`, closed after fixes); fixed P1s (stale avatar after replace via per-URL display revision + `structuralSharing: false`; long username/unbroken name overflow via `grid-cols-1`/`min-w-0`/`wrap-anywhere`) and all P2s plus selected P3s (image-error initials fallback, custom 32px `Choose image` file control, persistent polite live region, validation on file choice, serialized profile mutations, Save disabled until changed, display-name hint, remove hover/focus-ring fixes, grapheme-safe initials, 24px large initials, busy preview). `audit` scored 19/20 (0 P0/P1/P2, 5 P3; report `.impeccable/audit/2026-12-18T19-01-35Z__frontend-src-features-profile-profilescreen-tsx.md`); 26 captures + README under `.impeccable/review/profile/`; `polish` and `document` updated `DESIGN.md` and `.impeccable/design.json` with avatar identity tones, initials/refresh/fallback rules and profile component rules. Pedro’s decisions on deferred P3s: keep fixed `Back to boards`; accept silent draft discard on Back; keep the profile panel left-aligned at 1440; keep `maxLength={60}` with the visible `1–60 characters.` hint. Checks: FE 33 files / 364 tests, lines 99.14% (diff coverage 99%); `typecheck`, `lint`, `build` pass; `scripts/check.sh task` passes (BE clean test, floor/secret clean); detector 0 findings; live check verified PNG/JPEG/WebP uploads, oversize/wrong-type rejection, replace cache-busting, remove returning to initials in both themes, and 320px no-overflow for max-length identity values.
 
 **Dependencies:** Tasks 6, 4
 
@@ -294,10 +300,10 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Estimated scope:** L (≈7 files)
 
 ## Checkpoint C: Identity complete (Tasks 4-7)
-- [ ] BE `./mvnw test` green; FE `typecheck`, `lint`, `test`, `build` green; zero skipped tests
-- [ ] Signup/login/logout/profile/avatar/user-list work against the real backend; 401 handling and profile screen verified
-- [ ] Impeccable reviews recorded for auth and profile surfaces; no unresolved P0/P1 without Pedro's decision
-- [ ] Floor review of the diff; review with Pedro before proceeding
+- [x] BE `./mvnw test` green; FE `typecheck`, `lint`, `test`, `build` green; zero skipped tests
+- [x] Signup/login/logout/profile/avatar/user-list work against the real backend; 401 handling and profile screen verified
+- [x] Impeccable reviews recorded for auth and profile surfaces; no unresolved P0/P1 without Pedro's decision
+- [x] Floor review of the diff; review with Pedro before proceeding
 
 ---
 

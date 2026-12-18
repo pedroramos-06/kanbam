@@ -45,9 +45,9 @@ const fullColumn: BoardColumn = {
   name: 'In Progress',
   wipLimit: 3,
   cards: [
-    { id: 1, title: 'Write tests', description: null, dueDate: null, priority: 'medium', position: 0 },
-    { id: 2, title: 'Ship feature', description: null, dueDate: null, priority: 'high', position: 1 },
-    { id: 3, title: 'Review diff', description: null, dueDate: null, priority: 'low', position: 2 },
+    { id: 1, title: 'Write tests', description: null, dueDate: null, priority: 'medium', position: 0, assignee: null },
+    { id: 2, title: 'Ship feature', description: null, dueDate: null, priority: 'high', position: 1, assignee: null },
+    { id: 3, title: 'Review diff', description: null, dueDate: null, priority: 'low', position: 2, assignee: null },
   ],
 }
 
@@ -124,7 +124,7 @@ describe('Column', () => {
     renderColumn({
       ...fullColumn,
       cards: [
-        { id: 1, title: 'Only card', description: null, dueDate: null, priority: 'medium', position: 0 },
+        { id: 1, title: 'Only card', description: null, dueDate: null, priority: 'medium', position: 0, assignee: null },
       ],
     })
 

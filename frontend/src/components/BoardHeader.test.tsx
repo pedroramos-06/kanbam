@@ -18,15 +18,17 @@ const board: Board = {
   id: 1,
   name: 'Product',
   sortMode: 'custom',
+  role: 'owner',
+  owner: { id: 1, username: 'pedro', displayName: 'Pedro', avatarUrl: null },
   columns: [
     {
       id: 11,
       name: 'In Progress',
       wipLimit: 4,
       cards: [
-        { id: 1, title: 'Write tests', description: null, dueDate: null, priority: 'medium', position: 0 },
-        { id: 2, title: 'Ship feature', description: null, dueDate: null, priority: 'high', position: 1 },
-        { id: 3, title: 'Review diff', description: null, dueDate: null, priority: 'low', position: 2 },
+        { id: 1, title: 'Write tests', description: null, dueDate: null, priority: 'medium', position: 0, assignee: null },
+        { id: 2, title: 'Ship feature', description: null, dueDate: null, priority: 'high', position: 1, assignee: null },
+        { id: 3, title: 'Review diff', description: null, dueDate: null, priority: 'low', position: 2, assignee: null },
       ],
     },
     {
@@ -34,8 +36,8 @@ const board: Board = {
       name: 'Done',
       wipLimit: 2,
       cards: [
-        { id: 4, title: 'Set up project', description: null, dueDate: null, priority: 'medium', position: 0 },
-        { id: 5, title: 'Design tokens', description: null, dueDate: null, priority: 'medium', position: 1 },
+        { id: 4, title: 'Set up project', description: null, dueDate: null, priority: 'medium', position: 0, assignee: null },
+        { id: 5, title: 'Design tokens', description: null, dueDate: null, priority: 'medium', position: 1, assignee: null },
       ],
     },
     { id: 13, name: 'To Do', wipLimit: 10, cards: [] },

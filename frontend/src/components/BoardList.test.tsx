@@ -27,8 +27,9 @@ function renderBoardList(onSelectBoard = vi.fn()) {
   )
 }
 
-const productBoard: BoardSummary = { id: 1, name: 'Product', sortMode: 'custom' }
-const personalBoard: BoardSummary = { id: 2, name: 'Personal', sortMode: 'date' }
+const owner = { id: 1, username: 'pedro', displayName: 'Pedro', avatarUrl: null }
+const productBoard: BoardSummary = { id: 1, name: 'Product', sortMode: 'custom', role: 'owner', owner }
+const personalBoard: BoardSummary = { id: 2, name: 'Personal', sortMode: 'date', role: 'owner', owner }
 
 describe('BoardList', () => {
   afterEach(() => {

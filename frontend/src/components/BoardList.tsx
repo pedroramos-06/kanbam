@@ -42,7 +42,7 @@ export default function BoardList({ onSelectBoard }: BoardListProps) {
       <h2
         id="boards-heading"
         tabIndex={-1}
-        className="rounded-sm text-2xl font-semibold tracking-tight text-foreground focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
+        className="w-fit rounded-sm text-2xl font-semibold tracking-tight text-foreground focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none"
       >
         Boards
       </h2>

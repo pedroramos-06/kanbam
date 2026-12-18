@@ -6,6 +6,7 @@ export interface CardInput {
   description: string | null
   dueDate: string | null // yyyy-MM-dd
   priority: Priority
+  assigneeId?: number | null
 }
 
 export function createCard(columnId: number, input: CardInput): Promise<Card> {

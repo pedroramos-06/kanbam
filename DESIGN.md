@@ -42,6 +42,30 @@ colors:
   priority-high-dark: "#f97316"
   priority-urgent-light: "#9333ea"
   priority-urgent-dark: "#c084fc"
+  avatar-blue-light: "#dbeafe"
+  avatar-blue-ink-light: "#1e3a8a"
+  avatar-blue-dark: "#1b2a47"
+  avatar-blue-ink-dark: "#bfd3ff"
+  avatar-teal-light: "#ccfbf1"
+  avatar-teal-ink-light: "#115e59"
+  avatar-teal-dark: "#123330"
+  avatar-teal-ink-dark: "#99f6e4"
+  avatar-green-light: "#dcfce7"
+  avatar-green-ink-light: "#166534"
+  avatar-green-dark: "#142e1f"
+  avatar-green-ink-dark: "#86efac"
+  avatar-rose-light: "#ffe4e6"
+  avatar-rose-ink-light: "#9f1239"
+  avatar-rose-dark: "#351a22"
+  avatar-rose-ink-dark: "#fda4af"
+  avatar-indigo-light: "#e0e7ff"
+  avatar-indigo-ink-light: "#3730a3"
+  avatar-indigo-dark: "#1e2346"
+  avatar-indigo-ink-dark: "#c7d2fe"
+  avatar-sand-light: "#f5ecd4"
+  avatar-sand-ink-light: "#6b4e16"
+  avatar-sand-dark: "#2d2617"
+  avatar-sand-ink-dark: "#e6cc8f"
 typography:
   heading:
     fontFamily: "Geist Variable, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
@@ -128,7 +152,7 @@ components:
 
 Kanban is an Operate surface: the user is between builds, glancing at what is in flight, moving a card, and trusting the server's answer. The design is the category standard played straight — the most familiar, best-built version of a kanban board — so the one unusual thing, the hard WIP limit, reads as a fact rather than a feature. Familiarity is not blandness here; it is the point. Every affordance should feel like it has always worked this way.
 
-The system is quiet and precise. One workhorse sans, one accent, one soft shadow, and hairline separation. Light and dark are two complete token sets, not one inverted into the other: semantic colours are chosen per theme and checked for contrast in both. Nothing is decorative for its own sake. The shell, the board list, and the theme control already carry this system; the board view (Task 22b) inherits it and adds the one signature move, the capacity meter.
+The system is quiet and precise. One workhorse sans, one accent, one soft shadow, and hairline separation. Light and dark are two complete token sets, not one inverted into the other: semantic colours are chosen per theme and checked for contrast in both. Nothing is decorative for its own sake. The shell, the auth gate, the authenticated header, the board list, and the theme control carry this system; the board view (Task 22b) inherits it and adds the one signature move, the capacity meter.
 
 **Key Characteristics:**
 - One typeface, Geist, at a small, confident scale.
@@ -137,6 +161,7 @@ The system is quiet and precise. One workhorse sans, one accent, one soft shadow
 - The priority ladder is blue → mustard → orange → purple, carried by the dot while the word stays.
 - Both themes ship; System, Light and Dark are all first-class.
 - State is never colour alone; every mark carries text or an icon.
+- Avatars use one shared component: the uploaded image, or 1–2 initials on a quiet identity tone from a stable user-id hash.
 - The capacity meter is the only signature move; it does not grow into decoration.
 
 ## Colors
@@ -172,7 +197,17 @@ The ladder is a separate semantic scale, used only on the priority dot inside th
 - **Priority High** (`#c2410c` light / `#f97316` dark): orange, the step below urgent.
 - **Priority Urgent** (`#9333ea` light / `#c084fc` dark): purple, the loudest step and the one hue the rest of the system never uses. It deliberately leaves red to errors, so an urgent card and an error message cannot be confused; the word still carries the meaning.
 
+### Avatar Identity
+Six quiet surface/ink pairs used only by the shared Avatar initials fallback. They are identity tones, not state or priority colours, and every pair clears 4.5:1 in both themes. The tone comes from a stable hash of the user id, so it stays put when the display name changes; initials update instead.
+- **Avatar Blue** (`#dbeafe` light / `#1b2a47` dark surface; `#1e3a8a` / `#bfd3ff` ink): 8.49:1 light, 9.52:1 dark.
+- **Avatar Teal** (`#ccfbf1` / `#123330`; `#115e59` / `#99f6e4` ink): 6.73:1 light, 10.80:1 dark.
+- **Avatar Green** (`#dcfce7` / `#142e1f`; `#166534` / `#86efac` ink): 6.49:1 light, 10.38:1 dark.
+- **Avatar Rose** (`#ffe4e6` / `#351a22`; `#9f1239` / `#fda4af` ink): 6.68:1 light, 8.40:1 dark.
+- **Avatar Indigo** (`#e0e7ff` / `#1e2346`; `#3730a3` / `#c7d2fe` ink): 8.06:1 light, 10.17:1 dark.
+- **Avatar Sand** (`#f5ecd4` / `#2d2617`; `#6b4e16` / `#e6cc8f` ink): 6.54:1 light, 9.56:1 dark.
+
 ### Named Rules
+**The Initials Rule.** Avatar tones are identity, never state. The shared Avatar shows the uploaded image or 1–2 initials (fallback username, `?` when blank) on a tone from the user-id hash; the accessible name always carries the person's name. Never use an avatar tone to signal priority, capacity or error.
 **The One Accent Rule.** Signal Blue is the only action accent. Its rarity is what makes it read as an action, not decoration. It is also the quietest priority dot: the badge's dot-plus-word shape and the capacity meter's weight keep the hue from turning into a second action colour.
 **The Amber Means Capacity Rule.** Amber is reserved for full columns, overdue dates, and the `medium` priority dot. Each of those states always carries its own word (`Full`, `Overdue`, `medium`), so the shared hue never has to be decoded on its own. Red never stands in for capacity.
 
@@ -197,7 +232,7 @@ The ladder is a separate semantic scale, used only on the priority dot inside th
 
 ## Layout
 
-The shell is a centered column, max-width 80rem, with 2rem (32px) page padding at `sm` and above and 1.5rem (24px) below it. The header holds the title at the left and the theme control at the right, with a 16px gap. The board list sits 32px below the header as a single column of full-width rows with an 8px stack gap; the create form uses a 12px inner gap and switches from stacked to inline at `sm`.
+The shell is a centered column, max-width 80rem, with 2rem (32px) page padding at `sm` and above and 1.5rem (24px) below it. The header holds the title at the left and one right-aligned cluster at the right: the profile control, Log out and the theme control when signed in, or just the theme control when signed out. Below `sm` that cluster wraps to a right-aligned second row rather than clipping the display name. The auth gate uses the same shell and centers one panel (max-width 24rem) 48px (`mt-12`) below the header; the profile destination sits 48px (`mt-12`) below the header in the same content column. The board list sits 48px (`mt-12`) below the header as a single column of full-width rows with an 8px stack gap; the create form uses a 12px inner gap and switches from stacked to inline at `sm`.
 
 The board view (Task 22b) uses equal columns with a 16px gutter. A lane never narrows below 16rem, so adding a column never squeezes the ones already there: the lanes grow to fill the space while they fit, and the board scrolls horizontally once they do not, at every width. Below 1024px the scroller snaps lane to lane; above it, scrolling is continuous. On a phone a lane always leaves a 16px sliver of the next lane visible, so the second column is discoverable without guessing a swipe. The scroller is keyboard-focusable with a visible focus ring, so columns beyond the first stay reachable without a pointer. Columns are never stacked on a phone: a kanban board that becomes a vertical list stops being a board.
 
@@ -245,12 +280,26 @@ Controls are 6px, cards and menus are 8px, panels are 10px. Borders are full, 1p
 - **Background:** Snow Surface.
 - **Shadow Strategy:** the one Card shadow.
 - **Border:** 1px Hairline.
-- **Internal Padding:** 8px 16px for a board row and for a card in a lane; 16px for a panel.
+- **Internal Padding:** 8px 16px for a board row and for a card in a lane; 16px for a panel; 24px for the auth gate and profile panels.
 
 ### Navigation and Menus
 - **Theme menu:** Snow Surface popover, 8px radius, 4px padding, one Card shadow and a 1px `foreground/10` ring, sized to its labels rather than to the 32px icon trigger. Items are 6px radius, 14px, with a 12px/500 muted `Theme` label. Selected items show a check mark, not colour alone.
 - **Board list:** Title `Boards` at the Heading step, 32px below the app title, then the create form and an 8px stack of full-width rows. Each row is a button that opens the board view (Task 22b).
 - **Dialog titles:** Title weight at 16px with the typeface's own line box; no `leading-none`, which clips a descender ("Delete column?").
+
+### Auth Gate, Header and Profile
+- **Auth gate:** one Snow Surface panel, 10px panel radius, 24px inset, one Card shadow and 1px Hairline, centered in the standing shell. A 28px segmented `Log in` / `Sign up` toggle sits at the top; the selected segment carries a Snow Surface fill, a 1px Signal Blue ring and a check icon, so the mode is never colour alone. The Title heading reads `Welcome back` for login and `Create your account` for signup; the toggle and submit button both use `Log in` / `Sign up`.
+- **Auth fields:** labelled 32px fields with the same Input Line boundary and 3px focus ring as the board forms. Signup hints (`3–30 lowercase letters, digits or underscores.` and `8–72 characters.`) are visible only until that field has an error; the error replaces the hint in Error Red. The password field carries a 32px ghost reveal button inside its right edge with `aria-pressed` and a `Show password` / `Hide password` name. Errors use human sentence-case copy mapped to the field the server named; invalid login uses the single generic message at form level.
+- **Auth feedback:** the full-width primary submit button keeps its `Log in` / `Sign up` label and disables while pending; a quiet `Logging in…` / `Signing up…` status line appears while the request is in flight. Client validation mirrors the server rules before the request and surfaces all field errors together; focus moves to the first invalid field or the form error alert. A mid-session 401 shows a Quiet Muted notice (`Your session ended. Log in to continue.`) above the toggle and preserves the username.
+- **Header identity:** the profile control is a bordered Snow Surface chip holding the 24px shared Avatar and the truncated display name; when the profile view is open it fills Quiet Muted and sets `aria-current="page"`. `Log out` is a ghost button with the LogOut icon plus its label, switching to `Logging out…` while pending; the Theme trigger stays the 32px ghost icon button. Display names truncate only in the header and wrap on the profile screen.
+- **Profile screen:** a React-state destination (not a modal, no router) reachable from the header on the board list and board view, preserving the selected board on Back. A labelled ghost `Back to boards` button with the ArrowLeft icon and visible text sits beside the `Profile` Title heading; one Snow Surface panel (`max-w-md`, 24px inset, 10px panel radius, one Card shadow, 1px Hairline) holds the 64px shared Avatar beside the wrapping display name and read-only `@username`, then the display-name form, then the avatar form with a 16px group gap. Opening the profile focuses its heading; Back returns focus to the header profile control.
+- **Profile forms:** the display-name field is labelled `Display name`, capped at 60 characters, with a quiet `1–60 characters.` hint that is replaced by the error, and a primary `Save changes` button disabled while the trimmed value equals the saved name or a mutation is in flight; client validation mirrors the server (trimmed 1–60), server validation maps the display-name rule to human sentence-case copy while keeping other server detail, and saving updates the preview, header and cached user with a quiet `Display name saved.` status. The avatar form has a labelled `Avatar image` file input accepting PNG, JPEG or WebP, visually hidden behind a 32px outline-style `Choose image` control with the selected filename (truncating at narrow widths, full name in `title`) or `No image chosen`; the persistent hint reads `PNG, JPEG or WebP, up to 2 MB.`. Choosing a file validates it immediately (wrong type, empty, or over 2 MB) and blocks `Upload avatar` while invalid; the outline `Upload avatar` button stays disabled until a valid file is chosen, and a ghost Error Red `Remove avatar` action appears only when an uploaded avatar exists, keeping Error Red and a Quiet Muted hover. Server errors appear inline in Error Red while the chosen file stays selected, and a failed remove clears the chosen file. The two forms serialize their mutations (one pending at a time), and the avatar preview dims with `aria-busy` while an avatar request is in flight. Pending states read `Saving…`, `Uploading…` and `Removing…`; success statuses read `Display name saved.`, `Avatar updated.` and `Avatar removed.`; one persistent polite live region announces every change. Focus moves to the field or alert on error and to the file input after upload/remove so removing the button never drops focus to `<body>`.
+
+### Avatar
+- **Shape and size:** one shared `Avatar` component, always a circle with a full 1px Hairline border. Sizes: 24px (`sm`, header), 32px (`md`, members/cards), 64px (`lg`, profile preview); initials are 12px / 14px / 24px `font-medium`.
+- **Content:** the uploaded image (`object-cover`) when `avatarUrl` is present; otherwise 1–2 uppercase initials from the first and last display-name parts (first two letters for a single part), falling back to the username and then `?` when both are blank. Initials split by grapheme so emoji/surrogate pairs stay intact. The tone is `avatarToneIndex(userId)` over the six Avatar Identity tones; initials update with the display name, the tone stays stable for the user.
+- **Refresh and fallback:** a replaced upload keeps the server's stable `/api/users/{id}/avatar` URL, so the front end bumps a per-URL display revision (`?v=N`) on the next upload and every Avatar consumer fetches the new bytes; a first upload keeps the plain URL. A failed image load falls back to the initials/identity-tone avatar instead of showing a broken image.
+- **Accessible name:** images use `alt` and the initials fallback uses `role="img"` with `aria-label`, both `<name> avatar` (`User avatar` when both names are blank). The initials text is never the only carrier of the name.
 
 ### Signature Patterns (board view, Task 22b)
 - **Capacity meter:** the one signature move. Segmented, one segment per slot: a filled slot is solid Signal Blue, an unfilled slot is a 1px Capacity Empty outline, so the limit is countable in both states. Past 16 slots a segment stands for a group of slots and the fill becomes proportional, because a segment narrower than about 6px stops reading as one and would force the lane wider than its share. A full column turns the meter and the pill amber and adds the word `Full` plus an icon. The `Full` pill sits in the header text row, beside the count, so it never changes the meter's width.
@@ -292,6 +341,7 @@ The CSS variables below are the normative source; the frontmatter records the va
 | `--overdue` | Overdue date (Task 23) |
 | `--error` | Error text |
 | `--priority-low` / `--priority-medium` / `--priority-high` / `--priority-urgent` | Priority dot ladder: blue, mustard, orange, purple; each clears 3:1 on `--muted` |
+| `--avatar-1` … `--avatar-6` / `--avatar-1-foreground` … `--avatar-6-foreground` | Avatar identity tones: blue, teal, green, rose, indigo, sand surfaces and their inks; each initials pair clears 4.5:1 in both themes |
 | `--radius-control` / `--radius-card` / `--radius-panel` / `--radius` | 6px / 8px / 10px and the shadcn compatibility alias |
 | `--duration-fast` / `--duration-base` / `--duration-slow` | 120 / 180 / 240ms, exposed as Tailwind `duration-fast` / `duration-base` / `duration-slow` |
 | `--ease-standard` | Default easing, exposed as Tailwind `ease-standard` |
@@ -306,6 +356,9 @@ The CSS variables below are the normative source; the frontmatter records the va
 - **Do** pair every state colour with text or an icon: `Full`, `Overdue`, a priority word, an error message.
 - **Do** keep one shadow and full 1px borders.
 - **Do** make every action reachable by keyboard with a visible focus ring and an accessible name.
+- **Do** keep auth and header inside the standing shell: title left, identity and theme grouped right, same panel and control tokens; move focus to the destination heading or first invalid field after a view or error transition.
+- **Do** write auth errors as human sentence-case copy and map server field errors to the field they name.
+- **Do** render every avatar through the shared Avatar component with its initials/identity-tone fallback and accessible name.
 - **Do** self-host assets; first paint makes no third-party requests.
 
 ### Don't:
@@ -316,3 +369,6 @@ The CSS variables below are the normative source; the frontmatter records the va
 - **Don't** animate reflow or layout on a draggable card; `@dnd-kit` owns its transform.
 - **Don't** style an over-limit or soft-warning state. It does not exist in this product.
 - **Don't** hide an action behind hover alone; every affordance is labelled and keyboard-reachable.
+- **Don't** let a selected auth mode rely on a subtle shade alone; pair the primary ring with a check icon in both themes.
+- **Don't** use avatar identity tones for priority, capacity or error state, or hide the person's name behind colour alone.
+- **Don't** use an icon-only control where a verb fits, such as the profile screen's Back to boards action.

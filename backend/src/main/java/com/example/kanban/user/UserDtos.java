@@ -37,11 +37,29 @@ public final class UserDtos {
         }
     }
 
+    public record UpdateProfileRequest(
+            @NotBlank @Size(max = 60, message = "must be between 1 and 60 characters") String displayName) {
+
+        public UpdateProfileRequest {
+            displayName = displayName == null ? null : displayName.trim();
+        }
+    }
+
     public record UserResponse(Long id, String username, String displayName, String avatarUrl) {
     }
 
+    public record UserSummary(Long id, String username, String displayName, String avatarUrl) {
+    }
+
     static UserResponse toResponse(User user) {
-        String avatarUrl = user.getAvatarKey() == null ? null : "/api/users/" + user.getId() + "/avatar";
-        return new UserResponse(user.getId(), user.getUsername(), user.getDisplayName(), avatarUrl);
+        return new UserResponse(user.getId(), user.getUsername(), user.getDisplayName(), avatarUrl(user));
+    }
+
+    static UserSummary toSummary(User user) {
+        return new UserSummary(user.getId(), user.getUsername(), user.getDisplayName(), avatarUrl(user));
+    }
+
+    private static String avatarUrl(User user) {
+        return user.getAvatarKey() == null ? null : "/api/users/" + user.getId() + "/avatar";
     }
 }
