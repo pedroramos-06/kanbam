@@ -10,6 +10,10 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -39,6 +43,8 @@ public final class BoardApi {
 
     private final int port;
 
+    private final Map<String, String> cookies = new ConcurrentHashMap<>();
+
     public BoardApi(int port, ObjectMapper objectMapper, JdbcTemplate jdbc) {
         this.port = port;
         this.objectMapper = objectMapper;
@@ -50,18 +56,90 @@ public final class BoardApi {
         jdbc.update("delete from boards");
     }
 
+    /** Cookies currently held by this client, including JSESSIONID and XSRF-TOKEN once authenticated. */
+    public Map<String, String> cookies() {
+        return Map.copyOf(cookies);
+    }
+
+    public Outcome get(String path) {
+        return send("GET", path, null);
+    }
+
     public Outcome post(String path, String json) {
+        ensureCsrfToken();
         return send("POST", path, json);
     }
 
+    /** Signs a user up through the real API; the client keeps its session and CSRF cookie. */
+    public Outcome signUp(String username) {
+        return signUp(username, username, AuthTestSupport.DEFAULT_PASSWORD);
+    }
+
+    public Outcome signUp(String username, String displayName, String password) {
+        Outcome outcome = post("/api/auth/signup", """
+                {"username":"%s","displayName":"%s","password":"%s"}"""
+                .formatted(username, displayName, password));
+        assertThat(outcome.status()).as("signup %s, body %s", username, outcome.body()).isEqualTo(201);
+        return outcome;
+    }
+
+    /** Logs a user in through the real API; the client keeps the new session and CSRF cookie. */
+    public Outcome login(String username) {
+        return login(username, AuthTestSupport.DEFAULT_PASSWORD);
+    }
+
+    public Outcome login(String username, String password) {
+        Outcome outcome = post("/api/auth/login", """
+                {"username":"%s","password":"%s"}"""
+                .formatted(username, password));
+        assertThat(outcome.status()).as("login %s, body %s", username, outcome.body()).isEqualTo(200);
+        return outcome;
+    }
+
+    private void ensureCsrfToken() {
+        if (cookies.containsKey("XSRF-TOKEN")) {
+            return;
+        }
+        synchronized (this) {
+            if (cookies.containsKey("XSRF-TOKEN")) {
+                return;
+            }
+            Outcome outcome = send("GET", "/api/auth/csrf", null);
+            assertThat(outcome.status())
+                    .as("GET /api/auth/csrf bootstraps the CSRF cookie, body %s", outcome.body())
+                    .isEqualTo(204);
+            assertThat(cookies)
+                    .as("GET /api/auth/csrf sets the XSRF-TOKEN cookie")
+                    .containsKey("XSRF-TOKEN");
+        }
+    }
+
+    private Outcome sendMutation(String method, String path, String json) {
+        ensureCsrfToken();
+        return send(method, path, json);
+    }
+
     private Outcome send(String method, String path, String json) {
-        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
-                .header("Content-Type", "application/json")
-                .timeout(REQUEST_TIMEOUT)
-                .method(method, HttpRequest.BodyPublishers.ofString(json))
-                .build();
+        HttpRequest.Builder builder = HttpRequest.newBuilder(
+                        URI.create("http://127.0.0.1:" + port + path))
+                .timeout(REQUEST_TIMEOUT);
+        if (json != null && !json.isEmpty()) {
+            builder.header("Content-Type", "application/json")
+                    .method(method, HttpRequest.BodyPublishers.ofString(json));
+        } else {
+            builder.method(method, HttpRequest.BodyPublishers.noBody());
+        }
+        String cookieHeader = cookieHeader();
+        if (!cookieHeader.isEmpty()) {
+            builder.header("Cookie", cookieHeader);
+        }
+        String csrf = cookies.get("XSRF-TOKEN");
+        if (csrf != null && isMutation(method)) {
+            builder.header("X-XSRF-TOKEN", csrf);
+        }
         try {
-            HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = http.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+            storeCookies(response);
             return new Outcome(response.statusCode(), response.body());
         } catch (InterruptedException exception) {
             Thread.currentThread().interrupt();
@@ -69,6 +147,49 @@ public final class BoardApi {
         } catch (IOException exception) {
             return new Outcome(-1, exception.toString());
         }
+    }
+
+    private String cookieHeader() {
+        return cookies.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .map(entry -> entry.getKey() + "=" + entry.getValue())
+                .collect(Collectors.joining("; "));
+    }
+
+    private void storeCookies(HttpResponse<String> response) {
+        for (String header : response.headers().allValues("Set-Cookie")) {
+            String pair = header.split(";", 2)[0].trim();
+            int separator = pair.indexOf('=');
+            if (separator <= 0) {
+                continue;
+            }
+            String name = pair.substring(0, separator).trim();
+            String value = pair.substring(separator + 1).trim();
+            if (value.isEmpty() || isExpired(header)) {
+                cookies.remove(name);
+            } else {
+                cookies.put(name, value);
+            }
+        }
+    }
+
+    private static boolean isExpired(String setCookieHeader) {
+        for (String attribute : setCookieHeader.split(";")) {
+            String trimmed = attribute.trim();
+            if (trimmed.regionMatches(true, 0, "Max-Age=", 0, 8)) {
+                try {
+                    return Long.parseLong(trimmed.substring(8).trim()) <= 0;
+                } catch (NumberFormatException ignored) {
+                    return false;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isMutation(String method) {
+        String upper = method.toUpperCase(Locale.ROOT);
+        return !upper.equals("GET") && !upper.equals("HEAD") && !upper.equals("OPTIONS") && !upper.equals("TRACE");
     }
 
     public Outcome createCard(long columnId, String title) {
@@ -97,7 +218,7 @@ public final class BoardApi {
     }
 
     public Outcome patchColumn(long columnId, String name, int wipLimit) {
-        return send("PATCH", "/api/columns/" + columnId,
+        return sendMutation("PATCH", "/api/columns/" + columnId,
                 "{\"name\":\"" + name + "\",\"wipLimit\":" + wipLimit + "}");
     }
 
@@ -110,19 +231,19 @@ public final class BoardApi {
     }
 
     public Outcome deleteColumn(long columnId) {
-        return send("DELETE", "/api/columns/" + columnId, "");
+        return sendMutation("DELETE", "/api/columns/" + columnId, "");
     }
 
     public Outcome deleteBoard(long boardId) {
-        return send("DELETE", "/api/boards/" + boardId, "");
+        return sendMutation("DELETE", "/api/boards/" + boardId, "");
     }
 
     public Outcome renameBoard(long boardId, String name) {
-        return send("PATCH", "/api/boards/" + boardId, "{\"name\":\"" + name + "\"}");
+        return sendMutation("PATCH", "/api/boards/" + boardId, "{\"name\":\"" + name + "\"}");
     }
 
     public Outcome deleteCard(long cardId) {
-        return send("DELETE", "/api/cards/" + cardId, "");
+        return sendMutation("DELETE", "/api/cards/" + cardId, "");
     }
 
     public Board createBoard(String name) throws IOException {

@@ -79,15 +79,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Description:** Build the reusable test authentication support before enforcing auth globally: a MockMvc helper that creates users, obtains sessions and applies CSRF to mutations, and an HTTP `BoardApi` extension with a cookie jar and CSRF header for the real-HTTP stress tests. Existing endpoints are still open, so existing tests can be migrated safely in 3a/3b.
 
 **Acceptance criteria:**
-- [ ] `AuthTestSupport` (or equivalent) creates users through the real signup/login API (or repository + BCrypt) and returns a session + CSRF-aware request post-processors; helpers assert standard 401/403 shapes.
-- [ ] `BoardApi` HTTP helper stores `JSESSIONID` and `XSRF-TOKEN` cookies from responses, fetches `/api/auth/csrf`, sends `X-XSRF-TOKEN` on mutations, and can sign up/login a named user; existing stress tests can use it unchanged in thread/iteration counts.
-- [ ] The helper is covered by its own tests and does not bypass the security filter chain or disable CSRF.
-- [ ] Full existing BE suite remains green.
+- [x] `AuthTestSupport` (or equivalent) creates users through the real signup/login API (or repository + BCrypt) and returns a session + CSRF-aware request post-processors; helpers assert standard 401/403 shapes.
+- [x] `BoardApi` HTTP helper stores `JSESSIONID` and `XSRF-TOKEN` cookies from responses, fetches `/api/auth/csrf`, sends `X-XSRF-TOKEN` on mutations, and can sign up/login a named user; existing stress tests can use it unchanged in thread/iteration counts.
+- [x] The helper is covered by its own tests and does not bypass the security filter chain or disable CSRF.
+- [x] Full existing BE suite remains green.
 
 **Verification:**
-- [ ] Tests pass: BE (helper tests + existing suite)
-- [ ] Build succeeds: BE
-- [ ] Manual check: a MockMvc mutation without CSRF is rejected; with helper session + CSRF succeeds
+- [x] Tests pass: BE (helper tests + existing suite)
+- [x] Build succeeds: BE
+- [x] Manual check: a MockMvc mutation without CSRF is rejected; with helper session + CSRF succeeds
 
 **Dependencies:** Task 1b
 

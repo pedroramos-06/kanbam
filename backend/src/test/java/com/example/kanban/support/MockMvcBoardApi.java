@@ -13,6 +13,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
@@ -30,15 +31,27 @@ public final class MockMvcBoardApi {
 
     private final JdbcTemplate jdbc;
 
+    private final AuthTestSupport.AuthSession session;
+
     public MockMvcBoardApi(MockMvc mockMvc, ObjectMapper objectMapper, JdbcTemplate jdbc) {
+        this(mockMvc, objectMapper, jdbc, null);
+    }
+
+    /** Drives the API as an authenticated user, applying the session and CSRF to every request. */
+    public MockMvcBoardApi(
+            MockMvc mockMvc,
+            ObjectMapper objectMapper,
+            JdbcTemplate jdbc,
+            AuthTestSupport.AuthSession session) {
         this.mockMvc = mockMvc;
         this.objectMapper = objectMapper;
         this.jdbc = jdbc;
+        this.session = session;
     }
 
     /** Creates a board and returns it with its columns keyed by name. */
     public BoardFixture createBoard(String name) throws Exception {
-        String body = mockMvc.perform(post("/api/boards")
+        String body = mockMvc.perform(authorize(post("/api/boards"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"" + name + "\"}"))
                 .andExpect(status().isCreated())
@@ -63,51 +76,55 @@ public final class MockMvcBoardApi {
     }
 
     public ResultActions postCard(long columnId, String json) throws Exception {
-        return mockMvc.perform(post("/api/columns/{columnId}/cards", columnId)
+        return mockMvc.perform(authorize(post("/api/columns/{columnId}/cards", columnId))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json));
     }
 
     public ResultActions move(long cardId, String json) throws Exception {
-        return mockMvc.perform(post("/api/cards/{id}/move", cardId)
+        return mockMvc.perform(authorize(post("/api/cards/{id}/move", cardId))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json));
     }
 
     public ResultActions patchCard(long cardId, String json) throws Exception {
-        return mockMvc.perform(patch("/api/cards/{id}", cardId)
+        return mockMvc.perform(authorize(patch("/api/cards/{id}", cardId))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json));
     }
 
     public ResultActions deleteCard(long cardId) throws Exception {
-        return mockMvc.perform(delete("/api/cards/{id}", cardId));
+        return mockMvc.perform(authorize(delete("/api/cards/{id}", cardId)));
     }
 
     public ResultActions patchBoard(long boardId, String json) throws Exception {
-        return mockMvc.perform(patch("/api/boards/{id}", boardId)
+        return mockMvc.perform(authorize(patch("/api/boards/{id}", boardId))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json));
     }
 
     public ResultActions deleteBoard(long boardId) throws Exception {
-        return mockMvc.perform(delete("/api/boards/{id}", boardId));
+        return mockMvc.perform(authorize(delete("/api/boards/{id}", boardId)));
     }
 
     public ResultActions postColumn(long boardId, String json) throws Exception {
-        return mockMvc.perform(post("/api/boards/{boardId}/columns", boardId)
+        return mockMvc.perform(authorize(post("/api/boards/{boardId}/columns", boardId))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json));
     }
 
     public ResultActions patchColumn(long columnId, String json) throws Exception {
-        return mockMvc.perform(patch("/api/columns/{id}", columnId)
+        return mockMvc.perform(authorize(patch("/api/columns/{id}", columnId))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json));
     }
 
     public ResultActions deleteColumn(long columnId) throws Exception {
-        return mockMvc.perform(delete("/api/columns/{id}", columnId));
+        return mockMvc.perform(authorize(delete("/api/columns/{id}", columnId)));
+    }
+
+    private MockHttpServletRequestBuilder authorize(MockHttpServletRequestBuilder builder) {
+        return session == null ? builder : session.authorize(builder);
     }
 
     public long columnIdByName(long boardId, String name) {
