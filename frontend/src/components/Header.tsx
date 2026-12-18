@@ -2,6 +2,7 @@ import { LogOut } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import type { User } from '../api/types'
+import Avatar from './Avatar'
 import ThemeToggle from './ThemeToggle'
 
 interface HeaderProps {
@@ -10,17 +11,6 @@ interface HeaderProps {
   onLogout?: () => void
   loggingOut?: boolean
   profileActive?: boolean
-}
-
-function initialsFor(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  if (parts.length === 0) {
-    return '?'
-  }
-  if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase()
-  }
-  return `${parts[0].charAt(0)}${parts[parts.length - 1].charAt(0)}`.toUpperCase()
 }
 
 export default function Header({
@@ -47,20 +37,7 @@ export default function Header({
                 profileActive ? 'bg-muted' : 'bg-card',
               )}
             >
-              {user.avatarUrl ? (
-                <img
-                  src={user.avatarUrl}
-                  alt=""
-                  className="size-6 shrink-0 rounded-full object-cover"
-                />
-              ) : (
-                <span
-                  aria-hidden="true"
-                  className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-medium text-muted-foreground"
-                >
-                  {initialsFor(user.displayName || user.username)}
-                </span>
-              )}
+              <Avatar user={user} size="sm" />
               <span className="max-w-20 truncate sm:max-w-48">{user.displayName}</span>
             </button>
             <Button

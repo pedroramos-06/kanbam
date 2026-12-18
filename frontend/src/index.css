@@ -49,6 +49,18 @@
   --color-priority-medium: var(--priority-medium);
   --color-priority-high: var(--priority-high);
   --color-priority-urgent: var(--priority-urgent);
+  --color-avatar-1: var(--avatar-1);
+  --color-avatar-1-foreground: var(--avatar-1-foreground);
+  --color-avatar-2: var(--avatar-2);
+  --color-avatar-2-foreground: var(--avatar-2-foreground);
+  --color-avatar-3: var(--avatar-3);
+  --color-avatar-3-foreground: var(--avatar-3-foreground);
+  --color-avatar-4: var(--avatar-4);
+  --color-avatar-4-foreground: var(--avatar-4-foreground);
+  --color-avatar-5: var(--avatar-5);
+  --color-avatar-5-foreground: var(--avatar-5-foreground);
+  --color-avatar-6: var(--avatar-6);
+  --color-avatar-6-foreground: var(--avatar-6-foreground);
 
   --radius-xs: calc(var(--radius-control) * 0.66);
   --radius-sm: var(--radius-control);
@@ -126,6 +138,24 @@
   --priority-high: #c2410c;
   --priority-urgent: #9333ea;
 
+  /*
+   * Avatar identity tones: six quiet surface/ink pairs chosen from the
+   * palette's cool family, independent of priority and state colours. Each
+   * initials pair clears 4.5:1 in both themes.
+   */
+  --avatar-1: #dbeafe;
+  --avatar-1-foreground: #1e3a8a;
+  --avatar-2: #ccfbf1;
+  --avatar-2-foreground: #115e59;
+  --avatar-3: #dcfce7;
+  --avatar-3-foreground: #166534;
+  --avatar-4: #ffe4e6;
+  --avatar-4-foreground: #9f1239;
+  --avatar-5: #e0e7ff;
+  --avatar-5-foreground: #3730a3;
+  --avatar-6: #f5ecd4;
+  --avatar-6-foreground: #6b4e16;
+
   /* Shape: 6px controls, 8px cards, 10px panels. */
   --radius-control: 0.375rem;
   --radius-card: 0.5rem;
@@ -175,6 +205,19 @@
   --priority-medium: #eab308;
   --priority-high: #f97316;
   --priority-urgent: #c084fc;
+
+  --avatar-1: #1b2a47;
+  --avatar-1-foreground: #bfd3ff;
+  --avatar-2: #123330;
+  --avatar-2-foreground: #99f6e4;
+  --avatar-3: #142e1f;
+  --avatar-3-foreground: #86efac;
+  --avatar-4: #351a22;
+  --avatar-4-foreground: #fda4af;
+  --avatar-5: #1e2346;
+  --avatar-5-foreground: #c7d2fe;
+  --avatar-6: #2d2617;
+  --avatar-6-foreground: #e6cc8f;
 
   /* Repeated so each theme is a self-contained token set. */
   --radius-control: 0.375rem;
