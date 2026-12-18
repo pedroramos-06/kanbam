@@ -10,6 +10,7 @@ const card: CardData = {
   dueDate: '2026-12-07',
   priority: 'urgent',
   position: 0,
+  assignee: null,
 }
 
 describe('CardDragPreview', () => {

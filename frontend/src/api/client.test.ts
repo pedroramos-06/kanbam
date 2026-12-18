@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, apiRequest } from './client'
 
 function jsonResponse(status: number, body: unknown): Response {
@@ -10,6 +10,10 @@ function jsonResponse(status: number, body: unknown): Response {
 }
 
 describe('apiRequest', () => {
+  beforeEach(() => {
+    document.cookie = 'XSRF-TOKEN=; Max-Age=0; path=/'
+  })
+
   afterEach(() => {
     vi.unstubAllGlobals()
     document.cookie = 'XSRF-TOKEN=; Max-Age=0; path=/'
@@ -35,6 +39,47 @@ describe('apiRequest', () => {
     )
   })
 
+  it('bootstraps the CSRF token before the first mutation when the cookie is absent', async () => {
+    const fetchMock = vi.fn(async (path: string, init?: RequestInit) => {
+      if (path === '/api/auth/csrf' && init?.method === 'GET') {
+        document.cookie = 'XSRF-TOKEN=bootstrapped-token; path=/'
+        return { ok: true, status: 204 } as unknown as Response
+      }
+      return jsonResponse(201, { id: 1 })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    await apiRequest('/api/boards', { method: 'POST', body: '{"name":"Board"}' })
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    const [csrfPath, csrfInit] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+    expect(csrfPath).toBe('/api/auth/csrf')
+    expect(csrfInit.method).toBe('GET')
+    expect(csrfInit.credentials).toBe('include')
+    const [path, init] = fetchMock.mock.calls[1] as unknown as [string, RequestInit]
+    expect(path).toBe('/api/boards')
+    expect(init.credentials).toBe('include')
+    expect(init.headers).toEqual(
+      expect.objectContaining({ 'X-XSRF-TOKEN': 'bootstrapped-token' }),
+    )
+  })
+
+  it('surfaces a failed CSRF bootstrap as an ApiError and does not send the mutation', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(jsonResponse(500, { status: 500, code: 'INTERNAL', message: 'boom' }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const error = (await apiRequest('/api/boards', { method: 'POST' }).catch(
+      (caught: unknown) => caught,
+    )) as ApiError
+
+    expect(error).toBeInstanceOf(ApiError)
+    expect(error.status).toBe(500)
+    expect(error.code).toBe('INTERNAL')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
   it('sends credentials but no CSRF header on GET requests', async () => {
     document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/'
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, []))
@@ -45,6 +90,17 @@ describe('apiRequest', () => {
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
     expect(init.credentials).toBe('include')
     expect(init.headers).not.toHaveProperty('X-XSRF-TOKEN')
+  })
+
+  it('does not bootstrap the CSRF token for GET requests when the cookie is absent', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, []))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await apiRequest('/api/boards')
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    const [path] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(path).toBe('/api/boards')
   })
 
   it('sends credentials but no CSRF header on TRACE requests', async () => {
@@ -82,6 +138,58 @@ describe('apiRequest', () => {
     expect(apiError.columnId).toBe(7)
     expect(apiError.limit).toBe(3)
     expect(apiError.count).toBe(3)
+  })
+
+  it('surfaces a 401 UNAUTHENTICATED error body as an ApiError', async () => {
+    const body = {
+      status: 401,
+      code: 'UNAUTHENTICATED',
+      message: 'Authentication required',
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(401, body)))
+
+    const error = (await apiRequest('/api/auth/me').catch((caught: unknown) => caught)) as ApiError
+
+    expect(error).toBeInstanceOf(ApiError)
+    expect(error.status).toBe(401)
+    expect(error.code).toBe('UNAUTHENTICATED')
+    expect(error.message).toBe('Authentication required')
+  })
+
+  it('surfaces a 403 FORBIDDEN error body as an ApiError', async () => {
+    document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/'
+    const body = {
+      status: 403,
+      code: 'FORBIDDEN',
+      message: 'You do not have access to this board.',
+    }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(403, body)))
+
+    const error = (await apiRequest('/api/boards/1', { method: 'DELETE' }).catch(
+      (caught: unknown) => caught,
+    )) as ApiError
+
+    expect(error).toBeInstanceOf(ApiError)
+    expect(error.status).toBe(403)
+    expect(error.code).toBe('FORBIDDEN')
+    expect(error.message).toBe('You do not have access to this board.')
+  })
+
+  it('sends multipart FormData without a JSON Content-Type header', async () => {
+    document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/'
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, { id: 1 }))
+    vi.stubGlobal('fetch', fetchMock)
+    const body = new FormData()
+    body.append('file', new File(['png'], 'avatar.png', { type: 'image/png' }))
+
+    await apiRequest('/api/users/me/avatar', { method: 'PUT', body })
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(init.headers).not.toHaveProperty('Content-Type')
+    expect(init.headers).toEqual(
+      expect.objectContaining({ 'X-XSRF-TOKEN': 'test-csrf-token' }),
+    )
+    expect(init.body).toBe(body)
   })
 
   it('resolves to undefined for a 204 response without reading a body', async () => {

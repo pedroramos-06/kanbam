@@ -1,5 +1,12 @@
 import '@testing-library/jest-dom/vitest'
-import { vi } from 'vitest'
+import { beforeEach, vi } from 'vitest'
+
+// jsdom has no server to set the CSRF cookie. Tests start as a browser that
+// has already bootstrapped `/api/auth/csrf`; client tests clear it explicitly
+// when they exercise the bootstrap path.
+beforeEach(() => {
+  document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/'
+})
 
 if (typeof window.matchMedia !== 'function') {
   Object.defineProperty(window, 'matchMedia', {

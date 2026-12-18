@@ -50,6 +50,7 @@ function columns(...entries: Array<[number, number[]]>): BoardColumn[] {
       dueDate: null,
       priority: 'medium' as const,
       position,
+      assignee: null,
     })),
   }))
 }

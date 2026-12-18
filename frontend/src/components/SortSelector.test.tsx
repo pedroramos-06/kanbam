@@ -14,18 +14,21 @@ function jsonResponse(status: number, body: unknown): Response {
   } as unknown as Response
 }
 
+const owner = { id: 1, username: 'pedro', displayName: 'Pedro', avatarUrl: null }
 const board: Board = {
   id: 1,
   name: 'Product',
   sortMode: 'custom',
+  role: 'owner',
+  owner,
   columns: [
     {
       id: 11,
       name: 'In Progress',
       wipLimit: 4,
       cards: [
-        { id: 1, title: 'Write tests', description: null, dueDate: null, priority: 'medium', position: 0 },
-        { id: 2, title: 'Ship feature', description: null, dueDate: null, priority: 'high', position: 1 },
+        { id: 1, title: 'Write tests', description: null, dueDate: null, priority: 'medium', position: 0, assignee: null },
+        { id: 2, title: 'Ship feature', description: null, dueDate: null, priority: 'high', position: 1, assignee: null },
       ],
     },
   ],
@@ -145,14 +148,14 @@ describe('SortSelector', () => {
 
     const { queryClient } = renderSelector()
     queryClient.setQueryData<BoardSummary[]>(boardsQueryKey, [
-      { id: 1, name: 'Product', sortMode: 'custom' },
+      { id: 1, name: 'Product', sortMode: 'custom', role: 'owner', owner },
     ])
 
     fireEvent.click(screen.getByRole('radio', { name: 'Date' }))
 
     await waitFor(() =>
       expect(queryClient.getQueryData<BoardSummary[]>(boardsQueryKey)).toEqual([
-        { id: 1, name: 'Product', sortMode: 'date' },
+        { id: 1, name: 'Product', sortMode: 'date', role: 'owner', owner },
       ]),
     )
     expect(fetchMock).toHaveBeenCalledTimes(1)

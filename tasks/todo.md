@@ -207,15 +207,17 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Description:** Update the typed API client for cookie sessions and CSRF, and add the auth/profile/user API modules, TypeScript types and TanStack Query hooks. No rendered UI change in this task.
 
 **Acceptance criteria:**
-- [ ] `apiRequest` sends credentials, bootstraps `GET /api/auth/csrf` before the first state-changing request when the token cookie is absent, reads `XSRF-TOKEN` and sends `X-XSRF-TOKEN` on mutations; 401/403 errors still surface as `ApiError` with the standard body.
-- [ ] Types add `User`, `Member`, `Role`, board `role`/`owner`, card `assignee`, and request inputs include `assigneeId` (types only; API calls added where needed).
-- [ ] Auth/profile API functions cover signup, login, logout, me, update display name, upload/remove avatar, list users, avatar URL helper; hooks/query keys are consistent with existing TanStack Query style.
-- [ ] Unit tests cover CSRF bootstrap/header behavior, credentials, 204 handling, error parsing and auth API requests; existing client tests remain green.
+- [x] `apiRequest` sends credentials, bootstraps `GET /api/auth/csrf` before the first state-changing request when the token cookie is absent, reads `XSRF-TOKEN` and sends `X-XSRF-TOKEN` on mutations; 401/403 errors still surface as `ApiError` with the standard body.
+- [x] Types add `User`, `Member`, `Role`, board `role`/`owner`, card `assignee`, and request inputs include `assigneeId` (types only; API calls added where needed).
+- [x] Auth/profile API functions cover signup, login, logout, me, update display name, upload/remove avatar, list users, avatar URL helper; hooks/query keys are consistent with existing TanStack Query style.
+- [x] Unit tests cover CSRF bootstrap/header behavior, credentials, 204 handling, error parsing and auth API requests; existing client tests remain green.
 
 **Verification:**
-- [ ] Tests pass: FE (`client.test.ts`, auth API tests; existing tests)
-- [ ] Build succeeds: FE (`typecheck`, `lint`, `build`)
-- [ ] Manual check: none (no UI); **Impeccable:** no visual surface changed, so no `context`/`critique`/`audit`/`shot`/`polish` steps are required; record this in the task notes
+- [x] Tests pass: FE (`client.test.ts`, auth API tests; existing tests)
+- [x] Build succeeds: FE (`typecheck`, `lint`, `build`)
+- [x] Manual check: none (no UI); **Impeccable:** no visual surface changed, so no `context`/`critique`/`audit`/`shot`/`polish` steps are required; record this in the task notes
+
+**Task notes:** No visual surface changed, so no Impeccable `context`/`critique`/`audit`/`shot`/`polish` steps were required. Existing test fixtures gained the new required response fields; the jsdom test baseline now supplies an `XSRF-TOKEN` cookie and client tests clear it when exercising CSRF bootstrap.
 
 **Dependencies:** Task 4 (contract), Task 1b
 

@@ -51,13 +51,46 @@ function isMutation(method: string | undefined): boolean {
   )
 }
 
+let csrfBootstrap: Promise<void> | null = null
+
+/**
+ * The CSRF cookie is created lazily by the server. Fetch it once before the
+ * first mutation when the browser has no token yet; concurrent mutations share
+ * the same bootstrap request.
+ */
+async function ensureCsrfToken(): Promise<string | undefined> {
+  const existing = readCookie('XSRF-TOKEN')
+  if (existing) {
+    return existing
+  }
+
+  if (!csrfBootstrap) {
+    csrfBootstrap = fetch('/api/auth/csrf', {
+      method: 'GET',
+      credentials: 'include',
+    })
+      .then(async (response) => {
+        if (!response.ok) {
+          throw await errorFrom(response)
+        }
+      })
+      .finally(() => {
+        csrfBootstrap = null
+      })
+  }
+
+  await csrfBootstrap
+  return readCookie('XSRF-TOKEN')
+}
+
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
-  const csrfToken = isMutation(init?.method) ? readCookie('XSRF-TOKEN') : undefined
+  const csrfToken = isMutation(init?.method) ? await ensureCsrfToken() : undefined
+  const isFormData = init?.body instanceof FormData
   const response = await fetch(path, {
     ...init,
     credentials: 'include',
     headers: {
-      'Content-Type': 'application/json',
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
       ...(csrfToken ? { 'X-XSRF-TOKEN': csrfToken } : {}),
       ...init?.headers,
     },
