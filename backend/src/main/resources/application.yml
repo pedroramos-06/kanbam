@@ -11,6 +11,10 @@ server:
 spring:
   application:
     name: kanban
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
   datasource:
     # LOCK_TIMEOUT keeps a waiting thread behind the column row lock long enough
     # to read the committed state and answer 409. It makes a lock-timeout 500

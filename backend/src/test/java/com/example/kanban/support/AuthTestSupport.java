@@ -10,7 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -77,7 +77,7 @@ public final class AuthTestSupport {
         return sessionFrom(result, csrf);
     }
 
-    public MockHttpServletRequestBuilder withCsrf(MockHttpServletRequestBuilder builder, Cookie csrf) {
+    public <B extends AbstractMockHttpServletRequestBuilder<B>> B withCsrf(B builder, Cookie csrf) {
         return builder.cookie(csrf).header("X-XSRF-TOKEN", csrf.getValue());
     }
 
@@ -144,12 +144,12 @@ public final class AuthTestSupport {
             Cookie csrf) {
 
         /** Applies the session to a safe (read-only) request. */
-        public MockHttpServletRequestBuilder authorize(MockHttpServletRequestBuilder builder) {
+        public <B extends AbstractMockHttpServletRequestBuilder<B>> B authorize(B builder) {
             return builder.session(session);
         }
 
         /** Applies the session and CSRF cookie/header pair to a mutating request. */
-        public MockHttpServletRequestBuilder authorizeWithCsrf(MockHttpServletRequestBuilder builder) {
+        public <B extends AbstractMockHttpServletRequestBuilder<B>> B authorizeWithCsrf(B builder) {
             return authorize(builder).cookie(csrf).header("X-XSRF-TOKEN", csrf.getValue());
         }
 

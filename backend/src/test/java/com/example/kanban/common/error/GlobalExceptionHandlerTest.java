@@ -20,6 +20,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.test.json.JsonCompareMode;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -98,6 +100,24 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void oversizedMultipartReturns400ValidationFailed() throws Exception {
+        mockMvc.perform(get("/test/errors/upload-too-large"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.message").isNotEmpty());
+    }
+
+    @Test
+    void malformedMultipartReturns400ValidationFailed() throws Exception {
+        mockMvc.perform(get("/test/errors/multipart-error"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.message").isNotEmpty());
+    }
+
+    @Test
     void wipErrorCarriesColumnLimitAndCount() throws Exception {
         mockMvc.perform(get("/test/errors/wip"))
                 .andExpect(status().isConflict())
@@ -130,6 +150,16 @@ class GlobalExceptionHandlerTest {
         void wip() {
             throw new BusinessException(
                     ErrorCode.WIP_LIMIT_EXCEEDED, "Column 'Doing' is full (3/3).", 7L, 3, 3);
+        }
+
+        @GetMapping("/upload-too-large")
+        void uploadTooLarge() {
+            throw new MaxUploadSizeExceededException(2 * 1024 * 1024);
+        }
+
+        @GetMapping("/multipart-error")
+        void multipartError() {
+            throw new MultipartException("Malformed multipart request");
         }
     }
 }

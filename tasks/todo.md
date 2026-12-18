@@ -181,16 +181,16 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Description:** Add the authenticated profile endpoints and avatar storage: update display name, upload/replace/remove avatar, serve avatar bytes, and list all registered users for the sharing add-member picker.
 
 **Acceptance criteria:**
-- [ ] `PATCH /api/users/me` updates display name (1–60 trimmed) and returns `UserResponse`; validation errors use 400 `VALIDATION_FAILED`.
-- [ ] `PUT /api/users/me/avatar` accepts multipart `file` only for non-empty PNG/JPEG/WebP ≤ 2 MB (validated by content), stores under `backend/data/avatars/` with a generated filename, deletes the old file on replace, and returns `UserResponse` with `avatarUrl`.
-- [ ] `DELETE /api/users/me/avatar` clears `avatar_key`, deletes the file and returns `avatarUrl: null`; `GET /api/users/{id}/avatar` serves the image with the right content type or 404 `NOT_FOUND`; `GET /api/users` returns all users ordered by display name then id with only `{id, username, displayName, avatarUrl}`.
-- [ ] Invalid/empty/oversized uploads return 400 `VALIDATION_FAILED` and leave the old avatar untouched; avatars survive restart; multipart limits configured for 2 MB (ID-6, ID-7, ID-8, ID-10, ID-12).
-- [ ] Tests cover all endpoints, validation, file cleanup and persistence across restart.
+- [x] `PATCH /api/users/me` updates display name (1–60 trimmed) and returns `UserResponse`; validation errors use 400 `VALIDATION_FAILED`.
+- [x] `PUT /api/users/me/avatar` accepts multipart `file` only for non-empty PNG/JPEG/WebP ≤ 2 MB (validated by content), stores under `backend/data/avatars/` with a generated filename, deletes the old file on replace, and returns `UserResponse` with `avatarUrl`.
+- [x] `DELETE /api/users/me/avatar` clears `avatar_key`, deletes the file and returns `avatarUrl: null`; `GET /api/users/{id}/avatar` serves the image with the right content type or 404 `NOT_FOUND`; `GET /api/users` returns all users ordered by display name then id with only `{id, username, displayName, avatarUrl}`.
+- [x] Invalid/empty/oversized uploads return 400 `VALIDATION_FAILED` and leave the old avatar untouched; avatars survive restart; multipart limits configured for 2 MB (ID-6, ID-7, ID-8, ID-10, ID-12).
+- [x] Tests cover all endpoints, validation, file cleanup and persistence across restart.
 
 **Verification:**
-- [ ] Tests pass: BE (profile/avatar/user-list API + persistence tests)
-- [ ] Build succeeds: BE
-- [ ] Manual check: upload/remove avatar with curl; file exists under `backend/data/avatars/` only while set; `GET /api/users` omits private fields
+- [x] Tests pass: BE (profile/avatar/user-list API + persistence tests)
+- [x] Build succeeds: BE
+- [x] Manual check: upload/remove avatar with curl; file exists under `backend/data/avatars/` only while set; `GET /api/users` omits private fields
 
 **Dependencies:** Tasks 1b, 3c
 
