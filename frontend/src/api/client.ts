@@ -33,10 +33,29 @@ export function apiErrorMessage(error: unknown, fallback: string): string {
   return error instanceof ApiError ? error.message : fallback
 }
 
+function readCookie(name: string): string | undefined {
+  const prefix = `${name}=`
+  const entry = document.cookie
+    .split('; ')
+    .find((candidate) => candidate.startsWith(prefix))
+  return entry ? decodeURIComponent(entry.slice(prefix.length)) : undefined
+}
+
+function isMutation(method: string | undefined): boolean {
+  const normalized = (method ?? 'GET').toUpperCase()
+  return normalized !== 'GET' && normalized !== 'HEAD' && normalized !== 'OPTIONS'
+}
+
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  const csrfToken = isMutation(init?.method) ? readCookie('XSRF-TOKEN') : undefined
   const response = await fetch(path, {
     ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(csrfToken ? { 'X-XSRF-TOKEN': csrfToken } : {}),
+      ...init?.headers,
+    },
   })
 
   if (!response.ok) {

@@ -12,12 +12,39 @@ function jsonResponse(status: number, body: unknown): Response {
 describe('apiRequest', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    document.cookie = 'XSRF-TOKEN=; Max-Age=0; path=/'
   })
 
   it('returns the parsed JSON body for a 2xx response', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse(200, [{ id: 1, name: 'Product' }])))
 
     await expect(apiRequest('/api/boards')).resolves.toEqual([{ id: 1, name: 'Product' }])
+  })
+
+  it('sends credentials and the XSRF cookie as X-XSRF-TOKEN on mutations', async () => {
+    document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/'
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(201, { id: 1 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await apiRequest('/api/boards', { method: 'POST', body: '{"name":"Board"}' })
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(init.credentials).toBe('include')
+    expect(init.headers).toEqual(
+      expect.objectContaining({ 'X-XSRF-TOKEN': 'test-csrf-token' }),
+    )
+  })
+
+  it('sends credentials but no CSRF header on GET requests', async () => {
+    document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/'
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, []))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await apiRequest('/api/boards')
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(init.credentials).toBe('include')
+    expect(init.headers).not.toHaveProperty('X-XSRF-TOKEN')
   })
 
   it('throws an ApiError carrying the standard error body for a non-2xx response', async () => {

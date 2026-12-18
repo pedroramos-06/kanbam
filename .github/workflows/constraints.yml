@@ -148,7 +148,7 @@ jobs:
           nohup java -jar backend/target/kanban-0.0.1-SNAPSHOT.jar \
             --spring.profiles.active=e2e > /tmp/backend.log 2>&1 &
           for _ in $(seq 1 60); do
-            if curl -sf http://127.0.0.1:8080/api/boards > /dev/null; then
+            if curl -sf http://127.0.0.1:8080/api/auth/csrf > /dev/null; then
               exit 0
             fi
             sleep 1

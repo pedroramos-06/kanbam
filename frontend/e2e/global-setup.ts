@@ -2,22 +2,18 @@ import type { FullConfig } from '@playwright/test'
 import { apiUrlFrom } from './helpers'
 
 /**
- * Every back-end start under the `e2e` profile begins with an empty in-memory
- * database. Clearing the boards first means a back end left running on a file
- * database starts the suite from the same empty state instead of failing on
- * boards an earlier run created.
+ * Playwright starts the Vite dev server before global setup. A public auth
+ * bootstrap request proves the proxy and the e2e back end are answering.
+ * Each test signs up its own user in fixtures.ts, so no shared board data is
+ * cleared here.
  */
-export default async function clearBoards(config: FullConfig): Promise<void> {
+export default async function checkBackend(config: FullConfig): Promise<void> {
   const apiUrl = apiUrlFrom(config)
-  const response = await fetch(`${apiUrl}/api/boards`)
-  if (!response.ok) {
+  const response = await fetch(`${apiUrl}/api/auth/csrf`)
+  if (response.status !== 204) {
     throw new Error(
       `The back end at ${apiUrl} is not answering (${response.status}). ` +
         'Start it with the e2e profile before running the suite.',
     )
-  }
-  const boards = (await response.json()) as { id: number }[]
-  for (const board of boards) {
-    await fetch(`${apiUrl}/api/boards/${board.id}`, { method: 'DELETE' })
   }
 }

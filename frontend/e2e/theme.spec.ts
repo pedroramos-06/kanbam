@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './fixtures'
 
 test('opens the theme menu with an entrance animation', async ({ page }) => {
   await page.goto('/')
