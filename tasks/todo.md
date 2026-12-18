@@ -408,9 +408,9 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Estimated scope:** M (5 files)
 
 ## Checkpoint D: Back-end sharing complete (Tasks 8a-10)
-- [ ] BE `./mvnw test` and `./mvnw verify` green; zero skipped tests
-- [ ] Role matrix and member lifecycle proven via API; WIP/sort invariants unchanged
-- [ ] No V1/V2/V3 migration edited; V4 applies on clean schema
+- [x] BE `./mvnw test` and `./mvnw verify` green; zero skipped tests
+- [x] Role matrix and member lifecycle proven via API; WIP/sort invariants unchanged
+- [x] No V1/V2/V3 migration edited; V4 applies on clean schema
 - [ ] Floor review of the diff; review with Pedro before proceeding
 
 ## Task 11: Front-end sharing types/API + shared board list indicator
