@@ -893,13 +893,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 
 **Estimated scope:** L (documentation only, multiple files)
 
-## Task 23b: Final audit, full check run and archive V2 cycle (`tasks/archive/v2/`)
+## Task 23b: Final audit (maintain verification + formal skills), full check run and archive V2 cycle (`tasks/archive/v2/`)
 
-**Description:** Run the complete quality bar from a clean state, audit the full V2 diff for floor/security/skipped tests/coverage, fix or report findings, and close the build cycle by archiving the V2 plan/todo.
+**Description:** Run the complete quality bar from a clean state, audit the full V2 diff for floor/security/skipped tests/coverage, explicitly run the two maintain-skill passes (both are user-invoked, `disable-model-invocation: true`, so they never run on their own) to audit the verification skills against the final V2 code, fix or report findings, and close the build cycle by archiving the V2 plan/todo.
 
 **Acceptance criteria:**
 - [ ] From clean checkout: BE `./mvnw clean verify` green including all stress tests; FE `npm ci`, `typecheck`, `lint`, `npm test -- --coverage`, `npm run build`, `npm run test:e2e` green; zero skipped tests.
 - [ ] Coverage changed lines ≥ 80% (or project ratchets maintained/improved) with no exclusions; `ArchitectureTest` green; `verify-placement` check green and `statechart` result recorded; `verify-kanban` proof artifacts exist.
+- [ ] `maintain-verification-skill` pass run explicitly: every `verify-kanban` feature file covered from source and exercised live; outcome (`clean` / `changed` / `blocked`) and run notes recorded; any map/harness drift fixed in its own PR or reported, product bugs reported not papered over.
+- [ ] `maintain-formal-verification-skill` pass run explicitly: commits touching covered placement code read from the sync commit, model/harness/properties brought in line with the final code if needed, check rerun and proven able to fail on a deliberate break; outcome (`in sync` / `updated` / `bug` / `blocked`) and updated sync commit recorded.
 - [ ] Security checks (`semgrep`, `osv-scanner`, `gitleaks`, floor guard) run where available and reported; no high/critical findings, no secrets, no suppressions/stubs/coverage exclusions; localhost bind only.
 - [ ] `tasks/plan.md` and `tasks/todo.md` all tasks/checkpoints checked; then `git mv tasks/plan.md tasks/todo.md tasks/archive/v2/` (after final sign-off) and confirm current cycle paths are clear for next cycle.
 - [ ] Final review with Pedro and recorded verification results (date, commands, real outputs).
@@ -908,11 +910,13 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 - [ ] Tests pass: full commands above with real results reported
 - [ ] Build succeeds: BE + FE
 - [ ] Manual check: `ss -ltn` localhost only; git status has no data/artifacts/secrets; archive move verified
+- [ ] Manual check: both maintain-skill outcomes recorded with commands and real results (coverage, drift found, corrections shipped, break check)
 
 **Dependencies:** Task 23a
 
 **Files likely touched:**
 - `tasks/archive/v2/plan.md`, `tasks/archive/v2/todo.md` (moved from `tasks/`)
+- `.agents/skills/verify-kanban/` and `.agents/skills/verify-placement/` only if a maintain pass finds drift (corrections ship in their own PR, separate from product fixes)
 - `CONSTRAINTS.md` only if measured numbers improve
 - No product code expected unless a check exposes a bug (fix with regression test)
 
@@ -921,5 +925,6 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 ## Checkpoint J: V2 complete (Tasks 23a-23b)
 - [ ] Full quality bar green from clean checkout; all evidence recorded
 - [ ] V2 specs folded into `SPEC.md`; traceability complete; docs updated
+- [ ] Both maintain passes run explicitly with outcomes recorded (verification `clean`/`changed`/`blocked`; formal `in sync`/`updated`/`bug`/`blocked`)
 - [ ] Cycle archived to `tasks/archive/v2/`; working tree clean except intended final changes
 - [ ] Final review with Pedro
