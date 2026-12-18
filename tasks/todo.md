@@ -300,9 +300,9 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Estimated scope:** L (≈7 files)
 
 ## Checkpoint C: Identity complete (Tasks 4-7)
-- [ ] BE `./mvnw test` green; FE `typecheck`, `lint`, `test`, `build` green; zero skipped tests
-- [ ] Signup/login/logout/profile/avatar/user-list work against the real backend; 401 handling and profile screen verified
-- [ ] Impeccable reviews recorded for auth and profile surfaces; no unresolved P0/P1 without Pedro's decision
+- [x] BE `./mvnw test` green; FE `typecheck`, `lint`, `test`, `build` green; zero skipped tests
+- [x] Signup/login/logout/profile/avatar/user-list work against the real backend; 401 handling and profile screen verified
+- [x] Impeccable reviews recorded for auth and profile surfaces; no unresolved P0/P1 without Pedro's decision
 - [ ] Floor review of the diff; review with Pedro before proceeding
 
 ---
