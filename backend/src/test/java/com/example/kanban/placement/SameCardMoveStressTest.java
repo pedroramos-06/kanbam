@@ -2,14 +2,11 @@ package com.example.kanban.placement;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.example.kanban.support.BoardApi;
+import com.example.kanban.support.BoardApi.Outcome;
 import com.example.kanban.support.ConcurrencySupport;
 import com.example.kanban.support.InvariantAssertions;
 import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
@@ -33,10 +30,6 @@ import tools.jackson.databind.ObjectMapper;
 @Tag("stress")
 class SameCardMoveStressTest {
 
-    private final HttpClient http = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(10))
-            .build();
-
     @LocalServerPort
     private int port;
 
@@ -46,9 +39,14 @@ class SameCardMoveStressTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    private BoardApi api;
+
     @BeforeEach
-    void clearBoards() {
-        jdbc.update("delete from boards");
+    void setUp() throws Exception {
+        api = new BoardApi(port, objectMapper, jdbc);
+        api.clearBoards();
+        jdbc.update("delete from users");
+        api.signUp("owner");
     }
 
     @Test
@@ -79,10 +77,10 @@ class SameCardMoveStressTest {
     }
 
     private BoardFixture createBoard() throws IOException {
-        Outcome created = post("/api/boards", "{\"name\":\"Same-card race\"}");
+        Outcome created = api.post("/api/boards", "{\"name\":\"Same-card race\"}");
         assertThat(created.status()).as("board creation, body %s", created.body()).isEqualTo(201);
 
-        JsonNode board = objectMapper.readTree(created.body());
+        JsonNode board = api.json(created);
         return new BoardFixture(
                 board.get("id").asLong(),
                 columnId(board, "To Do"),
@@ -99,37 +97,16 @@ class SameCardMoveStressTest {
     }
 
     private long createCard(long columnId) throws IOException {
-        Outcome created = post("/api/columns/" + columnId + "/cards",
+        Outcome created = api.post("/api/columns/" + columnId + "/cards",
                 "{\"title\":\"Racer\",\"priority\":\"medium\"}");
         assertThat(created.status()).as("card creation, body %s", created.body()).isEqualTo(201);
-        return objectMapper.readTree(created.body()).get("id").asLong();
+        return api.json(created).get("id").asLong();
     }
 
     private int move(long cardId, long targetColumnId) {
-        return post("/api/cards/" + cardId + "/move",
-                "{\"targetColumnId\":" + targetColumnId + "}").status();
-    }
-
-    private Outcome post(String path, String json) {
-        HttpRequest request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
-                .header("Content-Type", "application/json")
-                .timeout(Duration.ofSeconds(30))
-                .POST(HttpRequest.BodyPublishers.ofString(json))
-                .build();
-        try {
-            HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
-            return new Outcome(response.statusCode(), response.body());
-        } catch (InterruptedException exception) {
-            Thread.currentThread().interrupt();
-            return new Outcome(-1, "interrupted");
-        } catch (IOException exception) {
-            return new Outcome(-1, exception.toString());
-        }
+        return api.move(cardId, targetColumnId).status();
     }
 
     private record BoardFixture(long id, long toDo, long done) {
-    }
-
-    private record Outcome(int status, String body) {
     }
 }

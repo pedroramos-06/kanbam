@@ -47,9 +47,11 @@ class MoveVsMoveStressTest {
     private BoardApi api;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws Exception {
         api = new BoardApi(port, objectMapper, jdbc);
         api.clearBoards();
+        jdbc.update("delete from users");
+        api.signUp("owner");
     }
 
     @Test

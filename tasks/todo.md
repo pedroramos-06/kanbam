@@ -128,14 +128,14 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Description:** Mechanically migrate card API tests, placement stress/race tests, `PersistenceTest` and race assertion helpers to authenticate as board owners using the Task 2 helper, preserving real HTTP concurrency and all stress counts.
 
 **Acceptance criteria:**
-- [ ] Card create/move/reorder/sorted/edit-delete/repository tests authenticate and send CSRF; all WIP/sort assertions remain unchanged.
-- [ ] All `stress` tests use `BoardApi` with session/CSRF cookies and keep `ConcurrencySupport.THREADS = 8` and `ITERATIONS = 25` unchanged; outcomes remain 201/409 only.
-- [ ] `PersistenceTest` authenticates and still proves data survives restart; no skipped/deleted tests or weakened assertions.
+- [x] Card create/move/reorder/sorted/edit-delete/repository tests authenticate and send CSRF; all WIP/sort assertions remain unchanged.
+- [x] All `stress` tests use `BoardApi` with session/CSRF cookies and keep `ConcurrencySupport.THREADS = 8` and `ITERATIONS = 25` unchanged; outcomes remain 201/409 only.
+- [x] `PersistenceTest` authenticates and still proves data survives restart; no skipped/deleted tests or weakened assertions.
 
 **Verification:**
-- [ ] Tests pass: BE (`card/*`, `placement/*`, `PersistenceTest`)
-- [ ] Build succeeds: BE
-- [ ] Manual check: none beyond tests
+- [x] Tests pass: BE (`card/*`, `placement/*`, `PersistenceTest`)
+- [x] Build succeeds: BE
+- [x] Manual check: none beyond tests
 
 **Dependencies:** Task 2
 

@@ -7,6 +7,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.example.kanban.support.AuthTestSupport;
+import com.example.kanban.support.AuthTestSupport.AuthSession;
 import com.example.kanban.support.InvariantAssertions;
 import com.example.kanban.support.MockMvcBoardApi;
 import com.example.kanban.support.MockMvcBoardApi.BoardFixture;
@@ -41,12 +43,16 @@ class SortedMoveApiTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    private AuthSession owner;
+
     private MockMvcBoardApi api;
 
     @BeforeEach
-    void clearBoards() {
+    void setUp() throws Exception {
         jdbc.update("delete from boards");
-        api = new MockMvcBoardApi(mockMvc, objectMapper, jdbc);
+        jdbc.update("delete from users");
+        owner = new AuthTestSupport(mockMvc, objectMapper, jdbc).signUp("owner");
+        api = new MockMvcBoardApi(mockMvc, objectMapper, jdbc, owner);
     }
 
     @ParameterizedTest
@@ -95,7 +101,7 @@ class SortedMoveApiTest {
         InvariantAssertions.assertInvariants(jdbc, board.id());
 
         setSortMode(board.id(), "custom");
-        mockMvc.perform(get("/api/boards/{id}", board.id()))
+        mockMvc.perform(owner.authorize(get("/api/boards/{id}", board.id())))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.sortMode").value("custom"))
                 .andExpect(jsonPath("$.columns[1].cards[*].title")
