@@ -171,10 +171,10 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Estimated scope:** S/M (3 files)
 
 ## Checkpoint B: Back-end auth enforced; full back-end suite green (Tasks 2-3c)
-- [ ] `./mvnw verify` green including all `stress` tests; zero skipped tests
-- [ ] Every V1 endpoint returns 401 `UNAUTHENTICATED` unauthenticated and works authenticated
-- [ ] No stress thread/iteration count lowered; no test weakened or skipped
-- [ ] Floor review of the diff; review with Pedro before proceeding
+- [x] `./mvnw verify` green including all `stress` tests; zero skipped tests
+- [x] Every V1 endpoint returns 401 `UNAUTHENTICATED` unauthenticated and works authenticated
+- [x] No stress thread/iteration count lowered; no test weakened or skipped
+- [x] Floor review of the diff; review with Pedro before proceeding
 
 ## Task 4: Profile and avatar API (display name, avatar upload/remove/serve, user list)
 
