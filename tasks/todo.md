@@ -314,15 +314,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Description:** Add the sharing migration and persistence model: `boards.owner_id`, `board_members` with `(board_id, user_id, role)`, `BoardMember` entity/repository, and `Board` owner relation. Fresh DB assumed; V1/V2/V3 migrations untouched.
 
 **Acceptance criteria:**
-- [ ] `V4__board_sharing.sql` adds `boards.owner_id BIGINT NOT NULL` FK to `users`, creates `board_members` with composite PK, role check (`owner`/`member`) and cascade FKs; Flyway validates on a clean schema.
-- [ ] `BoardMember` entity/repository supports find by board+user, list by board ordered owner first then user display name/id, and cascade on board delete.
-- [ ] `Board` owns its `owner` relation; no public setter for owner changes outside the creation path; tests verify owner row creation/cascade and that an owner row cannot be removed by repository misuse (service rule tested in 8b/10).
-- [ ] Existing BE tests remain green after adding nullable/backfill-free migration on clean test DB (test fixtures updated where needed).
+- [x] `V4__board_sharing.sql` adds `boards.owner_id BIGINT NOT NULL` FK to `users`, creates `board_members` with composite PK, role check (`owner`/`member`) and cascade FKs; Flyway validates on a clean schema.
+- [x] `BoardMember` entity/repository supports find by board+user, list by board ordered owner first then user display name/id, and cascade on board delete.
+- [x] `Board` owns its `owner` relation; no public setter for owner changes outside the creation path; tests verify owner row creation/cascade and that an owner row cannot be removed by repository misuse (service rule tested in 8b/10).
+- [x] Existing BE tests remain green after adding nullable/backfill-free migration on clean test DB (test fixtures updated where needed).
 
 **Verification:**
-- [ ] Tests pass: BE (repository/migration/cascade tests)
-- [ ] Build succeeds: BE
-- [ ] Manual check: inspect schema on clean H2; delete a board removes `board_members` rows
+- [x] Tests pass: BE (repository/migration/cascade tests)
+- [x] Build succeeds: BE
+- [x] Manual check: inspect schema on clean H2; delete a board removes `board_members` rows
 
 **Dependencies:** Task 4 (users table/API), Checkpoint C for full stack; can start after 1a/3c for backend
 
