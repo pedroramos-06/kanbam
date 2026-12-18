@@ -47,7 +47,7 @@ class ColumnCreateDeleteApiTest {
     void setUp() throws Exception {
         jdbc.update("delete from boards");
         jdbc.update("delete from users");
-        owner = new AuthTestSupport(mockMvc, objectMapper, jdbc).signUp("owner");
+        owner = new AuthTestSupport(mockMvc, objectMapper).signUp("owner");
         api = new MockMvcBoardApi(mockMvc, objectMapper, jdbc, owner);
     }
 

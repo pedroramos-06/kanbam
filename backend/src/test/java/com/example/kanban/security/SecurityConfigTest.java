@@ -50,7 +50,7 @@ class SecurityConfigTest {
     void setUp() throws Exception {
         jdbc.update("delete from boards");
         jdbc.update("delete from users");
-        auth = new AuthTestSupport(mockMvc, objectMapper, jdbc);
+        auth = new AuthTestSupport(mockMvc, objectMapper);
         alice = auth.signUp("alice");
     }
 
@@ -87,7 +87,7 @@ class SecurityConfigTest {
 
     @Test
     void apiMutationWithSessionAndMatchingCookieAndHeaderSucceeds() throws Exception {
-        mockMvc.perform(alice.authorize(post("/api/test/probe")))
+        mockMvc.perform(alice.authorizeWithCsrf(post("/api/test/probe")))
                 .andExpect(status().isNoContent());
     }
 

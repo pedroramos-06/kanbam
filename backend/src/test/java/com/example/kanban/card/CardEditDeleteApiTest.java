@@ -44,7 +44,7 @@ class CardEditDeleteApiTest {
     void setUp() throws Exception {
         jdbc.update("delete from boards");
         jdbc.update("delete from users");
-        AuthSession owner = new AuthTestSupport(mockMvc, objectMapper, jdbc).signUp("owner");
+        AuthSession owner = new AuthTestSupport(mockMvc, objectMapper).signUp("owner");
         api = new MockMvcBoardApi(mockMvc, objectMapper, jdbc, owner);
     }
 

@@ -46,12 +46,12 @@ class BoardApiTest {
     void setUp() throws Exception {
         jdbc.update("delete from boards");
         jdbc.update("delete from users");
-        owner = new AuthTestSupport(mockMvc, objectMapper, jdbc).signUp("owner");
+        owner = new AuthTestSupport(mockMvc, objectMapper).signUp("owner");
     }
 
     @Test
     void createBoardTrimsTheNameAndCreatesTheThreeDefaultColumnsInOrder() throws Exception {
-        mockMvc.perform(owner.authorize(post("/api/boards"))
+        mockMvc.perform(owner.authorizeWithCsrf(post("/api/boards"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"  Sprint  \"}"))
                 .andExpect(status().isCreated())
@@ -72,7 +72,7 @@ class BoardApiTest {
 
     @Test
     void createBoardRejectsABlankName() throws Exception {
-        mockMvc.perform(owner.authorize(post("/api/boards"))
+        mockMvc.perform(owner.authorizeWithCsrf(post("/api/boards"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"   \"}"))
                 .andExpect(status().isBadRequest())
@@ -84,7 +84,7 @@ class BoardApiTest {
 
     @Test
     void createBoardRejectsAMissingName() throws Exception {
-        mockMvc.perform(owner.authorize(post("/api/boards"))
+        mockMvc.perform(owner.authorizeWithCsrf(post("/api/boards"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest())
@@ -98,7 +98,7 @@ class BoardApiTest {
     void createBoardRejectsANameLongerThanSixtyCharacters() throws Exception {
         String name = "a".repeat(61);
 
-        mockMvc.perform(owner.authorize(post("/api/boards"))
+        mockMvc.perform(owner.authorizeWithCsrf(post("/api/boards"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"" + name + "\"}"))
                 .andExpect(status().isBadRequest())
@@ -113,7 +113,7 @@ class BoardApiTest {
     void createBoardAcceptsANameOfExactlySixtyCharacters() throws Exception {
         String name = "a".repeat(60);
 
-        mockMvc.perform(owner.authorize(post("/api/boards"))
+        mockMvc.perform(owner.authorizeWithCsrf(post("/api/boards"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"" + name + "\"}"))
                 .andExpect(status().isCreated())
@@ -182,7 +182,7 @@ class BoardApiTest {
     }
 
     private long createBoard(String name) throws Exception {
-        String body = mockMvc.perform(owner.authorize(post("/api/boards"))
+        String body = mockMvc.perform(owner.authorizeWithCsrf(post("/api/boards"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"" + name + "\"}"))
                 .andExpect(status().isCreated())

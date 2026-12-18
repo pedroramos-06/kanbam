@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import jakarta.servlet.http.Cookie;
 import org.springframework.http.MediaType;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -29,12 +28,9 @@ public final class AuthTestSupport {
 
     private final ObjectMapper objectMapper;
 
-    private final JdbcTemplate jdbc;
-
-    public AuthTestSupport(MockMvc mockMvc, ObjectMapper objectMapper, JdbcTemplate jdbc) {
+    public AuthTestSupport(MockMvc mockMvc, ObjectMapper objectMapper) {
         this.mockMvc = mockMvc;
         this.objectMapper = objectMapper;
-        this.jdbc = jdbc;
     }
 
     /** Fetches a fresh CSRF cookie from the public bootstrap endpoint. */
@@ -136,9 +132,9 @@ public final class AuthTestSupport {
     }
 
     /**
-     * An authenticated user's MockMvc session and CSRF token. Apply both to a
-     * request with {@link #authorize} or the {@link #authenticated()}
-     * post-processor.
+     * An authenticated user's MockMvc session and CSRF token. Safe requests use
+     * {@link #authorize} / {@link #authenticated()}; mutations use
+     * {@link #authorizeWithCsrf} / {@link #authenticatedWithCsrf()}.
      */
     public record AuthSession(
             long userId,
@@ -147,11 +143,26 @@ public final class AuthTestSupport {
             MockHttpSession session,
             Cookie csrf) {
 
+        /** Applies the session to a safe (read-only) request. */
         public MockHttpServletRequestBuilder authorize(MockHttpServletRequestBuilder builder) {
-            return builder.session(session).cookie(csrf).header("X-XSRF-TOKEN", csrf.getValue());
+            return builder.session(session);
         }
 
+        /** Applies the session and CSRF cookie/header pair to a mutating request. */
+        public MockHttpServletRequestBuilder authorizeWithCsrf(MockHttpServletRequestBuilder builder) {
+            return authorize(builder).cookie(csrf).header("X-XSRF-TOKEN", csrf.getValue());
+        }
+
+        /** Session-only post-processor for safe requests. */
         public RequestPostProcessor authenticated() {
+            return request -> {
+                request.setSession(session);
+                return request;
+            };
+        }
+
+        /** Session and CSRF post-processor for mutating requests. */
+        public RequestPostProcessor authenticatedWithCsrf() {
             return request -> {
                 request.setSession(session);
                 request.setCookies(csrf);

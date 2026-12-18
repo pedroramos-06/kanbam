@@ -43,7 +43,12 @@ function readCookie(name: string): string | undefined {
 
 function isMutation(method: string | undefined): boolean {
   const normalized = (method ?? 'GET').toUpperCase()
-  return normalized !== 'GET' && normalized !== 'HEAD' && normalized !== 'OPTIONS'
+  return (
+    normalized !== 'GET' &&
+    normalized !== 'HEAD' &&
+    normalized !== 'OPTIONS' &&
+    normalized !== 'TRACE'
+  )
 }
 
 export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {

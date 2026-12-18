@@ -59,7 +59,7 @@ class AuthContractTest {
     void setUp() throws Exception {
         jdbc.update("delete from boards");
         jdbc.update("delete from users");
-        auth = new AuthTestSupport(mockMvc, objectMapper, jdbc);
+        auth = new AuthTestSupport(mockMvc, objectMapper);
         owner = auth.signUp("owner", "Owner Example");
     }
 
@@ -99,7 +99,7 @@ class AuthContractTest {
 
     @Test
     void authenticatedRequestsSucceedForEveryV1Endpoint() throws Exception {
-        JsonNode board = json(mockMvc.perform(owner.authorize(post("/api/boards"))
+        JsonNode board = json(mockMvc.perform(owner.authorizeWithCsrf(post("/api/boards"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Contract board\"}"))
                 .andExpect(status().isCreated())
@@ -114,46 +114,48 @@ class AuthContractTest {
         mockMvc.perform(owner.authorize(get("/api/boards/{id}", boardId)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Contract board"));
-        mockMvc.perform(owner.authorize(patch("/api/boards/{id}", boardId))
+        mockMvc.perform(owner.authorizeWithCsrf(patch("/api/boards/{id}", boardId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Renamed board\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Renamed board"));
 
-        JsonNode column = json(mockMvc.perform(owner.authorize(post("/api/boards/{id}/columns", boardId))
+        JsonNode column = json(mockMvc.perform(owner.authorizeWithCsrf(
+                        post("/api/boards/{id}/columns", boardId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Extra\",\"wipLimit\":2}"))
                 .andExpect(status().isCreated())
                 .andReturn());
         long columnId = column.get("id").asLong();
 
-        mockMvc.perform(owner.authorize(patch("/api/columns/{id}", columnId))
+        mockMvc.perform(owner.authorizeWithCsrf(patch("/api/columns/{id}", columnId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Extra renamed\",\"wipLimit\":2}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Extra renamed"));
-        mockMvc.perform(owner.authorize(delete("/api/columns/{id}", columnId)))
+        mockMvc.perform(owner.authorizeWithCsrf(delete("/api/columns/{id}", columnId)))
                 .andExpect(status().isNoContent());
 
-        JsonNode card = json(mockMvc.perform(owner.authorize(post("/api/columns/{id}/cards", toDoId))
+        JsonNode card = json(mockMvc.perform(owner.authorizeWithCsrf(
+                        post("/api/columns/{id}/cards", toDoId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"Card\",\"priority\":\"medium\"}"))
                 .andExpect(status().isCreated())
                 .andReturn());
         long cardId = card.get("id").asLong();
 
-        mockMvc.perform(owner.authorize(patch("/api/cards/{id}", cardId))
+        mockMvc.perform(owner.authorizeWithCsrf(patch("/api/cards/{id}", cardId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"title\":\"Card renamed\",\"priority\":\"high\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.title").value("Card renamed"));
-        mockMvc.perform(owner.authorize(post("/api/cards/{id}/move", cardId))
+        mockMvc.perform(owner.authorizeWithCsrf(post("/api/cards/{id}/move", cardId))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"targetColumnId\":" + doneId + "}"))
                 .andExpect(status().isOk());
-        mockMvc.perform(owner.authorize(delete("/api/cards/{id}", cardId)))
+        mockMvc.perform(owner.authorizeWithCsrf(delete("/api/cards/{id}", cardId)))
                 .andExpect(status().isNoContent());
-        mockMvc.perform(owner.authorize(delete("/api/boards/{id}", boardId)))
+        mockMvc.perform(owner.authorizeWithCsrf(delete("/api/boards/{id}", boardId)))
                 .andExpect(status().isNoContent());
     }
 
