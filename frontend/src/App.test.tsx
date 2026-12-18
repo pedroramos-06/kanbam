@@ -409,4 +409,111 @@ describe('App', () => {
       ),
     )
   })
+
+  it('opens the profile from a board view and returns to the same board', async () => {
+    const fetchMock = stubAuthenticatedFetch((path) =>
+      jsonResponse(path === '/api/boards' ? [boardSummary] : board),
+    )
+
+    render(<App />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Product' }))
+    expect(await screen.findByRole('heading', { name: 'Product' })).toBeInTheDocument()
+
+    const profileButton = screen.getByRole('button', { name: 'Profile: Pedro' })
+    fireEvent.click(profileButton)
+    expect(await screen.findByRole('heading', { name: 'Profile' })).toBeInTheDocument()
+    expect(profileButton).toHaveAttribute('aria-current', 'page')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back to boards' }))
+
+    expect(await screen.findByRole('heading', { name: 'Product' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Boards' })).not.toBeInTheDocument()
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen.getByRole('button', { name: 'Profile: Pedro' }),
+      ),
+    )
+    expect(fetchMock).toHaveBeenCalledWith('/api/boards/1', expect.anything())
+  })
+
+  it('updates the header display name after saving the profile', async () => {
+    const updated = { ...me, displayName: 'Pedro Updated' }
+    const fetchMock = vi.fn().mockImplementation((path: string, init?: RequestInit) => {
+      if (path === '/api/auth/me') {
+        return Promise.resolve(jsonResponse(me))
+      }
+      if (path === '/api/users/me' && init?.method === 'PATCH') {
+        return Promise.resolve(jsonResponse(updated))
+      }
+      return Promise.resolve(jsonResponse([]))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(<App />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Profile: Pedro' }))
+    await screen.findByRole('heading', { name: 'Profile' })
+    fireEvent.change(screen.getByLabelText('Display name'), {
+      target: { value: 'Pedro Updated' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Display name saved.')
+    expect(
+      await screen.findByRole('button', { name: 'Profile: Pedro Updated' }),
+    ).toBeInTheDocument()
+    const patchCall = fetchMock.mock.calls.find(
+      ([path, init]) => path === '/api/users/me' && (init as RequestInit)?.method === 'PATCH',
+    )
+    expect(patchCall?.[0]).toBe('/api/users/me')
+  })
+
+  it('updates the header avatar after uploading and removing it in the profile', async () => {
+    const uploaded = { ...me, avatarUrl: '/api/users/7/avatar' }
+    const fetchMock = vi.fn().mockImplementation((path: string, init?: RequestInit) => {
+      const method = init?.method ?? 'GET'
+      if (path === '/api/auth/me') {
+        return Promise.resolve(jsonResponse(me))
+      }
+      if (path === '/api/users/me/avatar' && method === 'PUT') {
+        return Promise.resolve(jsonResponse(uploaded))
+      }
+      if (path === '/api/users/me/avatar' && method === 'DELETE') {
+        return Promise.resolve(jsonResponse(me))
+      }
+      return Promise.resolve(jsonResponse([]))
+    })
+    vi.stubGlobal('fetch', fetchMock)
+
+    render(<App />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Profile: Pedro' }))
+    await screen.findByRole('heading', { name: 'Profile' })
+    fireEvent.change(screen.getByLabelText('Avatar image'), {
+      target: {
+        files: [new File(['png'], 'avatar.png', { type: 'image/png' })],
+      },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Upload avatar' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Avatar updated.')
+    await waitFor(() => {
+      const headerProfile = screen.getByRole('button', { name: 'Profile: Pedro' })
+      expect(within(headerProfile).getByRole('img', { name: 'Pedro avatar' })).toHaveAttribute(
+        'src',
+        '/api/users/7/avatar',
+      )
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove avatar' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Avatar removed.')
+    await waitFor(() => {
+      const headerProfile = screen.getByRole('button', { name: 'Profile: Pedro' })
+      expect(within(headerProfile).getByRole('img', { name: 'Pedro avatar' })).toHaveTextContent(
+        'PE',
+      )
+    })
+  })
 })
