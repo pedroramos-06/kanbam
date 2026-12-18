@@ -47,6 +47,18 @@ describe('apiRequest', () => {
     expect(init.headers).not.toHaveProperty('X-XSRF-TOKEN')
   })
 
+  it('sends credentials but no CSRF header on TRACE requests', async () => {
+    document.cookie = 'XSRF-TOKEN=test-csrf-token; path=/'
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(200, []))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await apiRequest('/api/boards', { method: 'TRACE' })
+
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(init.credentials).toBe('include')
+    expect(init.headers).not.toHaveProperty('X-XSRF-TOKEN')
+  })
+
   it('throws an ApiError carrying the standard error body for a non-2xx response', async () => {
     const body = {
       status: 409,

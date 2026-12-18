@@ -33,10 +33,6 @@ public final class MockMvcBoardApi {
 
     private final AuthTestSupport.AuthSession session;
 
-    public MockMvcBoardApi(MockMvc mockMvc, ObjectMapper objectMapper, JdbcTemplate jdbc) {
-        this(mockMvc, objectMapper, jdbc, null);
-    }
-
     /** Drives the API as an authenticated user, applying the session and CSRF to every request. */
     public MockMvcBoardApi(
             MockMvc mockMvc,
@@ -124,7 +120,7 @@ public final class MockMvcBoardApi {
     }
 
     private MockHttpServletRequestBuilder authorize(MockHttpServletRequestBuilder builder) {
-        return session == null ? builder : session.authorize(builder);
+        return session.authorizeWithCsrf(builder);
     }
 
     public long columnIdByName(long boardId, String name) {

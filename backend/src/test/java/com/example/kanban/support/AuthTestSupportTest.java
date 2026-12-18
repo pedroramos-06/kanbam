@@ -37,7 +37,7 @@ class AuthTestSupportTest {
     @BeforeEach
     void setUp() {
         jdbc.update("delete from users");
-        auth = new AuthTestSupport(mockMvc, objectMapper, jdbc);
+        auth = new AuthTestSupport(mockMvc, objectMapper);
     }
 
     @Test
@@ -57,7 +57,7 @@ class AuthTestSupportTest {
     }
 
     @Test
-    void authorizeAppliesSessionAndCsrfSoProtectedMutationsSucceed() throws Exception {
+    void authorizeWithCsrfAppliesSessionAndCsrfSoProtectedMutationsSucceed() throws Exception {
         AuthSession alice = auth.signUp("alice");
 
         MvcResult withoutCsrf = mockMvc.perform(post("/api/auth/logout").session(alice.session()))
@@ -65,16 +65,16 @@ class AuthTestSupportTest {
                 .andReturn();
         auth.assertForbidden(withoutCsrf);
 
-        mockMvc.perform(alice.authorize(post("/api/auth/logout")))
+        mockMvc.perform(alice.authorizeWithCsrf(post("/api/auth/logout")))
                 .andExpect(status().isNoContent());
         assertThat(alice.session().isInvalid()).isTrue();
     }
 
     @Test
-    void authenticatedPostProcessorAppliesSessionAndCsrf() throws Exception {
+    void authenticatedWithCsrfPostProcessorAppliesSessionAndCsrf() throws Exception {
         AuthSession alice = auth.signUp("alice");
 
-        mockMvc.perform(post("/api/auth/logout").with(alice.authenticated()))
+        mockMvc.perform(post("/api/auth/logout").with(alice.authenticatedWithCsrf()))
                 .andExpect(status().isNoContent());
     }
 
