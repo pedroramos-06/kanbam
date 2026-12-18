@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 
 import com.example.kanban.column.BoardColumn;
+import com.example.kanban.user.User;
+import com.example.kanban.user.UserRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +25,9 @@ class BoardRepositoryTest {
     private BoardRepository boards;
 
     @Autowired
+    private UserRepository users;
+
+    @Autowired
     private JdbcTemplate jdbc;
 
     @Autowired
@@ -30,7 +35,8 @@ class BoardRepositoryTest {
 
     @Test
     void persistsABoardWithItsColumnsInCreationOrder() {
-        Board board = new Board("Sprint board");
+        User owner = savedUser();
+        Board board = new Board("Sprint board", owner);
         board.addColumn("To Do", 10);
         board.addColumn("In Progress", 3);
         board.addColumn("Done", 10);
@@ -41,6 +47,7 @@ class BoardRepositoryTest {
         Board reloaded = boards.findById(board.getId()).orElseThrow();
 
         assertThat(reloaded.getName()).isEqualTo("Sprint board");
+        assertThat(reloaded.getOwner().getId()).isEqualTo(owner.getId());
         assertThat(reloaded.getSortMode()).isEqualTo(SortMode.custom);
         assertThat(reloaded.getColumns())
                 .extracting(BoardColumn::getName, BoardColumn::getWipLimit)
@@ -56,7 +63,7 @@ class BoardRepositoryTest {
 
     @Test
     void deletingTheBoardRowCascadesToItsColumns() {
-        Board board = new Board("Sprint board");
+        Board board = new Board("Sprint board", savedUser());
         board.addColumn("To Do", 10);
         board.addColumn("Done", 10);
         boards.saveAndFlush(board);
@@ -98,8 +105,13 @@ class BoardRepositoryTest {
                 "select count(*) from board_columns where board_id = ?", Integer.class, boardId);
     }
 
+    private User savedUser() {
+        return users.saveAndFlush(new User("brt_owner", "Owner", "$2a$10$hash"));
+    }
+
     private Long insertBoardDirectly() {
-        jdbc.update("insert into boards (name) values (?)", "Raw board");
+        Long ownerId = savedUser().getId();
+        jdbc.update("insert into boards (name, owner_id) values (?, ?)", "Raw board", ownerId);
         return jdbc.queryForObject("select max(id) from boards", Long.class);
     }
 

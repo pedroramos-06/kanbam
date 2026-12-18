@@ -10,8 +10,15 @@ import com.example.kanban.card.CardRepository;
 import com.example.kanban.column.BoardColumn;
 import com.example.kanban.common.error.BusinessException;
 import com.example.kanban.common.error.ErrorCode;
+import com.example.kanban.sharing.BoardAccess;
+import com.example.kanban.sharing.BoardMember;
+import com.example.kanban.sharing.BoardMemberRepository;
+import com.example.kanban.sharing.BoardRole;
+import com.example.kanban.user.CurrentUser;
+import com.example.kanban.user.User;
+import com.example.kanban.user.UserDtos;
+import com.example.kanban.user.UserRepository;
 import java.util.List;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,24 +29,54 @@ public class BoardService {
 
     private final CardRepository cards;
 
-    public BoardService(BoardRepository boards, CardRepository cards) {
+    private final CurrentUser currentUser;
+
+    private final UserRepository users;
+
+    private final BoardMemberRepository members;
+
+    private final BoardAccess boardAccess;
+
+    public BoardService(
+            BoardRepository boards,
+            CardRepository cards,
+            CurrentUser currentUser,
+            UserRepository users,
+            BoardMemberRepository members,
+            BoardAccess boardAccess) {
         this.boards = boards;
         this.cards = cards;
+        this.currentUser = currentUser;
+        this.users = users;
+        this.members = members;
+        this.boardAccess = boardAccess;
     }
 
     @Transactional
     public BoardResponse create(String name) {
-        Board board = new Board(name);
+        User owner = users.getReferenceById(currentUser.requireId());
+        Board board = new Board(name, owner);
         board.addColumn("To Do", 10);
         board.addColumn("In Progress", 3);
         board.addColumn("Done", 10);
-        return toResponse(boards.saveAndFlush(board));
+        boards.saveAndFlush(board);
+        members.save(new BoardMember(board, owner, BoardRole.owner));
+        boards.flush();
+        return toResponse(board, BoardRole.owner);
     }
 
     @Transactional(readOnly = true)
     public List<BoardSummary> list() {
-        return boards.findAll(Sort.by("id")).stream()
-                .map(board -> new BoardSummary(board.getId(), board.getName(), board.getSortMode()))
+        return members.findByUserIdOrdered(currentUser.requireId()).stream()
+                .map(member -> {
+                    Board board = member.getBoard();
+                    return new BoardSummary(
+                            board.getId(),
+                            board.getName(),
+                            board.getSortMode(),
+                            member.getRole(),
+                            UserDtos.toSummary(board.getOwner()));
+                })
                 .toList();
     }
 
@@ -47,7 +84,7 @@ public class BoardService {
     public BoardResponse get(Long id) {
         Board board = boards.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Board " + id + " not found"));
-        return toResponse(board);
+        return toResponse(board, boardAccess.requireMember(board.getId()));
     }
 
     /**
@@ -64,28 +101,36 @@ public class BoardService {
             throw new BusinessException(
                     ErrorCode.VALIDATION_FAILED, "Provide a name or a sortMode");
         }
-        if (request.name() != null && request.name().isBlank()) {
-            throw new BusinessException(
-                    ErrorCode.VALIDATION_FAILED, "name must be between 1 and 60 characters");
-        }
         Board board = boards.findByIdForUpdate(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Board " + id + " not found"));
+        BoardRole role = boardAccess.requireMember(board.getId());
         if (request.name() != null) {
+            boardAccess.requireOwner(board.getId());
+            if (request.name().isBlank()) {
+                throw new BusinessException(
+                        ErrorCode.VALIDATION_FAILED, "name must be between 1 and 60 characters");
+            }
             board.rename(request.name());
         }
         if (request.sortMode() != null) {
             board.changeSortMode(request.sortMode());
         }
         boards.flush();
-        return toResponse(board);
+        return toResponse(board, role);
     }
 
-    private BoardResponse toResponse(Board board) {
+    private BoardResponse toResponse(Board board, BoardRole role) {
         SortMode sortMode = board.getSortMode();
         List<ColumnResponse> columns = board.getColumns().stream()
                 .map(column -> toColumnResponse(column, sortMode))
                 .toList();
-        return new BoardResponse(board.getId(), board.getName(), sortMode, columns);
+        return new BoardResponse(
+                board.getId(),
+                board.getName(),
+                sortMode,
+                role,
+                UserDtos.toSummary(board.getOwner()),
+                columns);
     }
 
     private ColumnResponse toColumnResponse(BoardColumn column, SortMode sortMode) {

@@ -314,15 +314,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Description:** Add the sharing migration and persistence model: `boards.owner_id`, `board_members` with `(board_id, user_id, role)`, `BoardMember` entity/repository, and `Board` owner relation. Fresh DB assumed; V1/V2/V3 migrations untouched.
 
 **Acceptance criteria:**
-- [ ] `V4__board_sharing.sql` adds `boards.owner_id BIGINT NOT NULL` FK to `users`, creates `board_members` with composite PK, role check (`owner`/`member`) and cascade FKs; Flyway validates on a clean schema.
-- [ ] `BoardMember` entity/repository supports find by board+user, list by board ordered owner first then user display name/id, and cascade on board delete.
-- [ ] `Board` owns its `owner` relation; no public setter for owner changes outside the creation path; tests verify owner row creation/cascade and that an owner row cannot be removed by repository misuse (service rule tested in 8b/10).
-- [ ] Existing BE tests remain green after adding nullable/backfill-free migration on clean test DB (test fixtures updated where needed).
+- [x] `V4__board_sharing.sql` adds `boards.owner_id BIGINT NOT NULL` FK to `users`, creates `board_members` with composite PK, role check (`owner`/`member`) and cascade FKs; Flyway validates on a clean schema.
+- [x] `BoardMember` entity/repository supports find by board+user, list by board ordered owner first then user display name/id, and cascade on board delete.
+- [x] `Board` owns its `owner` relation; no public setter for owner changes outside the creation path; tests verify owner row creation/cascade and that an owner row cannot be removed by repository misuse (service rule tested in 8b/10).
+- [x] Existing BE tests remain green after adding nullable/backfill-free migration on clean test DB (test fixtures updated where needed).
 
 **Verification:**
-- [ ] Tests pass: BE (repository/migration/cascade tests)
-- [ ] Build succeeds: BE
-- [ ] Manual check: inspect schema on clean H2; delete a board removes `board_members` rows
+- [x] Tests pass: BE (repository/migration/cascade tests)
+- [x] Build succeeds: BE
+- [x] Manual check: inspect schema on clean H2; delete a board removes `board_members` rows
 
 **Dependencies:** Task 4 (users table/API), Checkpoint C for full stack; can start after 1a/3c for backend
 
@@ -339,15 +339,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Description:** Update board creation to create the board, default columns, and owner membership in one transaction; filter `GET /api/boards` to owned/shared boards; add `role` and `owner` to board responses; enforce board creation owner invariant.
 
 **Acceptance criteria:**
-- [ ] `POST /api/boards` sets the authenticated user as owner and creates exactly one `owner` membership row in the same transaction as default columns; failure rolls back everything.
-- [ ] `GET /api/boards` returns only boards where current user is owner or member, ordered by id, each with `role` and `owner: UserSummary`.
-- [ ] `GET /api/boards/{id}` returns full board with `role`/`owner`; unknown board remains 404; non-member behavior is completed in Task 9 (temporarily check membership here if natural).
-- [ ] Existing board tests updated for new response fields; new tests cover owner creation, list filtering for multiple users, and response shape (SHARE-1, SHARE-2).
+- [x] `POST /api/boards` sets the authenticated user as owner and creates exactly one `owner` membership row in the same transaction as default columns; failure rolls back everything.
+- [x] `GET /api/boards` returns only boards where current user is owner or member, ordered by id, each with `role` and `owner: UserSummary`.
+- [x] `GET /api/boards/{id}` returns full board with `role`/`owner`; unknown board remains 404; non-member behavior is completed in Task 9 (temporarily check membership here if natural).
+- [x] Existing board tests updated for new response fields; new tests cover owner creation, list filtering for multiple users, and response shape (SHARE-1, SHARE-2).
 
 **Verification:**
-- [ ] Tests pass: BE (`BoardApiTest` etc. + new sharing tests)
-- [ ] Build succeeds: BE
-- [ ] Manual check: two users create boards; each sees only their own in `/api/boards`
+- [x] Tests pass: BE (`BoardApiTest` etc. + new sharing tests)
+- [x] Build succeeds: BE
+- [x] Manual check: two users create boards; each sees only their own in `/api/boards`
 
 **Dependencies:** Task 8a
 
@@ -363,15 +363,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Description:** Add `BoardAccess` (member/owner checks using `CurrentUser`) and enforce the approved role matrix on every existing board/column/card endpoint: non-members get 403, members cannot rename/delete boards or manage columns/WIP, members can change sort mode and work with cards; WIP rules stay in `placement/`.
 
 **Acceptance criteria:**
-- [ ] `BoardAccess` provides `requireMember`, `requireOwner` and role lookup; used by `BoardService` and `PlacementService` for all board/column/card operations, including board delete/rename, column create/update/delete, card create/edit/move/delete and board get.
-- [ ] Role matrix matches `SPEC-sharing`: owner-only board rename/delete, column create/rename/delete, WIP limit changes; owner or member can change sort mode, create/edit/move/delete/reorder cards, and view board.
-- [ ] Non-member authenticated requests return 403 `FORBIDDEN`; unknown resources return 404 `NOT_FOUND`; member attempts at owner-only actions return 403 and change nothing (SHARE-3, SHARE-6, SHARE-7, SHARE-8).
-- [ ] Tests cover every role/endpoint combination and WIP invariants still hold; `ArchitectureTest` remains green.
+- [x] `BoardAccess` provides `requireMember`, `requireOwner` and role lookup; used by `BoardService` and `PlacementService` for all board/column/card operations, including board delete/rename, column create/update/delete, card create/edit/move/delete and board get.
+- [x] Role matrix matches `SPEC-sharing`: owner-only board rename/delete, column create/rename/delete, WIP limit changes; owner or member can change sort mode, create/edit/move/delete/reorder cards, and view board.
+- [x] Non-member authenticated requests return 403 `FORBIDDEN`; unknown resources return 404 `NOT_FOUND`; member attempts at owner-only actions return 403 and change nothing (SHARE-3, SHARE-6, SHARE-7, SHARE-8).
+- [x] Tests cover every role/endpoint combination and WIP invariants still hold; `ArchitectureTest` remains green.
 
 **Verification:**
-- [ ] Tests pass: BE (new `SharingAuthorizationTest` + updated board/column/card tests)
-- [ ] Build succeeds: BE
-- [ ] Manual check: member gets 403 renaming board or lowering WIP; member succeeds changing sort mode and moving a card
+- [x] Tests pass: BE (new `SharingAuthorizationTest` + updated board/column/card tests)
+- [x] Build succeeds: BE
+- [x] Manual check: member gets 403 renaming board or lowering WIP; member succeeds changing sort mode and moving a card
 
 **Dependencies:** Tasks 8b, 3c
 
@@ -388,15 +388,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Description:** Add member endpoints and rules: list members (owner first), owner adds a user by id from the full user list, owner removes a member, member leaves; duplicates/owner/unknown handling; owner cannot leave or be removed.
 
 **Acceptance criteria:**
-- [ ] `GET /api/boards/{id}/members` returns `MemberResponse` list (owner first, then display name/id) to owner and members.
-- [ ] `POST /api/boards/{id}/members` (owner only) adds an existing registered user as `member`, returns 201; adding owner/existing member returns 409 `ALREADY_MEMBER`; unknown `userId` returns 400 `VALIDATION_FAILED`.
-- [ ] `DELETE /api/boards/{id}/members/{userId}` (owner only) removes member (204); `DELETE /api/boards/{id}/members/me` (member) leaves (204); owner leave/removal returns 400 `VALIDATION_FAILED`; non-member gets 403; unknown membership returns 404.
-- [ ] Tests cover all cases, role checks, board visibility changes after add/remove, and cascade on board delete (SHARE-4, SHARE-5, SHARE-9, SHARE-10 partial, SHARE-11, SHARE-12); auto-unassign behavior is completed in Task 15.
+- [x] `GET /api/boards/{id}/members` returns `MemberResponse` list (owner first, then display name/id) to owner and members.
+- [x] `POST /api/boards/{id}/members` (owner only) adds an existing registered user as `member`, returns 201; adding owner/existing member returns 409 `ALREADY_MEMBER`; unknown `userId` returns 400 `VALIDATION_FAILED`.
+- [x] `DELETE /api/boards/{id}/members/{userId}` (owner only) removes member (204); `DELETE /api/boards/{id}/members/me` (member) leaves (204); owner leave/removal returns 400 `VALIDATION_FAILED`; non-member gets 403; unknown membership returns 404.
+- [x] Tests cover all cases, role checks, board visibility changes after add/remove, and cascade on board delete (SHARE-4, SHARE-5, SHARE-9, SHARE-10 partial, SHARE-11, SHARE-12); auto-unassign behavior is completed in Task 15.
 
 **Verification:**
-- [ ] Tests pass: BE (`MemberApiTest` etc.)
-- [ ] Build succeeds: BE
-- [ ] Manual check: owner adds user; user sees board; owner removes; user's next request gets 403
+- [x] Tests pass: BE (`MemberApiTest` etc.)
+- [x] Build succeeds: BE
+- [x] Manual check: owner adds user; user sees board; owner removes; user's next request gets 403
 
 **Dependencies:** Task 9
 
@@ -408,9 +408,9 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Estimated scope:** M (5 files)
 
 ## Checkpoint D: Back-end sharing complete (Tasks 8a-10)
-- [ ] BE `./mvnw test` and `./mvnw verify` green; zero skipped tests
-- [ ] Role matrix and member lifecycle proven via API; WIP/sort invariants unchanged
-- [ ] No V1/V2/V3 migration edited; V4 applies on clean schema
+- [x] BE `./mvnw test` and `./mvnw verify` green; zero skipped tests
+- [x] Role matrix and member lifecycle proven via API; WIP/sort invariants unchanged
+- [x] No V1/V2/V3 migration edited; V4 applies on clean schema
 - [ ] Floor review of the diff; review with Pedro before proceeding
 
 ## Task 11: Front-end sharing types/API + shared board list indicator

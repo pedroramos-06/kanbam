@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.example.kanban.board.Board;
 import com.example.kanban.board.BoardRepository;
+import com.example.kanban.user.User;
+import com.example.kanban.user.UserRepository;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,6 +22,9 @@ class InvariantAssertionsTest {
 
     @Autowired
     private BoardRepository boards;
+
+    @Autowired
+    private UserRepository users;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -89,7 +94,7 @@ class InvariantAssertionsTest {
 
     @Test
     void comparesPositionsPerColumnNotAcrossTheBoard() {
-        Board board = new Board("Two column board");
+        Board board = new Board("Two column board", savedOwner());
         board.addColumn("First", 3);
         board.addColumn("Second", 3);
         boards.saveAndFlush(board);
@@ -105,10 +110,14 @@ class InvariantAssertionsTest {
     }
 
     private Long boardWithColumn(int wipLimit) {
-        Board board = new Board("Invariant board");
+        Board board = new Board("Invariant board", savedOwner());
         board.addColumn("Column", wipLimit);
         boards.saveAndFlush(board);
         return board.getId();
+    }
+
+    private User savedOwner() {
+        return users.saveAndFlush(new User("iat_owner", "Owner", "$2a$10$hash"));
     }
 
     private Long columnId(Long boardId) {

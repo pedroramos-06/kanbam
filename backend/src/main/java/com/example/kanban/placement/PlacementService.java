@@ -18,6 +18,7 @@ import com.example.kanban.column.ColumnDtos.UpdateColumnRequest;
 import com.example.kanban.column.ColumnRepository;
 import com.example.kanban.common.error.BusinessException;
 import com.example.kanban.common.error.ErrorCode;
+import com.example.kanban.sharing.BoardAccess;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,15 +44,19 @@ public class PlacementService {
 
     private final BoardService boards;
 
+    private final BoardAccess boardAccess;
+
     public PlacementService(
             ColumnRepository columns,
             CardRepository cards,
             BoardRepository boardRepository,
-            BoardService boards) {
+            BoardService boards,
+            BoardAccess boardAccess) {
         this.columns = columns;
         this.cards = cards;
         this.boardRepository = boardRepository;
         this.boards = boards;
+        this.boardAccess = boardAccess;
     }
 
     @Transactional
@@ -59,6 +64,7 @@ public class PlacementService {
         BoardColumn column = columns.findByIdForUpdate(columnId)
                 .orElseThrow(() -> new BusinessException(
                         ErrorCode.NOT_FOUND, "Column " + columnId + " not found"));
+        boardAccess.requireMember(column.getBoard().getId());
         int count = Math.toIntExact(cards.countByColumnId(columnId));
         if (count >= column.getWipLimit()) {
             throw new BusinessException(
@@ -97,6 +103,7 @@ public class PlacementService {
         Board board = boardRepository.findByIdForUpdate(boardId)
                 .orElseThrow(() -> new BusinessException(
                         ErrorCode.NOT_FOUND, "Board " + boardId + " not found"));
+        boardAccess.requireOwner(boardId);
         BoardColumn column = board.addColumn(request.name(), request.wipLimit());
         columns.saveAndFlush(column);
         return new ColumnResponse(column.getId(), column.getName(), column.getWipLimit());
@@ -112,6 +119,7 @@ public class PlacementService {
         BoardColumn column = columns.findByIdForUpdate(columnId)
                 .orElseThrow(() -> new BusinessException(
                         ErrorCode.NOT_FOUND, "Column " + columnId + " not found"));
+        boardAccess.requireOwner(column.getBoard().getId());
         columns.delete(column);
         columns.flush();
     }
@@ -127,6 +135,7 @@ public class PlacementService {
         Board board = boardRepository.findByIdForUpdate(boardId)
                 .orElseThrow(() -> new BusinessException(
                         ErrorCode.NOT_FOUND, "Board " + boardId + " not found"));
+        boardAccess.requireOwner(boardId);
         columns.findByBoardIdForUpdate(boardId);
         boardRepository.delete(board);
         boardRepository.flush();
@@ -142,6 +151,7 @@ public class PlacementService {
         BoardColumn column = columns.findByIdForUpdate(columnId)
                 .orElseThrow(() -> new BusinessException(
                         ErrorCode.NOT_FOUND, "Column " + columnId + " not found"));
+        boardAccess.requireOwner(column.getBoard().getId());
         int count = Math.toIntExact(cards.countByColumnId(columnId));
         if (request.wipLimit() < count) {
             throw new BusinessException(
@@ -165,6 +175,10 @@ public class PlacementService {
      */
     @Transactional
     public CardResponse updateCard(Long cardId, UpdateCardRequest request) {
+        Long boardId = cards.findBoardIdByCardId(cardId)
+                .orElseThrow(() -> new BusinessException(
+                        ErrorCode.NOT_FOUND, "Card " + cardId + " not found"));
+        boardAccess.requireMember(boardId);
         Card card = cards.findByIdForUpdate(cardId)
                 .orElseThrow(() -> new BusinessException(
                         ErrorCode.NOT_FOUND, "Card " + cardId + " not found"));
@@ -190,6 +204,7 @@ public class PlacementService {
         Long boardId = cards.findBoardIdByCardId(cardId)
                 .orElseThrow(() -> new BusinessException(
                         ErrorCode.NOT_FOUND, "Card " + cardId + " not found"));
+        boardAccess.requireMember(boardId);
         columns.findByBoardIdForUpdate(boardId);
         Card card = cards.findByIdForUpdate(cardId)
                 .orElseThrow(() -> new BusinessException(
@@ -207,6 +222,7 @@ public class PlacementService {
         Long boardId = cards.findBoardIdByCardId(cardId)
                 .orElseThrow(() -> new BusinessException(
                         ErrorCode.NOT_FOUND, "Card " + cardId + " not found"));
+        boardAccess.requireMember(boardId);
 
         // Lock every column of the board in ascending id order, then the card.
         // The other order deadlocks: a move would hold its card row while it

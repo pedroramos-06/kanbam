@@ -2,6 +2,8 @@ package com.example.kanban.board;
 
 import com.example.kanban.card.CardDtos.CardResponse;
 import com.example.kanban.common.validation.StrictEnumDeserializer;
+import com.example.kanban.sharing.BoardRole;
+import com.example.kanban.user.UserDtos.UserSummary;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import java.util.List;
@@ -39,10 +41,17 @@ public final class BoardDtos {
         }
     }
 
-    public record BoardSummary(Long id, String name, SortMode sortMode) {
+    public record BoardSummary(
+            Long id, String name, SortMode sortMode, BoardRole role, UserSummary owner) {
     }
 
-    public record BoardResponse(Long id, String name, SortMode sortMode, List<ColumnResponse> columns) {
+    public record BoardResponse(
+            Long id,
+            String name,
+            SortMode sortMode,
+            BoardRole role,
+            UserSummary owner,
+            List<ColumnResponse> columns) {
     }
 
     public record ColumnResponse(Long id, String name, int wipLimit, List<CardResponse> cards) {

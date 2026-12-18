@@ -6,6 +6,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.example.kanban.board.Board;
 import com.example.kanban.board.BoardRepository;
 import com.example.kanban.column.BoardColumn;
+import com.example.kanban.user.User;
+import com.example.kanban.user.UserRepository;
 import jakarta.persistence.EntityManager;
 import java.lang.reflect.Method;
 import java.time.LocalDate;
@@ -27,6 +29,9 @@ class CardRepositoryTest {
 
     @Autowired
     private BoardRepository boards;
+
+    @Autowired
+    private UserRepository users;
 
     @Autowired
     private JdbcTemplate jdbc;
@@ -103,7 +108,8 @@ class CardRepositoryTest {
     }
 
     private BoardColumn savedColumn() {
-        Board board = new Board("Sprint board");
+        User owner = users.saveAndFlush(new User("crt_owner", "Owner", "$2a$10$hash"));
+        Board board = new Board("Sprint board", owner);
         BoardColumn column = board.addColumn("To Do", 10);
         boards.saveAndFlush(board);
         return column;

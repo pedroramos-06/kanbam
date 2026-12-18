@@ -58,6 +58,9 @@ class BoardEditDeleteApiTest {
                 .andExpect(jsonPath("$.id").value(board.id()))
                 .andExpect(jsonPath("$.name").value("New name"))
                 .andExpect(jsonPath("$.sortMode").value("custom"))
+                .andExpect(jsonPath("$.role").value("owner"))
+                .andExpect(jsonPath("$.owner.id").value(owner.userId()))
+                .andExpect(jsonPath("$.owner.username").value("owner"))
                 .andExpect(jsonPath("$.columns.length()").value(3));
 
         assertThat(api.boardName(board.id())).isEqualTo("New name");
@@ -171,6 +174,7 @@ class BoardEditDeleteApiTest {
         assertThat(api.boardCount()).isZero();
         assertThat(jdbc.queryForObject("select count(*) from board_columns", Integer.class)).isZero();
         assertThat(jdbc.queryForObject("select count(*) from cards", Integer.class)).isZero();
+        assertThat(jdbc.queryForObject("select count(*) from board_members", Integer.class)).isZero();
     }
 
     @Test
