@@ -363,15 +363,15 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Description:** Add `BoardAccess` (member/owner checks using `CurrentUser`) and enforce the approved role matrix on every existing board/column/card endpoint: non-members get 403, members cannot rename/delete boards or manage columns/WIP, members can change sort mode and work with cards; WIP rules stay in `placement/`.
 
 **Acceptance criteria:**
-- [ ] `BoardAccess` provides `requireMember`, `requireOwner` and role lookup; used by `BoardService` and `PlacementService` for all board/column/card operations, including board delete/rename, column create/update/delete, card create/edit/move/delete and board get.
-- [ ] Role matrix matches `SPEC-sharing`: owner-only board rename/delete, column create/rename/delete, WIP limit changes; owner or member can change sort mode, create/edit/move/delete/reorder cards, and view board.
-- [ ] Non-member authenticated requests return 403 `FORBIDDEN`; unknown resources return 404 `NOT_FOUND`; member attempts at owner-only actions return 403 and change nothing (SHARE-3, SHARE-6, SHARE-7, SHARE-8).
-- [ ] Tests cover every role/endpoint combination and WIP invariants still hold; `ArchitectureTest` remains green.
+- [x] `BoardAccess` provides `requireMember`, `requireOwner` and role lookup; used by `BoardService` and `PlacementService` for all board/column/card operations, including board delete/rename, column create/update/delete, card create/edit/move/delete and board get.
+- [x] Role matrix matches `SPEC-sharing`: owner-only board rename/delete, column create/rename/delete, WIP limit changes; owner or member can change sort mode, create/edit/move/delete/reorder cards, and view board.
+- [x] Non-member authenticated requests return 403 `FORBIDDEN`; unknown resources return 404 `NOT_FOUND`; member attempts at owner-only actions return 403 and change nothing (SHARE-3, SHARE-6, SHARE-7, SHARE-8).
+- [x] Tests cover every role/endpoint combination and WIP invariants still hold; `ArchitectureTest` remains green.
 
 **Verification:**
-- [ ] Tests pass: BE (new `SharingAuthorizationTest` + updated board/column/card tests)
-- [ ] Build succeeds: BE
-- [ ] Manual check: member gets 403 renaming board or lowering WIP; member succeeds changing sort mode and moving a card
+- [x] Tests pass: BE (new `SharingAuthorizationTest` + updated board/column/card tests)
+- [x] Build succeeds: BE
+- [x] Manual check: member gets 403 renaming board or lowering WIP; member succeeds changing sort mode and moving a card
 
 **Dependencies:** Tasks 8b, 3c
 

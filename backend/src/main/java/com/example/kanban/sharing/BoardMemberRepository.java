@@ -20,6 +20,12 @@ public interface BoardMemberRepository extends Repository<BoardMember, BoardMemb
     Optional<BoardMember> findByBoardIdAndUserId(Long boardId, Long userId);
 
     @Query("""
+            select m.role from BoardMember m
+            where m.board.id = :boardId and m.user.id = :userId
+            """)
+    Optional<BoardRole> findRole(@Param("boardId") Long boardId, @Param("userId") Long userId);
+
+    @Query("""
             select m from BoardMember m
             join fetch m.user
             where m.board.id = :boardId

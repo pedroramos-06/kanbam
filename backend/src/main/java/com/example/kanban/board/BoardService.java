@@ -10,6 +10,7 @@ import com.example.kanban.card.CardRepository;
 import com.example.kanban.column.BoardColumn;
 import com.example.kanban.common.error.BusinessException;
 import com.example.kanban.common.error.ErrorCode;
+import com.example.kanban.sharing.BoardAccess;
 import com.example.kanban.sharing.BoardMember;
 import com.example.kanban.sharing.BoardMemberRepository;
 import com.example.kanban.sharing.BoardRole;
@@ -34,17 +35,21 @@ public class BoardService {
 
     private final BoardMemberRepository members;
 
+    private final BoardAccess boardAccess;
+
     public BoardService(
             BoardRepository boards,
             CardRepository cards,
             CurrentUser currentUser,
             UserRepository users,
-            BoardMemberRepository members) {
+            BoardMemberRepository members,
+            BoardAccess boardAccess) {
         this.boards = boards;
         this.cards = cards;
         this.currentUser = currentUser;
         this.users = users;
         this.members = members;
+        this.boardAccess = boardAccess;
     }
 
     @Transactional
@@ -79,7 +84,7 @@ public class BoardService {
     public BoardResponse get(Long id) {
         Board board = boards.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Board " + id + " not found"));
-        return toResponse(board, requireRole(board.getId()));
+        return toResponse(board, boardAccess.requireMember(board.getId()));
     }
 
     /**
@@ -96,14 +101,15 @@ public class BoardService {
             throw new BusinessException(
                     ErrorCode.VALIDATION_FAILED, "Provide a name or a sortMode");
         }
-        if (request.name() != null && request.name().isBlank()) {
-            throw new BusinessException(
-                    ErrorCode.VALIDATION_FAILED, "name must be between 1 and 60 characters");
-        }
         Board board = boards.findByIdForUpdate(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Board " + id + " not found"));
-        BoardRole role = requireRole(board.getId());
+        BoardRole role = boardAccess.requireMember(board.getId());
         if (request.name() != null) {
+            boardAccess.requireOwner(board.getId());
+            if (request.name().isBlank()) {
+                throw new BusinessException(
+                        ErrorCode.VALIDATION_FAILED, "name must be between 1 and 60 characters");
+            }
             board.rename(request.name());
         }
         if (request.sortMode() != null) {
@@ -111,14 +117,6 @@ public class BoardService {
         }
         boards.flush();
         return toResponse(board, role);
-    }
-
-    private BoardRole requireRole(Long boardId) {
-        Long userId = currentUser.requireId();
-        return members.findByBoardIdAndUserId(boardId, userId)
-                .map(BoardMember::getRole)
-                .orElseThrow(() -> new BusinessException(
-                        ErrorCode.FORBIDDEN, "You do not have access to this board"));
     }
 
     private BoardResponse toResponse(Board board, BoardRole role) {
