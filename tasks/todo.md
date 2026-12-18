@@ -48,16 +48,16 @@ Sizes follow the skill scale (XS 1 file, S 1-2, M 3-5, L 5-8). Mechanical test-m
 **Description:** Implement the public auth endpoints and authenticated `me` endpoint on top of Task 1a: signup auto-logs in, login starts a session, logout invalidates it, `/auth/csrf` bootstraps the CSRF cookie, `/auth/me` returns the current user. Keep existing board endpoints open until 3c.
 
 **Acceptance criteria:**
-- [ ] `POST /api/auth/signup` validates username (`[a-z0-9_]{3,30}` after trim/lowercase), display name (1–60) and password (8–72); duplicates return 409 `USERNAME_TAKEN`; success returns 201 `UserResponse` and a session; password is BCrypt-hashed.
-- [ ] `POST /api/auth/login` returns 200 `UserResponse` for valid credentials and 401 `INVALID_CREDENTIALS` with the same message for unknown user or wrong password.
-- [ ] `POST /api/auth/logout` invalidates the session (204); `GET /api/auth/csrf` returns 204 and sets `XSRF-TOKEN`; `GET /api/auth/me` returns the current user or 401 `UNAUTHENTICATED`.
-- [ ] CSRF rejection on signup/login/me mutation paths returns the standard error shape; responses never include password/hash/avatar key.
-- [ ] Auth integration tests cover success, validation, duplicates, wrong credentials, logout invalidation and CSRF behavior (ID-1, ID-2, ID-3, ID-4, ID-11).
+- [x] `POST /api/auth/signup` validates username (`[a-z0-9_]{3,30}` after trim/lowercase), display name (1–60) and password (8–72); duplicates return 409 `USERNAME_TAKEN`; success returns 201 `UserResponse` and a session; password is BCrypt-hashed.
+- [x] `POST /api/auth/login` returns 200 `UserResponse` for valid credentials and 401 `INVALID_CREDENTIALS` with the same message for unknown user or wrong password.
+- [x] `POST /api/auth/logout` invalidates the session (204); `GET /api/auth/csrf` returns 204 and sets `XSRF-TOKEN`; `GET /api/auth/me` returns the current user or 401 `UNAUTHENTICATED`.
+- [x] CSRF rejection on signup/login/me mutation paths returns the standard error shape; responses never include password/hash/avatar key.
+- [x] Auth integration tests cover success, validation, duplicates, wrong credentials, logout invalidation and CSRF behavior (ID-1, ID-2, ID-3, ID-4, ID-11).
 
 **Verification:**
-- [ ] Tests pass: BE (`AuthApiTest` etc.)
-- [ ] Build succeeds: BE
-- [ ] Manual check: curl signup → cookie jar → me → logout → me returns 401 with standard JSON shape
+- [x] Tests pass: BE (`AuthApiTest` etc.)
+- [x] Build succeeds: BE
+- [x] Manual check: curl signup → cookie jar → me → logout → me returns 401 with standard JSON shape
 
 **Dependencies:** Task 1a
 
